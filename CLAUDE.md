@@ -27,7 +27,9 @@ decisions, don't just produce code silently.
   external tool the engine never touches, same category as forking
   `afplay` to play the WAV, not a runtime the engine depends on. Worth
   knowing about since it's a real shift from the original plan of a
-  native Piper binary; revisit if a native option resurfaces.
+  native Piper binary; revisit if a native option resurfaces. Vosk,
+  by contrast, really is what the plan called for: a native C library
+  linked directly into `io_piper_vosk.c`, no subprocess.
 - **Free and unrestricted.** BSD-2-Clause license, matching
   open-adventure's own license. No paywalling, no usage restrictions,
   ever — this is a hard constraint on any contribution or dependency
@@ -69,8 +71,9 @@ io.h                      — io_speak() / io_listen() — the only I/O boundary
 io_stdio.c                — plain stdio implementation of io.h (printf/scanf);
                             builds the `advent-text` target for fast iteration
 io_piper_vosk.c           — real io_speak() via Piper (forked as a subprocess)
-                            + afplay; io_listen() is still stdin until Vosk/
-                            mic capture is built (see its TODO). Default build.
+                            + afplay; real io_listen() via native CoreAudio
+                            (AudioQueue) mic capture streamed straight into
+                            Vosk's C API (linked, not forked). Default build.
 content.h / content.c     — small hand-written 4-room sample world
                             (kept for reference; not wired into main)
 content_adventure.h/.c    — full open-adventure world data. GENERATED —
@@ -87,6 +90,8 @@ tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
                             the build; re-run by hand if the YAML changes
 third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
                             COPYING, from https://gitlab.com/esr/open-adventure
+third_party/vosk          — fetched (NOT vendored/committed - see .gitignore),
+                            libvosk.dylib + vosk_api.h; see README's Audio setup
 main.c                    — wires io_init → engine_init → content load →
                             hook registration → turn loop
 ```
@@ -110,14 +115,22 @@ original 4-room hand-built sample world still lives in `content.c`
 for reference. Builds clean with `-Wall -Wextra -std=c11`, no
 warnings.
 
-Speech OUTPUT is real as of `io_piper_vosk.c`: `./advent` speaks its
-narration aloud through a locally-installed Piper (see README's Voice
-plan for setup — a project-local venv + a downloaded voice model,
-neither checked in). Speech INPUT isn't yet: `io_listen()` still reads
-typed commands from stdin, same as `io_stdio.c` did — that's the
-`advent-text` build target's whole implementation, and also what
-`io_piper_vosk.c` falls back to for input until Vosk/mic capture (step
-3's other half) is built.
+Speech is real in both directions as of `io_piper_vosk.c`: `./advent`
+speaks its narration aloud through Piper, and listens for spoken
+commands through the microphone via native CoreAudio capture streamed
+into Vosk's C recognizer (see README's Audio setup for what needs
+fetching — a Piper venv + voice model, a Vosk dylib + model, none
+checked in). Each side falls back independently and silently to plain
+text if its own model/tool isn't set up (`listen_stdin()` /
+`printf("%s\n", text)`), so the game degrades gracefully rather than
+hanging or crashing when audio deps are missing — that's also the
+entirety of the `advent-text` build target's implementation. Verified
+structurally (build links and loads correctly, the capture loop runs
+for its full timeout and produces a result without crashing) but not
+yet verified for actual speech-recognition accuracy with a live human
+voice — that needs an interactive terminal session to grant the
+macOS microphone permission prompt, which this environment doesn't
+have. Try it and see how the accuracy/latency feels.
 
 ## Open items / do not forget
 
@@ -144,6 +157,16 @@ typed commands from stdin, same as `io_stdio.c` did — that's the
   out before your last treasure" nudge and the pyramid/plover-room
   exception (both scoring-tied). See that file's header comment for
   the full list.
+- Mic capture (`io_piper_vosk.c`'s `listen_vosk()`) has a few known
+  simplifications: it caps listening at 15 seconds per turn (a player
+  who talks continuously past that gets cut off and whatever was
+  captured gets force-flushed via `vosk_recognizer_final_result()`);
+  JSON parsing is a hand-rolled `strstr` for the `"text"` field rather
+  than a real parser (safe because recognized speech never contains
+  quotes/backslashes, not safe as a general JSON reader); and the
+  first launch needs the player to grant microphone access via the
+  macOS permission prompt (tied to whatever terminal app is running
+  `advent`) or `io_listen()` will just hear silence.
 
 ## Next steps (in rough order)
 
@@ -156,14 +179,17 @@ typed commands from stdin, same as `io_stdio.c` did — that's the
    passage/transport, and the troll bridge. The maze needed nothing
    (plain data). Not done, and not part of this step: scoring/hints/
    endgame, and the death simplifications noted in "Open items" above.
-3. Write `io_piper_vosk.c`: Piper subprocess for `io_speak()` (done -
-   see "Current state"), native Vosk C API + microphone capture for
-   `io_listen()` (not done - no recording CLI tool is available on
-   the dev Mac and no Homebrew either, so this needs native CoreAudio
-   AudioQueue capture written in C, not a shelled-out recorder).
-   `io_piper_vosk.c` replaces `io_stdio.c` as the default Makefile
-   target; `make advent-text` keeps the old stdio build around for
-   fast scripted smoke tests that don't want to pay for real audio.
+3. ~~Write `io_piper_vosk.c`~~ — done: Piper subprocess for
+   `io_speak()`, native Vosk C API + hand-written CoreAudio AudioQueue
+   mic capture for `io_listen()` (no recording CLI tool or Homebrew
+   was available on the dev Mac, so capture couldn't just shell out
+   to one). `io_piper_vosk.c` replaces `io_stdio.c` as the default
+   Makefile target; `make advent-text` keeps the old stdio build
+   around for fast scripted smoke tests that don't want to pay for
+   real audio. Structurally verified (builds, links, runs its full
+   capture/timeout cycle without crashing); recognition accuracy with
+   a real voice still needs an interactive session to try - see
+   "Current state".
 4. Once audio round-trip feels good locally, revisit distribution
    (web frontend on Norm's VPS vs. native builds) — deferred until
    the core loop is proven.
@@ -177,9 +203,10 @@ make clean
 ```
 
 No test suite yet. Use `advent-text` for scripted smoke tests —
-`advent` really synthesizes and plays each line, so a scripted run
-takes real wall-clock time (audio playback is synchronous) instead of
-running instantly:
+`advent` really synthesizes and plays each line (real wall-clock time,
+audio playback is synchronous) and, once a Vosk model is present,
+listens to the *microphone* rather than stdin, so piping commands
+into it the old way no longer works at all:
 ```sh
 printf "look\nenter\ntake lamp\ntake keys\nwest\nsouth\nsouth\ninventory\nquit\n" | ./advent-text
 ```

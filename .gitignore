@@ -6,3 +6,8 @@ advent-text
 # vendored: a venv and a ~60MB voice model don't belong in git.
 .venv/
 voices/
+
+# Vosk STT setup (see README's Voice plan) - same reasoning: a
+# platform-specific native library and a ~68MB model.
+third_party/vosk/
+models/

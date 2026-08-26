@@ -23,10 +23,11 @@ what is and isn't covered yet. The original 4-room hand-written
 sample world is still in `content.c` for reference but isn't wired
 into `main` by default.
 
-Speech output is real: `./advent` speaks its narration aloud through
-Piper (see "Voice plan" below for setup). Speech input isn't yet —
-`io_listen()` still reads typed commands from stdin while the Vosk/
-microphone side gets built; see `io_piper_vosk.c`'s TODO.
+Speech is real in both directions: `./advent` speaks its narration
+aloud through Piper, and listens for your spoken commands through the
+microphone via Vosk (see "Voice plan" below for setup). Either side
+falls back to plain text (never silent, never stuck waiting) if its
+model isn't set up.
 
 ### Adventure content port
 
@@ -71,17 +72,23 @@ name check — do both before any public launch or store listing.
   venv, not a native binary. The engine itself still never touches
   Python; this is an external tool `io_piper_vosk.c` forks, same as
   it forks `afplay` to play the resulting WAV.
-- **STT**: [Vosk](https://alphacephei.com/vosk/), native C API - not
-  built yet. `io_listen()` reads stdin in the meantime.
+- **STT**: [Vosk](https://alphacephei.com/vosk/) (Apache-2.0), native
+  C API - this one really is what the plan called for: `io_listen()`
+  links directly against `libvosk.dylib`, no subprocess. Microphone
+  capture is native CoreAudio (`AudioQueue`) in `io_piper_vosk.c`,
+  written by hand since there's no recording CLI tool available (and
+  no Homebrew) on the dev Mac.
 - Both swap in behind the `io_speak()` / `io_listen()` boundary in
-  `io.h` — nothing in the engine or content talks to stdio or a
-  subprocess directly by design, so `io_stdio.c` could be replaced by
-  `io_piper_vosk.c` (now the default) without touching engine or
-  content code.
+  `io.h` — nothing in the engine or content talks to stdio, a
+  subprocess, or CoreAudio directly by design, so `io_stdio.c` could
+  be replaced by `io_piper_vosk.c` (now the default) without touching
+  engine or content code.
 
 ### Audio setup
 
 ```sh
+# Piper (TTS): a project-local venv, since the only actively
+# maintained distribution is a Python package (see below).
 python3 -m venv .venv
 .venv/bin/pip install piper-tts
 
@@ -90,15 +97,40 @@ curl -L -o voices/en_GB-alan-medium.onnx \
   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx
 curl -L -o voices/en_GB-alan-medium.onnx.json \
   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json
+
+# Vosk (STT): a native macOS dylib + header, fetched straight from
+# GitHub releases (no Homebrew needed). Its recorded install name is
+# a bare "libvosk.dylib" with no path, so it needs retagging to
+# @rpath before the linker's -rpath flag (already in the Makefile)
+# can find it at runtime.
+mkdir -p third_party/vosk
+curl -L -o /tmp/vosk-osx.zip \
+  https://github.com/alphacep/vosk-api/releases/download/v0.3.42/vosk-osx-0.3.42.zip
+unzip -j /tmp/vosk-osx.zip -d third_party/vosk
+install_name_tool -id @rpath/libvosk.dylib third_party/vosk/libvosk.dylib
+
+mkdir -p models
+curl -L -o /tmp/vosk-model.zip \
+  https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+unzip -q /tmp/vosk-model.zip -d models
 ```
 
-Neither is checked in (see `.gitignore`) — a venv and a ~60MB model
+None of this is checked in (see `.gitignore`) — a venv, a ~60MB voice
+model, a platform-specific native library, and a ~68MB STT model
 don't belong in git. `io_piper_vosk.c` looks for them at
-`.venv/bin/piper` and `voices/en_GB-alan-medium.onnx` relative to the
-working directory by default; override with the `PIPER_BIN` and
-`PIPER_VOICE_MODEL` environment variables for any other layout. If
-Piper isn't found or fails, `io_speak()` falls back to printing the
-line instead of going silent.
+`.venv/bin/piper`, `voices/en_GB-alan-medium.onnx`, and
+`models/vosk-model-small-en-us-0.15` relative to the working directory
+by default; override with `PIPER_BIN`, `PIPER_VOICE_MODEL`, and
+`VOSK_MODEL_PATH` for any other layout. If Piper isn't found or fails,
+`io_speak()` falls back to printing the line; if the Vosk model isn't
+found, `io_listen()` falls back to reading stdin — neither side ever
+goes silent or gets the player stuck.
+
+The first time `./advent` actually opens the microphone, macOS will
+prompt for mic access (tied to whatever terminal app is running it,
+under System Settings → Privacy & Security → Microphone) — grant it,
+or `io_listen()` will just hear silence and fall through to "I didn't
+catch that."
 
 ## Build
 
@@ -114,4 +146,6 @@ Try: `look`, `enter`, `take lamp`, `take keys`, `west`, `south`,
 
 BSD 2-Clause. See `LICENSE`. Free for anyone to use, modify, and
 redistribute, with no restrictions — that's the intent, not just
-the license default.
+the license default. Vosk (linked at build time) is Apache-2.0;
+Piper and its voice models are MIT-family/permissive — none of this
+project's own dependencies carry copyleft or usage restrictions.

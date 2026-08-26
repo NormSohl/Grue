@@ -3,15 +3,20 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
+#include <stdatomic.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/wait.h>
+#include <AudioToolbox/AudioToolbox.h>
+#include "vosk_api.h"
 #include "io.h"
 
 /* ---------------------------------------------------------------
  * Real audio I/O boundary: io_speak() shells out to Piper for TTS
- * and plays the WAV it produces; io_listen() is STILL stdin for now
- * (typed input) - Vosk mic capture is a follow-up (see CLAUDE.md).
+ * and plays the WAV it produces; io_listen() captures the mic via
+ * CoreAudio and feeds it straight into Vosk's native recognizer.
+ * Both fall back to plain stdio (never silent, never stuck) if
+ * their model/tool isn't set up - see README's Audio setup.
  *
  * Piper's only actively-maintained distribution today is a Python
  * package (the old standalone C++ binary releases are abandoned and
@@ -20,11 +25,14 @@
  * et al. never touch Python, only this file forks a process it
  * doesn't otherwise depend on - but it's a real dependency shift
  * from the original "native binary" assumption, worth knowing about.
+ * Vosk, by contrast, really is the plain native C API this file
+ * links against directly (third_party/vosk) - no subprocess.
  *
  * Paths default to this project's dev setup (see README's Voice
- * plan: a `.venv` with `pip install piper-tts`, and a voice model
- * under `voices/`) and are overridable via PIPER_BIN and
- * PIPER_VOICE_MODEL for anywhere else this runs.
+ * plan: a `.venv` with `pip install piper-tts` and a voice model
+ * under `voices/`; a fetched `third_party/vosk/libvosk.dylib` and a
+ * model under `models/`) and are overridable via PIPER_BIN,
+ * PIPER_VOICE_MODEL, and VOSK_MODEL_PATH for anywhere else this runs.
  * ------------------------------------------------------------- */
 
 #define DEFAULT_PIPER_BIN   ".venv/bin/piper"
@@ -77,8 +85,147 @@ static bool run(char *const argv[], const char *input) {
     return WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
-void io_init(void) { /* nothing to set up yet - see io_listen's TODO */ }
-void io_shutdown(void) { /* nothing to tear down yet */ }
+#define DEFAULT_VOSK_MODEL "models/vosk-model-small-en-us-0.15"
+#define SAMPLE_RATE        16000.0
+#define NUM_BUFFERS        3
+#define BUFFER_MS          100
+#define MAX_LISTEN_SECONDS 15.0
+
+static VoskModel      *vosk_model = NULL;
+static VoskRecognizer *vosk_rec   = NULL;
+
+static const char *vosk_model_path(void) {
+    const char *v = getenv("VOSK_MODEL_PATH");
+    return v ? v : DEFAULT_VOSK_MODEL;
+}
+
+/* Falls back to typed input - used whenever the mic path isn't
+ * available (model missing, CoreAudio setup failed) so the game is
+ * always playable, and as the plain-text response path itself. */
+static bool listen_stdin(char *buf, int bufsize) {
+    printf("> ");
+    fflush(stdout);
+    if (!fgets(buf, bufsize, stdin)) return false;
+
+    size_t len = strlen(buf);
+    if (len > 0 && buf[len - 1] == '\n') buf[--len] = '\0';
+    for (size_t i = 0; i < len; i++) buf[i] = (char)tolower((unsigned char)buf[i]);
+    return true;
+}
+
+/* Vosk's result is a small JSON object, e.g. {"text" : "take lamp"}.
+ * Rather than pull in a JSON library for one field, just find it -
+ * recognized speech never contains quotes or backslashes. */
+static void extract_text_field(const char *json, char *out, int outsize) {
+    out[0] = '\0';
+    if (!json) return;
+    const char *key = strstr(json, "\"text\"");
+    if (!key) return;
+    const char *colon = strchr(key, ':');
+    if (!colon) return;
+    const char *open_quote = strchr(colon, '"');
+    if (!open_quote) return;
+    open_quote++;
+    const char *close_quote = strchr(open_quote, '"');
+    if (!close_quote) return;
+
+    int len = (int)(close_quote - open_quote);
+    if (len >= outsize) len = outsize - 1;
+    memcpy(out, open_quote, (size_t)len);
+    out[len] = '\0';
+}
+
+typedef struct {
+    atomic_bool done;
+    atomic_bool got_final;
+} CaptureState;
+
+/* Runs on CoreAudio's own capture thread. Feeds each buffer straight
+ * into the recognizer; once it reports an utterance boundary (or
+ * we're told to stop - see the timeout path in io_listen), stops
+ * touching the recognizer and lets the queue wind down. */
+static void capture_callback(void *user_data, AudioQueueRef queue, AudioQueueBufferRef buffer,
+                              const AudioTimeStamp *start_time, UInt32 num_packets,
+                              const AudioStreamPacketDescription *packet_desc) {
+    (void)start_time; (void)num_packets; (void)packet_desc;
+    CaptureState *state = (CaptureState *)user_data;
+    if (atomic_load(&state->done)) return;
+
+    int n_samples = (int)(buffer->mAudioDataByteSize / sizeof(int16_t));
+    int is_final = vosk_recognizer_accept_waveform_s(vosk_rec, (const int16_t *)buffer->mAudioData, n_samples);
+    if (is_final) {
+        atomic_store(&state->got_final, true);
+        atomic_store(&state->done, true);
+        AudioQueueStop(queue, true);
+        return;
+    }
+    AudioQueueEnqueueBuffer(queue, buffer, 0, NULL);
+}
+
+static bool listen_vosk(char *buf, int bufsize) {
+    vosk_recognizer_reset(vosk_rec);
+
+    AudioStreamBasicDescription fmt = {0};
+    fmt.mSampleRate = SAMPLE_RATE;
+    fmt.mFormatID = kAudioFormatLinearPCM;
+    fmt.mFormatFlags = kLinearPCMFormatFlagIsSignedInteger | kLinearPCMFormatFlagIsPacked;
+    fmt.mBitsPerChannel = 16;
+    fmt.mChannelsPerFrame = 1;
+    fmt.mBytesPerFrame = 2;
+    fmt.mBytesPerPacket = 2;
+    fmt.mFramesPerPacket = 1;
+
+    CaptureState state;
+    atomic_init(&state.done, false);
+    atomic_init(&state.got_final, false);
+
+    AudioQueueRef queue;
+    if (AudioQueueNewInput(&fmt, capture_callback, &state, NULL, NULL, 0, &queue) != noErr)
+        return listen_stdin(buf, bufsize);
+
+    UInt32 buffer_bytes = (UInt32)(SAMPLE_RATE * sizeof(int16_t) * (BUFFER_MS / 1000.0));
+    for (int i = 0; i < NUM_BUFFERS; i++) {
+        AudioQueueBufferRef aq_buf;
+        if (AudioQueueAllocateBuffer(queue, buffer_bytes, &aq_buf) == noErr)
+            AudioQueueEnqueueBuffer(queue, aq_buf, 0, NULL);
+    }
+
+    printf("> ");
+    fflush(stdout);
+    if (AudioQueueStart(queue, NULL) != noErr) {
+        AudioQueueDispose(queue, true);
+        return listen_stdin(buf, bufsize);
+    }
+
+    double waited = 0;
+    while (!atomic_load(&state.done) && waited < MAX_LISTEN_SECONDS) {
+        usleep(50000);
+        waited += 0.05;
+    }
+    /* Timed out (player never paused): tell the callback to back off
+     * and force a stop so we can flush whatever it heard so far. */
+    atomic_store(&state.done, true);
+    AudioQueueStop(queue, true);
+    AudioQueueDispose(queue, true); /* blocks until the capture thread is fully done */
+
+    const char *json = atomic_load(&state.got_final)
+                            ? vosk_recognizer_result(vosk_rec)
+                            : vosk_recognizer_final_result(vosk_rec);
+    extract_text_field(json, buf, bufsize);
+    for (char *p = buf; *p; p++) *p = (char)tolower((unsigned char)*p);
+    return true;
+}
+
+void io_init(void) {
+    vosk_set_log_level(-1); /* Vosk is very chatty on stderr by default */
+    vosk_model = vosk_model_new(vosk_model_path());
+    if (vosk_model) vosk_rec = vosk_recognizer_new(vosk_model, (float)SAMPLE_RATE);
+}
+
+void io_shutdown(void) {
+    if (vosk_rec) vosk_recognizer_free(vosk_rec);
+    if (vosk_model) vosk_model_free(vosk_model);
+}
 
 void io_speak(const char *text) {
     if (!text || !text[0]) return;
@@ -102,17 +249,7 @@ void io_speak(const char *text) {
     unlink(wav_path);
 }
 
-/* TODO(vosk): replace with native Vosk C API + microphone capture
- * (CoreAudio AudioQueue on macOS). Until then, typed input keeps the
- * rest of the engine/content testable while that piece is built. */
 bool io_listen(char *buf, int bufsize) {
-    printf("> ");
-    fflush(stdout);
-    if (!fgets(buf, bufsize, stdin)) return false;
-
-    size_t len = strlen(buf);
-    if (len > 0 && buf[len - 1] == '\n') buf[--len] = '\0';
-    for (size_t i = 0; i < len; i++) buf[i] = (char)tolower((unsigned char)buf[i]);
-
-    return true;
+    if (!vosk_rec) return listen_stdin(buf, bufsize); /* no model loaded */
+    return listen_vosk(buf, bufsize);
 }

@@ -1,15 +1,22 @@
 CC = cc
-CFLAGS = -Wall -Wextra -std=c11 -g
+CFLAGS = -Wall -Wextra -std=c11 -g -Ithird_party/vosk
 
 CORE_SRCS = main.c engine.c world.c content.c content_adventure.c content_hooks_adventure.c
 
-# Default build: real audio I/O (Piper for speech out, stdin for now
-# until Vosk mic capture is wired up - see io_piper_vosk.c's TODO).
+# Default build: real audio I/O - Piper (a subprocess) for speech
+# out, Vosk (linked native library) + CoreAudio mic capture for
+# speech in. See README's Audio setup for what needs fetching first.
 SRCS = $(CORE_SRCS) io_piper_vosk.c
 OBJS = $(SRCS:.c=.o)
 
+# Vosk ships as a bare dylib with no path baked in (see README), so
+# advent needs to be told where to find it at load time - relative to
+# the binary itself, not the caller's cwd, so it works from anywhere.
+AUDIO_LDFLAGS = -Lthird_party/vosk -lvosk -framework AudioToolbox \
+                -Wl,-rpath,@loader_path/third_party/vosk
+
 advent: $(OBJS)
-	$(CC) $(CFLAGS) -o advent $(OBJS)
+	$(CC) $(CFLAGS) -o advent $(OBJS) $(AUDIO_LDFLAGS)
 
 # Fast text-only build (no subprocess/audio dependency) for quick
 # scripted smoke tests - see CLAUDE.md's Build & test section.
