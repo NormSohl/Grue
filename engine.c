@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "engine.h"
 #include "io.h"
@@ -6,14 +7,24 @@
 static HookEntry hooks[MAX_HOOKS];
 static int n_hooks = 0;
 
+typedef struct { int code; SpecialHook fn; } SpecialEntry;
+static SpecialEntry specials[MAX_SPECIALS];
+static int n_specials = 0;
+
 void engine_init(World *w) {
     (void)w;
     n_hooks = 0;
+    n_specials = 0;
 }
 
 void engine_register_hook(VerbId verb, ObjectId object, RoomId room, ActionHook fn) {
     if (n_hooks >= MAX_HOOKS) return; /* silently drop; bump MAX_HOOKS if this fires */
     hooks[n_hooks++] = (HookEntry){ verb, object, room, fn };
+}
+
+void engine_register_special(int code, SpecialHook fn) {
+    if (n_specials >= MAX_SPECIALS) return; /* silently drop; bump MAX_SPECIALS if this fires */
+    specials[n_specials++] = (SpecialEntry){ code, fn };
 }
 
 static bool try_hooks(World *w, VerbId verb, ObjectId obj) {
@@ -27,6 +38,12 @@ static bool try_hooks(World *w, VerbId verb, ObjectId obj) {
     return false;
 }
 
+static bool try_special(World *w, int code) {
+    for (int i = 0; i < n_specials; i++)
+        if (specials[i].code == code) return specials[i].fn(w, code);
+    return false;
+}
+
 void engine_describe_room(World *w, RoomId id) {
     Room *r = world_get_room(w, id);
     if (!r) return;
@@ -36,8 +53,9 @@ void engine_describe_room(World *w, RoomId id) {
 
     for (int i = 0; i < w->n_objects; i++) {
         Object *o = &w->objects[i];
-        if (o->location == id && !o->scenery)
-            io_speak(o->desc);
+        if (o->location != id || o->scenery) continue;
+        const char *desc = world_object_desc(o);
+        if (desc[0]) io_speak(desc); /* some states are deliberately undescribed */
     }
 }
 
@@ -75,20 +93,67 @@ static void do_drop(World *w, const char *noun) {
     io_speak("Dropped.");
 }
 
+/* Evaluates one exit's condition. False means "this rule doesn't
+ * fire" - try_movement moves on to the next exit rather than
+ * treating that as a blocked/failed move (see Exit's doc comment
+ * in world.h for why). */
+static bool eval_condition(World *w, Exit *e) {
+    switch (e->cond_type) {
+    case COND_NONE:
+        return true;
+    case COND_FLAG:
+        return w->flags[e->cond_arg1] != 0;
+    case COND_CARRY: {
+        Object *o = world_get_object(w, e->cond_arg1);
+        return o && o->location == INVENTORY;
+    }
+    case COND_WITH: {
+        Object *o = world_get_object(w, e->cond_arg1);
+        return o && (o->location == INVENTORY || o->location == w->current_room);
+    }
+    case COND_PCT:
+        return (rand() % 100) < e->cond_arg1;
+    case COND_NOT_STATE: {
+        Object *o = world_get_object(w, e->cond_arg1);
+        return o && o->current_state != e->cond_arg2;
+    }
+    }
+    return true;
+}
+
 static bool try_movement(World *w, VerbId verb) {
     Room *r = world_get_room(w, w->current_room);
     for (int i = 0; i < r->n_exits; i++) {
         Exit *e = &r->exits[i];
         if (e->verb != verb) continue;
+        if (!eval_condition(w, e)) continue; /* try the next rule for this verb */
 
-        if (e->condition_flag >= 0 && !w->flags[e->condition_flag]) {
-            io_speak(e->blocked_text);
+        switch (e->action) {
+        case ACTION_GOTO:
+            w->current_room = e->dest;
+            engine_describe_room(w, w->current_room);
+            return true;
+        case ACTION_SPEAK:
+            io_speak(world_get_message(w, e->message));
+            return true;
+        case ACTION_SPECIAL:
+            if (!try_special(w, e->special))
+                io_speak("Nothing happens.");
             return true;
         }
-        w->current_room = e->dest;
-        engine_describe_room(w, w->current_room);
-        return true;
     }
+    return false;
+}
+
+/* A generic verb's canonical `name` isn't necessarily the word the
+ * engine recognizes it by - open-adventure's data names the "look"
+ * action group by its shortest synonym ("l"), for instance - so
+ * builtin dispatch has to check the whole word/synonym list rather
+ * than just vptr->name. */
+static bool verb_is(Verb *v, const char *word) {
+    if (world_word_eq(v->name, word)) return true;
+    for (int i = 0; i < v->n_synonyms; i++)
+        if (world_word_eq(v->synonyms[i], word)) return true;
     return false;
 }
 
@@ -142,10 +207,11 @@ bool engine_turn(World *w) {
 
     /* generic built-in verbs */
     Verb *vptr = &w->verbs[verb];
-    if (strcmp(vptr->name, "look") == 0)        do_look(w);
-    else if (strcmp(vptr->name, "inventory") == 0) do_inventory(w);
-    else if (strcmp(vptr->name, "take") == 0)   do_take(w, noun_word);
-    else if (strcmp(vptr->name, "drop") == 0)   do_drop(w, noun_word);
+    if (verb_is(vptr, "look"))             do_look(w);
+    else if (verb_is(vptr, "inventory"))   do_inventory(w);
+    else if (verb_is(vptr, "take"))        do_take(w, noun_word);
+    else if (verb_is(vptr, "drop"))        do_drop(w, noun_word);
+    else if (vptr->default_message[0])     io_speak(vptr->default_message);
     else io_speak("Nothing happens.");
 
     w->turn_count++;

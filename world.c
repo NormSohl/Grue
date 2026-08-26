@@ -12,11 +12,24 @@ Object *world_get_object(World *w, ObjectId id) {
     return &w->objects[id];
 }
 
+/* open-adventure's dictionary words are pre-truncated to 5 letters
+ * (a holdover from the original FORTRAN's fixed-width word storage);
+ * matching only the first 5 characters of the player's word against
+ * them reproduces that "abbreviations are fine" behavior without
+ * needing to truncate input separately - strncasecmp naturally
+ * treats "in" vs "inside" as a mismatch (one hits its NUL early)
+ * while "northward" vs "north" matches on their shared first 5. */
+#define WORD_ABBREV_LEN 5
+
+bool world_word_eq(const char *a, const char *b) {
+    return strncasecmp(a, b, WORD_ABBREV_LEN) == 0;
+}
+
 static bool word_matches(const char *word, const char *name,
                           char synonyms[][MAX_NAME_LEN], int n_syn) {
-    if (strcasecmp(word, name) == 0) return true;
+    if (world_word_eq(word, name)) return true;
     for (int i = 0; i < n_syn; i++)
-        if (strcasecmp(word, synonyms[i]) == 0) return true;
+        if (world_word_eq(word, synonyms[i])) return true;
     return false;
 }
 
@@ -41,4 +54,14 @@ Object *world_find_object_in_room(World *w, RoomId room, const char *word) {
 
 Object *world_find_object_in_inventory(World *w, const char *word) {
     return world_find_object_in_room(w, INVENTORY, word);
+}
+
+const char *world_object_desc(Object *o) {
+    if (o->n_states > 0) return o->state_desc[o->current_state];
+    return o->desc;
+}
+
+const char *world_get_message(World *w, int id) {
+    if (id < 0 || id >= w->n_messages) return "";
+    return w->messages[id];
 }

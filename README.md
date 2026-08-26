@@ -15,9 +15,36 @@ classic interactive fiction, modern local voice I/O on top.
 
 ## Status
 
-Proof-of-concept stage. The engine skeleton builds and runs a small
-hand-written sample world (4 rooms, a lock-and-key puzzle) over stdio.
-No audio yet — see `io.h` / `io_stdio.c`.
+The engine now loads a full mechanical port of open-adventure's world
+data (185 locations, 69 objects, all motion/action vocabulary) and
+runs it over stdio — see `content_adventure.c` (generated; don't
+hand-edit, see `tools/port_adventure.py`) and "Adventure content
+port" below for what is and isn't covered yet. The original 4-room
+hand-written sample world is still in `content.c` for reference but
+isn't wired into `main` by default. No audio yet — see `io.h` /
+`io_stdio.c`.
+
+### Adventure content port
+
+`tools/port_adventure.py` reads `third_party/open-adventure/adventure.yaml`
+(vendored from [open-adventure](https://gitlab.com/esr/open-adventure),
+BSD-2-Clause) and generates `content_adventure.c`/`.h`. Re-run it if
+that YAML is ever updated; its output is checked in and read/edited
+like any other source file otherwise (in practice: don't hand-edit,
+regenerate instead).
+
+Ported: room descriptions, the LIT flag, full travel rules (including
+open-adventure's `pct`/`carry`/`with`/`not-state` conditions and
+speak/goto/special actions), objects with per-state descriptions, and
+all motion/action vocabulary (with actions' canned default replies).
+
+Not yet ported (tracked in `CLAUDE.md`'s open items): hints, scoring
+classes, turn-count thresholds, obituaries, object `sounds`/`texts`
+flavor text, the `treasure` flag, and any puzzle logic that needs
+real code — the dwarves, the maze, magic-word teleport, the pirate,
+the endgame. Travel rules that branch into that logic are ported as
+`ACTION_SPECIAL` with open-adventure's numeric code and currently
+just say "Nothing happens." until a hook is registered for them.
 
 Working app name: **Grue**. "Grue" itself doesn't appear to be a
 registered trademark (only "Zork" was, and that lapsed), but this
@@ -40,8 +67,8 @@ make
 ./advent
 ```
 
-Try: `look`, `take lamp`, `north`, `take key`, `unlock grate`,
-`north`, `inventory`, `quit`.
+Try: `look`, `enter`, `take lamp`, `take keys`, `west`, `south`,
+`south`, `inventory`, `quit`.
 
 ## License
 

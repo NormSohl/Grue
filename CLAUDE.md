@@ -28,11 +28,14 @@ decisions, don't just produce code silently.
 - **Engine/content separation is load-bearing.** The engine
   (`engine.c`, `world.c`, `engine.h`, `world.h`) must not contain
   anything specific to Adventure or any other single game. Game-
-  specific data goes in a content loader (see `content.c`). Game-
-  specific *logic* that can't be expressed as data goes in hook
-  functions registered with the engine (see `hook_unlock_grate` in
-  `content.c` for the pattern) — keep these to genuine special cases,
-  not a dumping ground.
+  specific data goes in a content loader (see `content.c`,
+  `content_adventure.c`). Game-specific *logic* that can't be
+  expressed as data goes in hook functions registered with the
+  engine — either `ActionHook` for a verb+object+room combination
+  (see `hook_unlock_grate` in `content.c`) or `SpecialHook` for a
+  travel rule that branches into hand-written movement logic (see
+  `ACTION_SPECIAL` / `engine_register_special` in `engine.h`) — keep
+  these to genuine special cases, not a dumping ground.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
   Nothing in `engine.c`, `world.c`, or `content.c` should call
@@ -43,23 +46,39 @@ decisions, don't just produce code silently.
 ## Architecture
 
 ```
-world.h / world.c    — data structures: Room, Object, Verb, Exit, World
-                        + lookup helpers (find verb/object by word)
-engine.h / engine.c   — turn loop, generic verb handling (movement,
-                        take/drop/look/inventory), hook dispatch
-io.h                  — io_speak() / io_listen() — the only I/O boundary
-io_stdio.c            — current stub implementation of io.h (printf/scanf)
-content.h / content.c — builds a specific game's world from data;
-                        currently a small hand-written sample world
-main.c                — wires io_init → engine_init → content load →
-                        turn loop
+world.h / world.c        — data structures: Room, Object, Verb, Exit,
+                            World + lookup helpers (find verb/object
+                            by word) + the generic Exit condition
+                            language (COND_FLAG/CARRY/WITH/PCT/
+                            NOT_STATE) that content data is expressed in
+engine.h / engine.c       — turn loop, generic verb handling (movement,
+                            take/drop/look/inventory), ActionHook and
+                            SpecialHook dispatch
+io.h                      — io_speak() / io_listen() — the only I/O boundary
+io_stdio.c                — current stub implementation of io.h (printf/scanf)
+content.h / content.c     — small hand-written 4-room sample world
+                            (kept for reference; not wired into main)
+content_adventure.h/.c    — full open-adventure world data. GENERATED —
+                            see tools/port_adventure.py, do not hand-edit
+tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
+                            content_adventure.* pair above. Not part of
+                            the build; re-run by hand if the YAML changes
+third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
+                            COPYING, from https://gitlab.com/esr/open-adventure
+main.c                    — wires io_init → engine_init → content load →
+                            turn loop; loads content_adventure by default
 ```
 
 ## Current state
 
-Proof-of-concept. Sample content is a 4-room hand-built world (forest
-clearing → stream → cave mouth → dark cave) with one puzzle (locked
-grate, needs a key) implemented as a hook. Builds clean with
+The engine loads a full mechanical port of open-adventure's world data
+(185 locations, 69 objects, all motion/action vocabulary) by default
+— see README.md's "Adventure content port" section for exactly what's
+ported vs. deferred. No puzzle-specific logic exists yet: dwarves,
+the maze, magic-word teleport, the pirate, and the endgame are all
+travel-rule data that currently no-ops until hooks are written for
+them (step 2 below). The original 4-room hand-built sample world
+still lives in `content.c` for reference. Builds clean with
 `-Wall -Wextra -std=c11`, no warnings.
 
 ## Open items / do not forget
@@ -71,15 +90,27 @@ grate, needs a key) implemented as a hook. Builds clean with
   store name collision check. Resolve before any public launch or
   store listing — flag to Norm if this comes up in a launch-adjacent
   task and it's still unresolved.
+- The Adventure content port (step 1 below) deliberately left out
+  hints, scoring classes, turn-count thresholds, obituaries, object
+  `sounds`/`texts` flavor text, the `treasure` flag, and most of
+  open-adventure's per-room condition bits (only `LIT` was ported,
+  onto `Room.lit`, unused by the engine so far). Dual-room object
+  placement (e.g. the grate, visible from both sides) was simplified
+  to the first listed room. Revisit if/when hints or scoring get
+  implemented.
 
 ## Next steps (in rough order)
 
-1. Port open-adventure's YAML room/object/motion data into
-   `content.c`-style loader calls (mechanical translation, not a
-   rewrite — see their repo for the source data).
+1. ~~Port open-adventure's YAML room/object/motion data into~~
+   ~~`content.c`-style loader calls~~ — done via
+   `tools/port_adventure.py` -> `content_adventure.c`.
 2. Identify and implement the handful of Adventure puzzles that need
    real hook logic (dwarves' random attacks, the maze, plugh/xyzzy
-   teleport, the pirate) — keep hooks minimal and scoped.
+   teleport, the pirate) — keep hooks minimal and scoped. The travel
+   rules for these already exist as `ACTION_SPECIAL` exits carrying
+   open-adventure's original numeric codes; register a `SpecialHook`
+   per code with `engine_register_special()` rather than special-
+   casing them in the engine.
 3. Write `io_piper_vosk.c`: Piper subprocess or linked call for
    `io_speak()`, native Vosk C API for `io_listen()`. This replaces
    `io_stdio.c` in the Makefile; no other files should need changes.
@@ -97,7 +128,7 @@ make clean
 
 No test suite yet. Smoke-test via scripted stdin, e.g.:
 ```sh
-printf "look\ntake lamp\nnorth\nnorth\ntake key\nunlock grate\nnorth\nquit\n" | ./advent
+printf "look\nenter\ntake lamp\ntake keys\nwest\nsouth\nsouth\ninventory\nquit\n" | ./advent
 ```
 
 ## Style notes

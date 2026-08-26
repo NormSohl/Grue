@@ -29,6 +29,16 @@ typedef struct {
 void engine_init(World *w);
 void engine_register_hook(VerbId verb, ObjectId object, RoomId room, ActionHook fn);
 
+/* Dispatch for ACTION_SPECIAL exits (see world.h): open-adventure
+ * travel rules that branch into hand-written movement logic (the
+ * plover passage, the mirror room, ...) rather than a plain goto or
+ * speak. `code` is the special's numeric id, ported as-is from the
+ * YAML. Register a handler per code; an unhandled code just speaks
+ * a generic fallback rather than doing nothing silently. */
+typedef bool (*SpecialHook)(World *w, int code);
+#define MAX_SPECIALS 16
+void engine_register_special(int code, SpecialHook fn);
+
 /* Runs one full turn: listen, parse, dispatch, speak result.
  * Returns false when the game should stop (quit, win, death). */
 bool engine_turn(World *w);

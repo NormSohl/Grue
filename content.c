@@ -15,11 +15,17 @@ static VerbId add_verb(World *w, const char *name, const char *syn1) {
     v->id = w->n_verbs;
     strncpy(v->name, name, MAX_NAME_LEN - 1);
     v->n_synonyms = 0;
+    v->default_message[0] = '\0';
     if (syn1) {
         strncpy(v->synonyms[0], syn1, MAX_NAME_LEN - 1);
         v->n_synonyms = 1;
     }
     return w->n_verbs++;
+}
+
+static int add_message(World *w, const char *text) {
+    strncpy(w->messages[w->n_messages], text, MAX_TEXT_LEN - 1);
+    return w->n_messages++;
 }
 
 static RoomId add_room(World *w, const char *name, const char *long_d, const char *short_d) {
@@ -33,15 +39,23 @@ static RoomId add_room(World *w, const char *name, const char *long_d, const cha
     return w->n_rooms++;
 }
 
-static void add_exit(World *w, RoomId from, VerbId verb, RoomId to,
-                      int condition_flag, const char *blocked_text) {
+static void add_exit_goto(World *w, RoomId from, VerbId verb, RoomId to) {
     Room *r = &w->rooms[from];
     Exit *e = &r->exits[r->n_exits++];
-    e->verb = verb;
-    e->dest = to;
-    e->condition_flag = condition_flag;
-    if (blocked_text) strncpy(e->blocked_text, blocked_text, MAX_TEXT_LEN - 1);
-    else e->blocked_text[0] = '\0';
+    *e = (Exit){ .verb = verb, .cond_type = COND_NONE, .action = ACTION_GOTO, .dest = to };
+}
+
+static void add_exit_goto_if_flag(World *w, RoomId from, VerbId verb, RoomId to, int flag) {
+    Room *r = &w->rooms[from];
+    Exit *e = &r->exits[r->n_exits++];
+    *e = (Exit){ .verb = verb, .cond_type = COND_FLAG, .cond_arg1 = flag,
+                 .action = ACTION_GOTO, .dest = to };
+}
+
+static void add_exit_speak(World *w, RoomId from, VerbId verb, int message) {
+    Room *r = &w->rooms[from];
+    Exit *e = &r->exits[r->n_exits++];
+    *e = (Exit){ .verb = verb, .cond_type = COND_NONE, .action = ACTION_SPEAK, .message = message };
 }
 
 static ObjectId add_object(World *w, const char *name, const char *desc,
@@ -51,6 +65,8 @@ static ObjectId add_object(World *w, const char *name, const char *desc,
     strncpy(o->name, name, MAX_NAME_LEN - 1);
     o->n_synonyms = 0;
     strncpy(o->desc, desc, MAX_TEXT_LEN - 1);
+    o->n_states = 0;
+    o->current_state = 0;
     o->location = location;
     o->takeable = takeable;
     o->scenery = scenery;
@@ -76,7 +92,7 @@ static bool hook_unlock_grate(World *w, VerbId verb, ObjectId obj) {
 }
 
 void world_load_sample(World *w) {
-    w->n_rooms = w->n_objects = w->n_verbs = 0;
+    w->n_rooms = w->n_objects = w->n_verbs = w->n_messages = 0;
     w->current_room = R_CLEARING;
     w->turn_count = 0;
     w->score = 0;
@@ -115,13 +131,19 @@ void world_load_sample(World *w) {
         "the weight of it. You should not have come here without a light.",
         "You are in the dark cave.");
 
-    add_exit(w, clearing, V_NORTH, stream, -1, NULL);
-    add_exit(w, stream, V_SOUTH, clearing, -1, NULL);
-    add_exit(w, stream, V_NORTH, cave_mouth, -1, NULL);
-    add_exit(w, cave_mouth, V_SOUTH, stream, -1, NULL);
-    add_exit(w, cave_mouth, V_NORTH, dark_cave, 0,
+    int grate_locked_msg = add_message(w,
         "The iron grate is locked. You'll need to unlock it first.");
-    add_exit(w, dark_cave, V_SOUTH, cave_mouth, -1, NULL);
+
+    add_exit_goto(w, clearing, V_NORTH, stream);
+    add_exit_goto(w, stream, V_SOUTH, clearing);
+    add_exit_goto(w, stream, V_NORTH, cave_mouth);
+    add_exit_goto(w, cave_mouth, V_SOUTH, stream);
+    /* Tried in order: goes through if the grate's unlocked (flag 0),
+     * otherwise falls through to the unconditional rule below that
+     * just explains why not - see Exit's doc comment in world.h. */
+    add_exit_goto_if_flag(w, cave_mouth, V_NORTH, dark_cave, 0);
+    add_exit_speak(w, cave_mouth, V_NORTH, grate_locked_msg);
+    add_exit_goto(w, dark_cave, V_SOUTH, cave_mouth);
 
     add_object(w, "key", "A small rusted key lies here.", cave_mouth, true, false);
     add_object(w, "grate", "An iron grate, currently locked.", cave_mouth, false, true);

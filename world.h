@@ -3,15 +3,21 @@
 
 #include <stdbool.h>
 
-/* ---- limits (bump later if content grows) ---- */
-#define MAX_ROOMS      64
-#define MAX_OBJECTS    64
-#define MAX_EXITS       8   /* per room */
-#define MAX_VERBS      32
+/* ---- limits (bump later if content grows) ----
+ * Sized for a full port of open-adventure's adventure.yaml: 185
+ * locations, 69 objects, 130 motion/action words (max 10 synonyms
+ * on one action, max 16 flattened exits in one room, max 1292-byte
+ * long description), plus headroom. */
+#define MAX_ROOMS     200
+#define MAX_OBJECTS    96
+#define MAX_EXITS      20   /* per room */
+#define MAX_VERBS     150
 #define MAX_INVENTORY  16
 #define MAX_NAME_LEN   32
-#define MAX_TEXT_LEN  512
-#define MAX_SYNONYMS    4
+#define MAX_TEXT_LEN 1400
+#define MAX_SYNONYMS   10
+#define MAX_STATES      4
+#define MAX_MESSAGES  220
 
 #define NOWHERE      (-1)   /* object location: doesn't exist / destroyed */
 #define INVENTORY    (-2)   /* object location: carried by player */
@@ -29,20 +35,52 @@ typedef struct {
     char   name[MAX_NAME_LEN];
     char   synonyms[MAX_SYNONYMS][MAX_NAME_LEN];
     int    n_synonyms;
+    /* Canned reply for verbs the engine has no specific handling for
+     * (e.g. "wave" or "rub" before any hook exists for them). Empty
+     * string means fall back to the engine's generic "Nothing happens." */
+    char   default_message[MAX_TEXT_LEN];
 } Verb;
 
 /* ---------------------------------------------------------------
- * Exit: one room-to-room edge, reached by a specific verb
- * (a direction verb like "north", or a special one like "enter").
- * condition_flag: -1 means always open; otherwise index into
- * world->flags that must be nonzero for this exit to be usable.
- * blocked_text: what's spoken if condition_flag is set but false.
+ * Exit: one room-to-room edge, reached by a specific verb (a
+ * direction verb like "north", or a special one like "enter").
+ *
+ * A room's exits are tried in order for a matching verb. If the
+ * verb matches but the condition fails, the engine moves on to the
+ * *next* exit rather than stopping - this is how open-adventure
+ * expresses "go this way normally, but if you're carrying the
+ * emerald go somewhere else instead" as a plain ordered list rather
+ * than nested logic. See ExitAction below for what happens once a
+ * verb+condition pair actually matches.
  * ------------------------------------------------------------- */
+typedef enum {
+    COND_NONE,      /* always passes */
+    COND_FLAG,      /* world->flags[cond_arg1] must be nonzero */
+    COND_CARRY,     /* object cond_arg1 must be in inventory */
+    COND_WITH,      /* object cond_arg1 must be carried or in the room */
+    COND_PCT,       /* passes cond_arg1 percent of the time */
+    COND_NOT_STATE  /* object cond_arg1's current_state must != cond_arg2 */
+} CondType;
+
+typedef enum {
+    ACTION_GOTO,    /* move to room `dest` */
+    ACTION_SPEAK,   /* speak world->messages[message], stay put */
+    ACTION_SPECIAL  /* dispatch to a hook registered for `special` */
+} ExitAction;
+
 typedef struct {
-    VerbId  verb;
-    RoomId  dest;
-    int     condition_flag;
-    char    blocked_text[MAX_TEXT_LEN];
+    VerbId     verb;
+    CondType   cond_type;
+    int        cond_arg1;
+    int        cond_arg2;
+    /* Reserved for a future dwarf-movement hook: true means this
+     * rule is off-limits when picking a dwarf's own path, even
+     * though it's fine for the player. Not consulted anywhere yet. */
+    bool       nodwarves;
+    ExitAction action;
+    RoomId     dest;      /* ACTION_GOTO */
+    int        message;   /* ACTION_SPEAK */
+    int        special;   /* ACTION_SPECIAL */
 } Exit;
 
 /* ---------------------------------------------------------------
@@ -58,20 +96,29 @@ typedef struct {
     Exit   exits[MAX_EXITS];
     int    n_exits;
     bool   visited;
+    /* Ported from open-adventure's LIT condition; not consulted by
+     * the engine yet, reserved for a future darkness/grue hook. */
+    bool   lit;
 } Room;
 
 /* ---------------------------------------------------------------
  * Object: an item in the world. location is either a RoomId,
- * INVENTORY, or NOWHERE. states[] lets one object have named
- * states (e.g. lamp: "off"/"on") with per-state description text
- * chosen by current_state at describe-time.
+ * INVENTORY, or NOWHERE. n_states lets one object have named states
+ * (e.g. lamp: dark/bright) with per-state description text chosen
+ * by current_state at describe-time; n_states == 0 means the plain
+ * `desc` field is used instead. state_change_msg is what's spoken
+ * when a (future) hook transitions the object to that state.
  * ------------------------------------------------------------- */
 typedef struct {
     ObjectId id;
     char     name[MAX_NAME_LEN];
     char     synonyms[MAX_SYNONYMS][MAX_NAME_LEN];
     int      n_synonyms;
-    char     desc[MAX_TEXT_LEN];      /* spoken when room-scanned or examined */
+    char     desc[MAX_TEXT_LEN];      /* used when n_states == 0 */
+    int      n_states;
+    char     state_desc[MAX_STATES][MAX_TEXT_LEN];
+    char     state_change_msg[MAX_STATES][MAX_TEXT_LEN];
+    int      current_state;
     int      location;                /* RoomId, INVENTORY, or NOWHERE */
     bool     takeable;
     bool     scenery;                 /* mentioned in room desc, not a separate item */
@@ -93,6 +140,12 @@ typedef struct {
     Verb     verbs[MAX_VERBS];
     int      n_verbs;
 
+    /* Pool of narration strings referenced by index from ACTION_SPEAK
+     * exits (open-adventure's arbitrary_messages), rather than
+     * duplicating text inline at every Exit that speaks it. */
+    char     messages[MAX_MESSAGES][MAX_TEXT_LEN];
+    int      n_messages;
+
     RoomId   current_room;
     int      flags[32];
     int      turn_count;
@@ -100,11 +153,22 @@ typedef struct {
     bool     game_over;
 } World;
 
+/* Case-insensitive comparison truncated to the first 5 characters -
+ * see the comment on WORD_ABBREV_LEN in world.c for why. */
+bool world_word_eq(const char *a, const char *b);
+
 /* ---- lookups ---- */
 Room   *world_get_room(World *w, RoomId id);
 Object *world_get_object(World *w, ObjectId id);
 Verb   *world_find_verb(World *w, const char *word);
 Object *world_find_object_in_room(World *w, RoomId room, const char *word);
 Object *world_find_object_in_inventory(World *w, const char *word);
+
+/* Text for an object's current state (or its plain desc, if it has
+ * no states) - what engine_describe_room speaks. May be "". */
+const char *world_object_desc(Object *o);
+
+/* Message pool lookup for ACTION_SPEAK exits; "" if id is out of range. */
+const char *world_get_message(World *w, int id);
 
 #endif /* WORLD_H */

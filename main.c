@@ -1,13 +1,17 @@
+#include <stdlib.h>
+#include <time.h>
 #include "world.h"
 #include "engine.h"
 #include "content.h"
+#include "content_adventure.h"
 #include "io.h"
 
 int main(void) {
     World w;
+    srand((unsigned)time(NULL)); /* travel rules can roll percentage chances */
     io_init();
     engine_init(&w);
-    world_load_sample(&w);
+    world_load_adventure(&w);
 
     engine_describe_room(&w, w.current_room);
     while (engine_turn(&w)) { }
