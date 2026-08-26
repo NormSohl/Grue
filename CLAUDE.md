@@ -157,16 +157,35 @@ have. Try it and see how the accuracy/latency feels.
   out before your last treasure" nudge and the pyramid/plover-room
   exception (both scoring-tied). See that file's header comment for
   the full list.
-- Mic capture (`io_piper_vosk.c`'s `listen_vosk()`) has a few known
-  simplifications: it caps listening at 15 seconds per turn (a player
-  who talks continuously past that gets cut off and whatever was
-  captured gets force-flushed via `vosk_recognizer_final_result()`);
+- Mic capture (`io_piper_vosk.c`) has a few known simplifications:
   JSON parsing is a hand-rolled `strstr` for the `"text"` field rather
   than a real parser (safe because recognized speech never contains
   quotes/backslashes, not safe as a general JSON reader); and the
   first launch needs the player to grant microphone access via the
   macOS permission prompt (tied to whatever terminal app is running
-  `advent`) or `io_listen()` will just hear silence.
+  `advent`) or `io_listen()` will just hear silence. Speak and listen
+  never run concurrently (each blocks fully before the next starts -
+  see io.h's boundary), and there's a 300ms `LISTEN_COOLDOWN_US` pause
+  after speaking before the mic opens, so the game doesn't hear the
+  tail of its own last word. That cooldown doesn't help against real
+  room echo off speakers, though - headphones sidestep the whole
+  feedback question if it ever becomes a problem in practice.
+- Listening (`listen_vosk()`/`capture_once()` in `io_piper_vosk.c`)
+  caps each attempt at `MAX_LISTEN_SECONDS` (15s); any keypress during
+  that window resets the countdown ("still here, give me a moment")
+  rather than requiring speech to do that. On an actual timeout, it
+  speaks "Zzz... I've stopped listening." (mic's already closed by
+  then, so this can't feed back into what it just heard) and gives
+  one more `MAX_LISTEN_SECONDS` window for a keypress to wake it back
+  up into a fresh capture attempt before finally giving up and
+  returning empty-handed to the engine (which says "I didn't catch
+  that."). This required getting `key_pressed()` right for
+  non-interactive stdin (e.g. `/dev/null`): `select()` reports a
+  closed input as permanently readable, so the read's return value
+  has to be checked (0 = EOF, not a keypress) or this would misfire
+  as an eternal keypress and jam the timeout open forever - verified
+  with a small standalone harness before trusting it in the real
+  build, since this exact class of bug is easy to introduce silently.
 
 ## Next steps (in rough order)
 

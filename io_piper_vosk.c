@@ -7,6 +7,8 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/wait.h>
+#include <sys/select.h>
+#include <termios.h>
 #include <AudioToolbox/AudioToolbox.h>
 #include "vosk_api.h"
 #include "io.h"
@@ -91,6 +93,15 @@ static bool run(char *const argv[], const char *input) {
 #define BUFFER_MS          100
 #define MAX_LISTEN_SECONDS 15.0
 
+/* Gap between io_speak() finishing (afplay's process has exited) and
+ * the mic actually opening. Without this, io_listen() would start
+ * capturing the instant playback ends, on speakers-and-mic setups
+ * that's a real risk of catching the tail of the game's own last
+ * word (or its room echo) and mishearing it as a command. Cheap
+ * insurance; doesn't help if the room itself echoes badly - use
+ * headphones for that. */
+#define LISTEN_COOLDOWN_US 300000
+
 static VoskModel      *vosk_model = NULL;
 static VoskRecognizer *vosk_rec   = NULL;
 
@@ -135,6 +146,46 @@ static void extract_text_field(const char *json, char *out, int outsize) {
     out[len] = '\0';
 }
 
+/* While listening, any keypress restarts the timeout window instead
+ * of letting it lapse - a way to say "still here, give me a moment"
+ * without having to actually say anything. Needs non-canonical mode
+ * so a single key registers without waiting for Enter; restored
+ * immediately after so listen_stdin()'s fgets() isn't affected. */
+static struct termios saved_termios;
+
+static void enable_raw_stdin(void) {
+    struct termios raw;
+    if (tcgetattr(STDIN_FILENO, &saved_termios) != 0) return;
+    raw = saved_termios;
+    raw.c_lflag &= ~(unsigned)(ICANON | ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+}
+
+static void restore_stdin(void) {
+    tcsetattr(STDIN_FILENO, TCSANOW, &saved_termios);
+}
+
+/* True if a real key arrived. Careful to say false on EOF (stdin not
+ * a real terminal, e.g. /dev/null): select() reports a closed input
+ * as permanently "readable", so without checking read()'s return
+ * value here this would misfire as an eternal keypress and jam the
+ * timeouts below open forever in a non-interactive run. */
+static bool key_pressed(void) {
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(STDIN_FILENO, &fds);
+    struct timeval tv = {0, 0}; /* poll, don't block */
+    if (select(STDIN_FILENO + 1, &fds, NULL, NULL, &tv) <= 0) return false;
+
+    char discard[64];
+    ssize_t n = read(STDIN_FILENO, discard, sizeof discard);
+    if (n <= 0) return false; /* 0 = EOF, <0 = error: not a keypress */
+    while (n == (ssize_t)sizeof discard) n = read(STDIN_FILENO, discard, sizeof discard);
+    return true;
+}
+
 typedef struct {
     atomic_bool done;
     atomic_bool got_final;
@@ -162,7 +213,13 @@ static void capture_callback(void *user_data, AudioQueueRef queue, AudioQueueBuf
     AudioQueueEnqueueBuffer(queue, buffer, 0, NULL);
 }
 
-static bool listen_vosk(char *buf, int bufsize) {
+/* One capture attempt: opens the mic, waits for Vosk to finalize an
+ * utterance or for MAX_LISTEN_SECONDS to pass (any keypress resets
+ * that countdown - "still here, give me a moment"), and fills buf
+ * with whatever text came out. Returns false only if the mic itself
+ * couldn't be opened (caller should fall back to stdin entirely);
+ * *timed_out distinguishes "gave up waiting" from "heard you". */
+static bool capture_once(char *buf, int bufsize, bool *timed_out) {
     vosk_recognizer_reset(vosk_rec);
 
     AudioStreamBasicDescription fmt = {0};
@@ -181,7 +238,7 @@ static bool listen_vosk(char *buf, int bufsize) {
 
     AudioQueueRef queue;
     if (AudioQueueNewInput(&fmt, capture_callback, &state, NULL, NULL, 0, &queue) != noErr)
-        return listen_stdin(buf, bufsize);
+        return false;
 
     UInt32 buffer_bytes = (UInt32)(SAMPLE_RATE * sizeof(int16_t) * (BUFFER_MS / 1000.0));
     for (int i = 0; i < NUM_BUFFERS; i++) {
@@ -192,16 +249,21 @@ static bool listen_vosk(char *buf, int bufsize) {
 
     printf("> ");
     fflush(stdout);
+    usleep(LISTEN_COOLDOWN_US); /* let the last of our own speech clear before we listen */
     if (AudioQueueStart(queue, NULL) != noErr) {
         AudioQueueDispose(queue, true);
-        return listen_stdin(buf, bufsize);
+        return false;
     }
 
+    enable_raw_stdin();
     double waited = 0;
     while (!atomic_load(&state.done) && waited < MAX_LISTEN_SECONDS) {
+        if (key_pressed()) waited = 0; /* any key: give it more time */
         usleep(50000);
         waited += 0.05;
     }
+    restore_stdin();
+    *timed_out = !atomic_load(&state.done);
     /* Timed out (player never paused): tell the callback to back off
      * and force a stop so we can flush whatever it heard so far. */
     atomic_store(&state.done, true);
@@ -214,6 +276,36 @@ static bool listen_vosk(char *buf, int bufsize) {
     extract_text_field(json, buf, bufsize);
     for (char *p = buf; *p; p++) *p = (char)tolower((unsigned char)*p);
     return true;
+}
+
+/* Waits for a single keypress, up to `seconds`. */
+static bool wait_for_keypress(double seconds) {
+    double waited = 0;
+    while (waited < seconds) {
+        if (key_pressed()) return true;
+        usleep(50000);
+        waited += 0.05;
+    }
+    return false;
+}
+
+/* Mic's closed by the time capture_once() returns, so any io_speak()
+ * here can't feed back into the capture that just finished. On a
+ * timeout, gives the player one more chance to wake it back up with
+ * a keypress before actually giving up and returning empty-handed. */
+static bool listen_vosk(char *buf, int bufsize) {
+    for (;;) {
+        bool timed_out = false;
+        if (!capture_once(buf, bufsize, &timed_out)) return listen_stdin(buf, bufsize);
+        if (!timed_out) return true;
+
+        io_speak("Zzz... I've stopped listening.");
+        enable_raw_stdin();
+        bool woken = wait_for_keypress(MAX_LISTEN_SECONDS);
+        restore_stdin();
+        if (!woken) { buf[0] = '\0'; return true; }
+        /* else: loop back and open the mic again */
+    }
 }
 
 void io_init(void) {
