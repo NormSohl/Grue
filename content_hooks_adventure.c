@@ -39,10 +39,15 @@
 #define N_DWARVES 6   /* indices 0-4 are ordinary dwarves, 5 is the pirate */
 #define PIRATE    5
 
+/* world->flags[] slots for dwarf-encounter state. Picked from the top
+ * of the array (unused by the ported content - it has no COND_FLAG
+ * travel rules at all yet) to stay clear of whatever low indices a
+ * future content port assigns its own puzzle flags. */
+#define FLAG_DWARF_LEVEL 30  /* 0 dormant, 1 armed, 2 just appeared, 3+ full swing */
+#define FLAG_DWARF_KILLS 31  /* dwarves the player has axed to death so far */
+
 typedef struct { RoomId loc, oldloc; bool seen; } DwarfState;
 static DwarfState dwarf[N_DWARVES];
-static int dflag; /* 0 dormant, 1 armed, 2 just appeared, 3+ full swing */
-static int dkill; /* dwarves the player has axed to death so far */
 
 static const RoomId dwarf_start[N_DWARVES] = {
     LOC_KINGHALL, LOC_WESTBANK, LOC_Y2, LOC_ALIKE3, LOC_COMPLEX, LOC_MAZEEND12
@@ -197,14 +202,14 @@ static void hook_dwarves_turn(World *w) {
     Room *r = world_get_room(w, w->current_room);
     if (r->forced || r->noarrr) return;
 
-    if (dflag == 0) {
-        if (r->deep) dflag = 1;
+    if (w->flags[FLAG_DWARF_LEVEL] == 0) {
+        if (r->deep) w->flags[FLAG_DWARF_LEVEL] = 1;
         return;
     }
 
-    if (dflag == 1) {
+    if (w->flags[FLAG_DWARF_LEVEL] == 1) {
         if (!r->deep || (pct(95) && (!r->noback || pct(85)))) return;
-        dflag = 2;
+        w->flags[FLAG_DWARF_LEVEL] = 2;
         for (int n = 0; n < 2; n++) {
             int j = randrange(N_DWARVES - 1); /* one of the 5 ordinary dwarves */
             if (pct(50)) dwarf[j].loc = LOC_NOWHERE;
@@ -238,7 +243,7 @@ static void hook_dwarves_turn(World *w) {
         if (dwarf[i].oldloc == dwarf[i].loc) {
             /* Didn't need to move - it was already on top of you. */
             attack++;
-            if (randrange(1000) < 95 * (dflag - 2)) stick++;
+            if (randrange(1000) < 95 * (w->flags[FLAG_DWARF_LEVEL] - 2)) stick++;
         }
     }
 
@@ -246,7 +251,7 @@ static void hook_dwarves_turn(World *w) {
     if (dtotal == 1) io_speak(world_get_message(w, MSG_DWARF_SINGLE));
     else speak1(w, MSG_DWARF_PACK, dtotal);
     if (attack == 0) return;
-    if (dflag == 2) dflag = 3;
+    if (w->flags[FLAG_DWARF_LEVEL] == 2) w->flags[FLAG_DWARF_LEVEL] = 3;
 
     if (attack > 1) {
         speak1(w, MSG_THROWN_KNIVES, attack);
@@ -282,12 +287,12 @@ static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
     int i = atdwrf(w->current_room);
     if (i < 0) return false;
 
-    if (randrange(N_DWARVES + 1) < dflag) {
+    if (randrange(N_DWARVES + 1) < w->flags[FLAG_DWARF_LEVEL]) {
         io_speak(world_get_message(w, MSG_DWARF_DODGES));
     } else {
         dwarf[i].seen = false;
         dwarf[i].loc = LOC_NOWHERE;
-        io_speak(world_get_message(w, (++dkill == 1) ? MSG_DWARF_SMOKE : MSG_KILLED_DWARF));
+        io_speak(world_get_message(w, (++w->flags[FLAG_DWARF_KILLS] == 1) ? MSG_DWARF_SMOKE : MSG_KILLED_DWARF));
     }
     Object *axe = world_get_object(w, OBJ_AXE);
     axe->location = w->current_room;
@@ -296,14 +301,13 @@ static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
 }
 
 void register_adventure_hooks(World *w) {
-    (void)w;
     for (int i = 0; i < N_DWARVES; i++) {
         dwarf[i].loc = dwarf_start[i];
         dwarf[i].oldloc = dwarf_start[i];
         dwarf[i].seen = false;
     }
-    dflag = 0;
-    dkill = 0;
+    w->flags[FLAG_DWARF_LEVEL] = 0;
+    w->flags[FLAG_DWARF_KILLS] = 0;
 
     engine_register_special(1, hook_plover_passage);
     engine_register_special(2, hook_plover_transport);
