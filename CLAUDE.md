@@ -62,6 +62,16 @@ clearing → stream → cave mouth → dark cave) with one puzzle (locked
 grate, needs a key) implemented as a hook. Builds clean with
 `-Wall -Wextra -std=c11`, no warnings.
 
+## Open items / do not forget
+
+- App name "Grue" is a working name only. Preliminary web research
+  found no evidence it was ever a registered trademark (only "Zork"
+  was, and it lapsed), but this has NOT been confirmed via a live
+  USPTO TESS search (tmsearch.uspto.gov, classes 9 and 41) or an app
+  store name collision check. Resolve before any public launch or
+  store listing — flag to Norm if this comes up in a launch-adjacent
+  task and it's still unresolved.
+
 ## Next steps (in rough order)
 
 1. Port open-adventure's YAML room/object/motion data into

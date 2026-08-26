@@ -19,6 +19,11 @@ Proof-of-concept stage. The engine skeleton builds and runs a small
 hand-written sample world (4 rooms, a lock-and-key puzzle) over stdio.
 No audio yet — see `io.h` / `io_stdio.c`.
 
+Working app name: **Grue**. "Grue" itself doesn't appear to be a
+registered trademark (only "Zork" was, and that lapsed), but this
+hasn't been confirmed via a live USPTO TESS search or an app store
+name check — do both before any public launch or store listing.
+
 ## Voice plan
 
 - **TTS**: [Piper](https://github.com/rhasspy/piper), UK English voice.
