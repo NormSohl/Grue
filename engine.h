@@ -1,0 +1,40 @@
+#ifndef ENGINE_H
+#define ENGINE_H
+
+#include "world.h"
+
+/* ---------------------------------------------------------------
+ * Special-case puzzle hooks. Most Adventure puzzles are NOT one
+ * of these — "take lamp" or "go north" are handled generically
+ * by the engine using world data alone. Hooks exist for the
+ * handful of puzzles that need real code: the dwarves' attacks,
+ * "plugh" teleporting you between two specific rooms, the grate
+ * needing a key, etc.
+ *
+ * A hook returns true if it fully handled the command (engine
+ * does nothing further) or false to let generic handling proceed.
+ * verb/object/room of -1 in the registration means "any".
+ * ------------------------------------------------------------- */
+typedef bool (*ActionHook)(World *w, VerbId verb, ObjectId obj);
+
+#define MAX_HOOKS 64
+
+typedef struct {
+    VerbId     verb;    /* -1 = any verb */
+    ObjectId   object;  /* -1 = any object */
+    RoomId     room;    /* -1 = any room (checked against w->current_room) */
+    ActionHook fn;
+} HookEntry;
+
+void engine_init(World *w);
+void engine_register_hook(VerbId verb, ObjectId object, RoomId room, ActionHook fn);
+
+/* Runs one full turn: listen, parse, dispatch, speak result.
+ * Returns false when the game should stop (quit, win, death). */
+bool engine_turn(World *w);
+
+/* Speaks a room's description (long or short form depending on
+ * whether it's been visited) and any non-scenery objects in it. */
+void engine_describe_room(World *w, RoomId id);
+
+#endif /* ENGINE_H */
