@@ -3,615 +3,6 @@
 #include "world.h"
 #include "content_adventure.h"
 
-enum {
-    LOC_LOC_NOWHERE,
-    LOC_LOC_START,
-    LOC_LOC_HILL,
-    LOC_LOC_BUILDING,
-    LOC_LOC_VALLEY,
-    LOC_LOC_ROADEND,
-    LOC_LOC_CLIFF,
-    LOC_LOC_SLIT,
-    LOC_LOC_GRATE,
-    LOC_LOC_BELOWGRATE,
-    LOC_LOC_COBBLE,
-    LOC_LOC_DEBRIS,
-    LOC_LOC_AWKWARD,
-    LOC_LOC_BIRDCHAMBER,
-    LOC_LOC_PITTOP,
-    LOC_LOC_MISTHALL,
-    LOC_LOC_CRACK,
-    LOC_LOC_EASTBANK,
-    LOC_LOC_NUGGET,
-    LOC_LOC_KINGHALL,
-    LOC_LOC_NECKBROKE,
-    LOC_LOC_NOMAKE,
-    LOC_LOC_DOME,
-    LOC_LOC_WESTEND,
-    LOC_LOC_EASTPIT,
-    LOC_LOC_WESTPIT,
-    LOC_LOC_CLIMBSTALK,
-    LOC_LOC_WESTBANK,
-    LOC_LOC_FLOORHOLE,
-    LOC_LOC_SOUTHSIDE,
-    LOC_LOC_WESTSIDE,
-    LOC_LOC_BUILDING1,
-    LOC_LOC_SNAKEBLOCK,
-    LOC_LOC_Y2,
-    LOC_LOC_JUMBLE,
-    LOC_LOC_WINDOW1,
-    LOC_LOC_BROKEN,
-    LOC_LOC_SMALLPITBRINK,
-    LOC_LOC_SMALLPIT,
-    LOC_LOC_DUSTY,
-    LOC_LOC_PARALLEL1,
-    LOC_LOC_MISTWEST,
-    LOC_LOC_ALIKE1,
-    LOC_LOC_ALIKE2,
-    LOC_LOC_ALIKE3,
-    LOC_LOC_ALIKE4,
-    LOC_LOC_MAZEEND1,
-    LOC_LOC_MAZEEND2,
-    LOC_LOC_MAZEEND3,
-    LOC_LOC_ALIKE5,
-    LOC_LOC_ALIKE6,
-    LOC_LOC_ALIKE7,
-    LOC_LOC_ALIKE8,
-    LOC_LOC_ALIKE9,
-    LOC_LOC_MAZEEND4,
-    LOC_LOC_ALIKE10,
-    LOC_LOC_MAZEEND5,
-    LOC_LOC_PITBRINK,
-    LOC_LOC_MAZEEND6,
-    LOC_LOC_PARALLEL2,
-    LOC_LOC_LONGEAST,
-    LOC_LOC_LONGWEST,
-    LOC_LOC_CROSSOVER,
-    LOC_LOC_DEADEND7,
-    LOC_LOC_COMPLEX,
-    LOC_LOC_BEDQUILT,
-    LOC_LOC_SWISSCHEESE,
-    LOC_LOC_EASTEND,
-    LOC_LOC_SLAB,
-    LOC_LOC_SECRET1,
-    LOC_LOC_SECRET2,
-    LOC_LOC_THREEJUNCTION,
-    LOC_LOC_LOWROOM,
-    LOC_LOC_DEADCRAWL,
-    LOC_LOC_SECRET3,
-    LOC_LOC_WIDEPLACE,
-    LOC_LOC_TIGHTPLACE,
-    LOC_LOC_TALL,
-    LOC_LOC_BOULDERS1,
-    LOC_LOC_SEWER,
-    LOC_LOC_ALIKE11,
-    LOC_LOC_MAZEEND8,
-    LOC_LOC_MAZEEND9,
-    LOC_LOC_ALIKE12,
-    LOC_LOC_ALIKE13,
-    LOC_LOC_MAZEEND10,
-    LOC_LOC_MAZEEND11,
-    LOC_LOC_ALIKE14,
-    LOC_LOC_NARROW,
-    LOC_LOC_NOCLIMB,
-    LOC_LOC_PLANTTOP,
-    LOC_LOC_INCLINE,
-    LOC_LOC_GIANTROOM,
-    LOC_LOC_CAVEIN,
-    LOC_LOC_IMMENSE,
-    LOC_LOC_WATERFALL,
-    LOC_LOC_SOFTROOM,
-    LOC_LOC_ORIENTAL,
-    LOC_LOC_MISTY,
-    LOC_LOC_ALCOVE,
-    LOC_LOC_PLOVER,
-    LOC_LOC_DARKROOM,
-    LOC_LOC_ARCHED,
-    LOC_LOC_SHELLROOM,
-    LOC_LOC_SLOPING1,
-    LOC_LOC_CULDESAC,
-    LOC_LOC_ANTEROOM,
-    LOC_LOC_DIFFERENT1,
-    LOC_LOC_WITTSEND,
-    LOC_LOC_MIRRORCANYON,
-    LOC_LOC_WINDOW2,
-    LOC_LOC_TOPSTALACTITE,
-    LOC_LOC_DIFFERENT2,
-    LOC_LOC_RESERVOIR,
-    LOC_LOC_MAZEEND12,
-    LOC_LOC_NE,
-    LOC_LOC_SW,
-    LOC_LOC_SWCHASM,
-    LOC_LOC_WINDING,
-    LOC_LOC_SECRET4,
-    LOC_LOC_SECRET5,
-    LOC_LOC_SECRET6,
-    LOC_LOC_NECHASM,
-    LOC_LOC_CORRIDOR,
-    LOC_LOC_FORK,
-    LOC_LOC_WARMWALLS,
-    LOC_LOC_BREATHTAKING,
-    LOC_LOC_BOULDERS2,
-    LOC_LOC_LIMESTONE,
-    LOC_LOC_BARRENFRONT,
-    LOC_LOC_BARRENROOM,
-    LOC_LOC_DIFFERENT3,
-    LOC_LOC_DIFFERENT4,
-    LOC_LOC_DIFFERENT5,
-    LOC_LOC_DIFFERENT6,
-    LOC_LOC_DIFFERENT7,
-    LOC_LOC_DIFFERENT8,
-    LOC_LOC_DIFFERENT9,
-    LOC_LOC_DIFFERENT10,
-    LOC_LOC_DIFFERENT11,
-    LOC_LOC_DEADEND13,
-    LOC_LOC_ROUGHHEWN,
-    LOC_LOC_BADDIRECTION,
-    LOC_LOC_LARGE,
-    LOC_LOC_STOREROOM,
-    LOC_LOC_FOREST1,
-    LOC_LOC_FOREST2,
-    LOC_LOC_FOREST3,
-    LOC_LOC_FOREST4,
-    LOC_LOC_FOREST5,
-    LOC_LOC_FOREST6,
-    LOC_LOC_FOREST7,
-    LOC_LOC_FOREST8,
-    LOC_LOC_FOREST9,
-    LOC_LOC_FOREST10,
-    LOC_LOC_FOREST11,
-    LOC_LOC_FOREST12,
-    LOC_LOC_FOREST13,
-    LOC_LOC_FOREST14,
-    LOC_LOC_FOREST15,
-    LOC_LOC_FOREST16,
-    LOC_LOC_FOREST17,
-    LOC_LOC_FOREST18,
-    LOC_LOC_FOREST19,
-    LOC_LOC_FOREST20,
-    LOC_LOC_FOREST21,
-    LOC_LOC_FOREST22,
-    LOC_LOC_LEDGE,
-    LOC_LOC_RESBOTTOM,
-    LOC_LOC_RESNORTH,
-    LOC_LOC_TREACHEROUS,
-    LOC_LOC_STEEP,
-    LOC_LOC_CLIFFBASE,
-    LOC_LOC_CLIFFACE,
-    LOC_LOC_FOOTSLIP,
-    LOC_LOC_CLIFFTOP,
-    LOC_LOC_CLIFFLEDGE,
-    LOC_LOC_REACHDEAD,
-    LOC_LOC_GRUESOME,
-    LOC_LOC_FOOF1,
-    LOC_LOC_FOOF2,
-    LOC_LOC_FOOF3,
-    LOC_LOC_FOOF4,
-    LOC_LOC_FOOF5,
-    LOC_LOC_FOOF6,
-};
-
-enum {
-    OBJ_KEYS,
-    OBJ_LAMP,
-    OBJ_GRATE,
-    OBJ_CAGE,
-    OBJ_ROD,
-    OBJ_ROD2,
-    OBJ_STEPS,
-    OBJ_BIRD,
-    OBJ_DOOR,
-    OBJ_PILLOW,
-    OBJ_SNAKE,
-    OBJ_FISSURE,
-    OBJ_OBJ_13,
-    OBJ_CLAM,
-    OBJ_OYSTER,
-    OBJ_MAGAZINE,
-    OBJ_DWARF,
-    OBJ_KNIFE,
-    OBJ_FOOD,
-    OBJ_BOTTLE,
-    OBJ_WATER,
-    OBJ_OIL,
-    OBJ_MIRROR,
-    OBJ_PLANT,
-    OBJ_PLANT2,
-    OBJ_OBJ_26,
-    OBJ_OBJ_27,
-    OBJ_AXE,
-    OBJ_OBJ_29,
-    OBJ_OBJ_30,
-    OBJ_DRAGON,
-    OBJ_CHASM,
-    OBJ_TROLL,
-    OBJ_TROLL2,
-    OBJ_BEAR,
-    OBJ_MESSAG,
-    OBJ_VOLCANO,
-    OBJ_VEND,
-    OBJ_BATTERY,
-    OBJ_OBJ_40,
-    OBJ_OGRE,
-    OBJ_URN,
-    OBJ_CAVITY,
-    OBJ_BLOOD,
-    OBJ_RESER,
-    OBJ_RABBITFOOT,
-    OBJ_OBJ_47,
-    OBJ_OBJ_48,
-    OBJ_SIGN,
-    OBJ_NUGGET,
-    OBJ_OBJ_51,
-    OBJ_OBJ_52,
-    OBJ_OBJ_53,
-    OBJ_COINS,
-    OBJ_CHEST,
-    OBJ_EGGS,
-    OBJ_TRIDENT,
-    OBJ_VASE,
-    OBJ_EMERALD,
-    OBJ_PYRAMID,
-    OBJ_PEARL,
-    OBJ_RUG,
-    OBJ_OBJ_63,
-    OBJ_CHAIN,
-    OBJ_RUBY,
-    OBJ_JADE,
-    OBJ_AMBER,
-    OBJ_SAPPH,
-    OBJ_OBJ_69,
-};
-
-enum {
-    VERB_MOT_2,
-    VERB_ENTER,
-    VERB_MOT_4,
-    VERB_MOT_5,
-    VERB_MOT_6,
-    VERB_FORWARD,
-    VERB_BACK,
-    VERB_MOT_9,
-    VERB_MOT_10,
-    VERB_OUTSIDE,
-    VERB_MOT_12,
-    VERB_MOT_13,
-    VERB_STREAM,
-    VERB_MOT_15,
-    VERB_MOT_16,
-    VERB_CRAWL,
-    VERB_MOT_18,
-    VERB_INSIDE,
-    VERB_MOT_20,
-    VERB_NUL,
-    VERB_MOT_22,
-    VERB_MOT_23,
-    VERB_MOT_24,
-    VERB_MOT_25,
-    VERB_MOT_26,
-    VERB_MOT_27,
-    VERB_MOT_28,
-    VERB_UP,
-    VERB_DOWN,
-    VERB_MOT_31,
-    VERB_MOT_32,
-    VERB_MOT_33,
-    VERB_MOT_34,
-    VERB_MOT_35,
-    VERB_LEFT,
-    VERB_RIGHT,
-    VERB_MOT_38,
-    VERB_MOT_39,
-    VERB_MOT_40,
-    VERB_MOT_41,
-    VERB_MOT_42,
-    VERB_EAST,
-    VERB_WEST,
-    VERB_NORTH,
-    VERB_SOUTH,
-    VERB_NE,
-    VERB_SE,
-    VERB_SW,
-    VERB_NW,
-    VERB_MOT_51,
-    VERB_MOT_52,
-    VERB_MOT_53,
-    VERB_MOT_54,
-    VERB_MOT_55,
-    VERB_MOT_56,
-    VERB_LOOK,
-    VERB_MOT_58,
-    VERB_MOT_59,
-    VERB_MOT_60,
-    VERB_MOT_61,
-    VERB_XYZZY,
-    VERB_DEPRESSION,
-    VERB_ENTRANCE,
-    VERB_PLUGH,
-    VERB_MOT_66,
-    VERB_CAVE,
-    VERB_CROSS,
-    VERB_BEDQUILT,
-    VERB_PLOVER,
-    VERB_ORIENTAL,
-    VERB_CAVERN,
-    VERB_SHELLROOM,
-    VERB_RESERVOIR,
-    VERB_OFFICE,
-    VERB_CARRY,
-    VERB_DROP,
-    VERB_SAY,
-    VERB_UNLOCK,
-    VERB_NOTHING,
-    VERB_LOCK,
-    VERB_LIGHT,
-    VERB_EXTINGUISH,
-    VERB_WAVE,
-    VERB_TAME,
-    VERB_GO,
-    VERB_ATTACK,
-    VERB_POUR,
-    VERB_EAT,
-    VERB_DRINK,
-    VERB_RUB,
-    VERB_THROW,
-    VERB_QUIT,
-    VERB_FIND,
-    VERB_INVENTORY,
-    VERB_FEED,
-    VERB_FILL,
-    VERB_BLAST,
-    VERB_SCORE,
-    VERB_FEE,
-    VERB_FIE,
-    VERB_FOE,
-    VERB_FOO,
-    VERB_FUM,
-    VERB_BRIEF,
-    VERB_READ,
-    VERB_BREAK,
-    VERB_WAKE,
-    VERB_SAVE,
-    VERB_RESUME,
-    VERB_FLY,
-    VERB_LISTEN,
-    VERB_PART,
-    VERB_SEED,
-    VERB_WASTE,
-    VERB_THANKYOU,
-    VERB_INVALIDMAGIC,
-    VERB_HELP,
-    VERB_NO,
-    VERB_TREE,
-    VERB_DIG,
-    VERB_LOST,
-    VERB_MIST,
-    VERB_FBOMB,
-    VERB_STOP,
-    VERB_INFO,
-    VERB_SWIM,
-    VERB_WIZARD,
-    VERB_YES,
-    VERB_NEWS,
-    VERB_ACT_VERSION,
-};
-
-enum {
-    MSG_NO_MESSAGE,
-    MSG_CAVE_NEARBY,
-    MSG_DWARF_BLOCK,
-    MSG_DWARF_RAN,
-    MSG_DWARF_PACK,
-    MSG_DWARF_SINGLE,
-    MSG_KNIFE_THROWN,
-    MSG_SAYS_PLUGH,
-    MSG_GETS_YOU,
-    MSG_MISSES_YOU,
-    MSG_UNSURE_FACING,
-    MSG_NO_INOUT_HERE,
-    MSG_CANT_APPLY,
-    MSG_AM_GAME,
-    MSG_NO_MORE_DETAIL,
-    MSG_PITCH_DARK,
-    MSG_W_IS_WEST,
-    MSG_REALLY_QUIT,
-    MSG_PIT_FALL,
-    MSG_ALREADY_CARRYING,
-    MSG_YOU_JOKING,
-    MSG_BIRD_EVADES,
-    MSG_CANNOT_CARRY,
-    MSG_NOTHING_LOCKED,
-    MSG_ARENT_CARRYING,
-    MSG_BIRD_ATTACKS,
-    MSG_NO_KEYS,
-    MSG_NO_LOCK,
-    MSG_NOT_LOCKABLE,
-    MSG_ALREADY_LOCKED,
-    MSG_ALREADY_UNLOCKED,
-    MSG_BEAR_BLOCKS,
-    MSG_NOTHING_HAPPENS,
-    MSG_WHERE_QUERY,
-    MSG_NO_TARGET,
-    MSG_BIRD_DEAD,
-    MSG_SNAKE_WARNING,
-    MSG_KILLED_DWARF,
-    MSG_DWARF_DODGES,
-    MSG_BARE_HANDS_QUERY,
-    MSG_BAD_DIRECTION,
-    MSG_TWO_WORDS,
-    MSG_OK_MAN,
-    MSG_CANNOT_UNLOCK,
-    MSG_FUTILE_CRAWL,
-    MSG_FOLLOW_STREAM,
-    MSG_NEED_DETAIL,
-    MSG_NEARBY,
-    MSG_OGRE_SNARL,
-    MSG_HUH_MAN,
-    MSG_WELCOME_YOU,
-    MSG_REQUIRES_DYNAMITE,
-    MSG_FEET_WET,
-    MSG_LOST_APPETITE,
-    MSG_THANKS_DELICIOUS,
-    MSG_PECULIAR_NOTHING,
-    MSG_GROUND_WET,
-    MSG_CANT_POUR,
-    MSG_WHICH_WAY,
-    MSG_FORGOT_PATH,
-    MSG_CARRY_LIMIT,
-    MSG_GRATE_NOWAY,
-    MSG_YOU_HAVEIT,
-    MSG_DONT_FIT,
-    MSG_CROSS_BRIDGE,
-    MSG_NO_CROSS,
-    MSG_NO_CARRY,
-    MSG_NOW_HOLDING,
-    MSG_BIRD_PINING,
-    MSG_BIRD_DEVOURED,
-    MSG_NOTHING_EDIBLE,
-    MSG_REALLY_MAD,
-    MSG_NO_CONTAINER,
-    MSG_BOTTLE_FULL,
-    MSG_NO_LIQUID,
-    MSG_RIDICULOUS_ATTEMPT,
-    MSG_RUSTY_DOOR,
-    MSG_SHAKING_LEAVES,
-    MSG_DEEP_ROOTS,
-    MSG_KNIVES_VANISH,
-    MSG_MUST_DROP,
-    MSG_CLAM_BLOCKER,
-    MSG_OYSTER_BLOCKER,
-    MSG_DROP_CLAM,
-    MSG_DROP_OYSTER,
-    MSG_CLAM_OPENER,
-    MSG_OYSTER_OPENER,
-    MSG_PEARL_FALLS,
-    MSG_OYSTER_OPENS,
-    MSG_WAY_BLOCKED,
-    MSG_PIRATE_RUSTLES,
-    MSG_PIRATE_POUNCES,
-    MSG_CAVE_CLOSING,
-    MSG_EXIT_CLOSED,
-    MSG_DEATH_CLOSING,
-    MSG_CAVE_CLOSED,
-    MSG_VICTORY_MESSAGE,
-    MSG_DEFEAT_MESSAGE,
-    MSG_SPLATTER_MESSAGE,
-    MSG_DWARVES_AWAKEN,
-    MSG_UNHAPPY_BIRD,
-    MSG_NEEDED_NEARBY,
-    MSG_NOT_CONNECTED,
-    MSG_TAME_BEAR,
-    MSG_WITHOUT_SUSPENDS,
-    MSG_FILL_INVALID,
-    MSG_SHATTER_VASE,
-    MSG_BEYOND_POWER,
-    MSG_NOT_KNOWHOW,
-    MSG_TOO_FAR,
-    MSG_DWARF_SMOKE,
-    MSG_SHELL_IMPERVIOUS,
-    MSG_START_OVER,
-    MSG_WELL_POINTLESS,
-    MSG_DRAGON_SCALES,
-    MSG_NASTY_DRAGON,
-    MSG_BIRD_BURNT,
-    MSG_BRIEF_CONFIRM,
-    MSG_ROCKY_TROLL,
-    MSG_TROLL_RETURNS,
-    MSG_TROLL_SATISFIED,
-    MSG_TROLL_BLOCKS,
-    MSG_BRIDGE_GONE,
-    MSG_BEAR_HANDS,
-    MSG_BEAR_CONFUSED,
-    MSG_ALREADY_DEAD,
-    MSG_BEAR_CHAINED,
-    MSG_STILL_LOCKED,
-    MSG_CHAIN_UNLOCKED,
-    MSG_CHAIN_LOCKED,
-    MSG_NO_LOCKSITE,
-    MSG_WANT_HINT,
-    MSG_TROLL_VICES,
-    MSG_LAMP_DIM,
-    MSG_LAMP_OUT,
-    MSG_PLEASE_ANSWER,
-    MSG_PIRATE_SPOTTED,
-    MSG_GET_BATTERIES,
-    MSG_REPLACE_BATTERIES,
-    MSG_MISSING_BATTERIES,
-    MSG_REMOVE_MESSAGE,
-    MSG_CLUE_QUERY,
-    MSG_WAYOUT_CLUE,
-    MSG_DONT_UNDERSTAND,
-    MSG_HAND_PASSTHROUGH,
-    MSG_PROD_DWARF,
-    MSG_THIS_ACCEPTABLE,
-    MSG_OGRE_FULL,
-    MSG_OGRE_DODGE,
-    MSG_OGRE_PANIC1,
-    MSG_OGRE_PANIC2,
-    MSG_FREE_FLY,
-    MSG_CAGE_FLY,
-    MSG_NECKLACE_FLY,
-    MSG_WATER_URN,
-    MSG_OIL_URN,
-    MSG_FULL_URN,
-    MSG_URN_NOPOUR,
-    MSG_URN_NOBUDGE,
-    MSG_URN_GENIES,
-    MSG_DOUGHNUT_HOLES,
-    MSG_GEM_FITS,
-    MSG_RUG_RISES,
-    MSG_RUG_WIGGLES,
-    MSG_RUG_SETTLES,
-    MSG_RUG_HOVERS,
-    MSG_RUG_NOTHING1,
-    MSG_RUG_NOTHING2,
-    MSG_FLAP_ARMS,
-    MSG_RUG_GOES,
-    MSG_RUG_RETURNS,
-    MSG_ALL_SILENT,
-    MSG_STREAM_GURGLES,
-    MSG_WIND_WHISTLES,
-    MSG_STREAM_SPLASHES,
-    MSG_NO_MEANING,
-    MSG_MURMURING_SNORING,
-    MSG_SNAKES_HISSING,
-    MSG_DULL_RUMBLING,
-    MSG_LOUD_ROAR,
-    MSG_TOTAL_ROAR,
-    MSG_BIRD_CRAP,
-    MSG_FEW_DROPS,
-    MSG_NOT_BRIGHT,
-    MSG_TOOK_LONG,
-    MSG_UPSTREAM_DOWNSTREAM,
-    MSG_FOREST_QUERY,
-    MSG_WATERS_CRASHING,
-    MSG_THROWN_KNIVES,
-    MSG_MULTIPLE_HITS,
-    MSG_ONE_HIT,
-    MSG_NONE_HIT,
-    MSG_DONT_KNOW,
-    MSG_WHAT_DO,
-    MSG_NO_SEE,
-    MSG_DO_WHAT,
-    MSG_OKEY_DOKEY,
-    MSG_GARNERED_POINTS,
-    MSG_SUSPEND_WARNING,
-    MSG_HINT_COST,
-    MSG_TOTAL_SCORE,
-    MSG_NEXT_HIGHER,
-    MSG_NO_HIGHER,
-    MSG_OFF_SCALE,
-    MSG_SAVERESUME_DISABLED,
-    MSG_RESUME_HELP,
-    MSG_RESUME_ABANDON,
-    MSG_BAD_SAVE,
-    MSG_VERSION_SKEW,
-    MSG_SAVE_TAMPERING,
-    MSG_TWIST_TURN,
-    MSG_GO_UNNEEDED,
-    MSG_NUMERIC_REQUIRED,
-};
-
 static VerbId add_verb(World *w, const char *name, const char *const *syns, int n_syn,
                         const char *default_msg) {
     Verb *v = &w->verbs[w->n_verbs];
@@ -624,7 +15,7 @@ static VerbId add_verb(World *w, const char *name, const char *const *syns, int 
 }
 
 static RoomId add_room(World *w, const char *name, const char *long_d, const char *short_d,
-                        bool lit) {
+                        bool lit, bool forced, bool deep, bool noarrr, bool noback) {
     Room *r = &w->rooms[w->n_rooms];
     r->id = w->n_rooms;
     strncpy(r->name, name, MAX_NAME_LEN - 1);
@@ -633,13 +24,17 @@ static RoomId add_room(World *w, const char *name, const char *long_d, const cha
     r->n_exits = 0;
     r->visited = false;
     r->lit = lit;
+    r->forced = forced;
+    r->deep = deep;
+    r->noarrr = noarrr;
+    r->noback = noback;
     return w->n_rooms++;
 }
 
 static ObjectId add_object(World *w, const char *name, const char *const *syns, int n_syn,
                             const char *desc, int n_states,
                             const char *const *state_descs, const char *const *state_changes,
-                            int location, bool takeable) {
+                            int location, bool takeable, bool treasure) {
     Object *o = &w->objects[w->n_objects];
     o->id = w->n_objects;
     strncpy(o->name, name, MAX_NAME_LEN - 1);
@@ -655,6 +50,7 @@ static ObjectId add_object(World *w, const char *name, const char *const *syns, 
     o->location = location;
     o->takeable = takeable;
     o->scenery = false;
+    o->treasure = treasure;
     return w->n_objects++;
 }
 
@@ -684,7 +80,7 @@ static void add_exit(World *w, RoomId from, VerbId verb,
 
 void world_load_adventure(World *w) {
     w->n_rooms = w->n_objects = w->n_verbs = w->n_messages = 0;
-    w->current_room = LOC_LOC_START;
+    w->current_room = LOC_START;
     w->turn_count = 0;
     w->score = 0;
     w->game_over = false;
@@ -821,261 +217,261 @@ void world_load_adventure(World *w) {
     add_verb(w, "news", NULL, 0, "Open Adventure is an author-approved open-source release of\nVersion 2.5 with, as yet, no gameplay changes.\nVersion 2.5 was essentially the same as Version II; the cave and the\nhazards therein are unchanged, and top score is still 430 points.\nThere are a few more hints, especially for some of the more obscure\npuzzles.  There are a few minor bugfixes and cosmetic changes.  You\ncan now save a game and resume it at once (formerly you had to wait a\nwhile first), but it now costs you a few points each time you save the\ngame.  Saved games are now stored in much smaller files than before."); /* VERB_NEWS */
     add_verb(w, "versi", NULL, 0, "There is a puff of orange smoke; within it, fiery runes spell out:\n\nOpen Adventure %V - http://www.catb.org/esr/open-adventure/"); /* VERB_ACT_VERSION */
 
-    add_room(w, "LOC_NOWHERE", "", "", false); /* LOC_LOC_NOWHERE */
-    add_room(w, "LOC_START", "You are standing at the end of a road before a small brick building.\nAround you is a forest.  A small stream flows out of the building and\ndown a gully.", "You're in front of building.", true); /* LOC_LOC_START */
-    add_room(w, "LOC_HILL", "You have walked up a hill, still in the forest.  The road slopes back\ndown the other side of the hill.  There is a building in the distance.", "You're at hill in road.", true); /* LOC_LOC_HILL */
-    add_room(w, "LOC_BUILDING", "You are inside a building, a well house for a large spring.", "You're inside building.", true); /* LOC_LOC_BUILDING */
-    add_room(w, "LOC_VALLEY", "You are in a valley in the forest beside a stream tumbling along a\nrocky bed.", "You're in valley.", true); /* LOC_LOC_VALLEY */
-    add_room(w, "LOC_ROADEND", "The road, which approaches from the east, ends here amid the trees.", "You're at end of road.", true); /* LOC_LOC_ROADEND */
-    add_room(w, "LOC_CLIFF", "The forest thins out here to reveal a steep cliff.  There is no way\ndown, but a small ledge can be seen to the west across the chasm.", "You're at cliff.", true); /* LOC_LOC_CLIFF */
-    add_room(w, "LOC_SLIT", "At your feet all the water of the stream splashes into a 2-inch slit\nin the rock.  Downstream the streambed is bare rock.", "You're at slit in streambed.", true); /* LOC_LOC_SLIT */
-    add_room(w, "LOC_GRATE", "You are in a 20-foot depression floored with bare dirt.  Set into the\ndirt is a strong steel grate mounted in concrete.  A dry streambed\nleads into the depression.", "You're outside grate.", true); /* LOC_LOC_GRATE */
-    add_room(w, "LOC_BELOWGRATE", "You are in a small chamber beneath a 3x3 steel grate to the surface.\nA low crawl over cobbles leads inward to the west.", "You're below the grate.", true); /* LOC_LOC_BELOWGRATE */
-    add_room(w, "LOC_COBBLE", "You are crawling over cobbles in a low passage.  There is a dim light\nat the east end of the passage.", "You're in cobble crawl.", true); /* LOC_LOC_COBBLE */
-    add_room(w, "LOC_DEBRIS", "You are in a debris room filled with stuff washed in from the surface.\nA low wide passage with cobbles becomes plugged with mud and debris\nhere, but an awkward canyon leads upward and west.  In the mud someone\nhas scrawled, \"MAGIC WORD XYZZY\".", "You're in debris room.", false); /* LOC_LOC_DEBRIS */
-    add_room(w, "LOC_AWKWARD", "You are in an awkward sloping east/west canyon.", "You are in an awkward sloping east/west canyon.", false); /* LOC_LOC_AWKWARD */
-    add_room(w, "LOC_BIRDCHAMBER", "You are in a splendid chamber thirty feet high.  The walls are frozen\nrivers of orange stone.  An awkward canyon and a good passage exit\nfrom east and west sides of the chamber.", "You're in bird chamber.", false); /* LOC_LOC_BIRDCHAMBER */
-    add_room(w, "LOC_PITTOP", "At your feet is a small pit breathing traces of white mist.  An east\npassage ends here except for a small crack leading on.", "You're at top of small pit.", false); /* LOC_LOC_PITTOP */
-    add_room(w, "LOC_MISTHALL", "You are at one end of a vast hall stretching forward out of sight to\nthe west.  There are openings to either side.  Nearby, a wide stone\nstaircase leads downward.  The hall is filled with wisps of white mist\nswaying to and fro almost as if alive.  A cold wind blows up the\nstaircase.  There is a passage at the top of a dome behind you.", "You're in Hall of Mists.", false); /* LOC_LOC_MISTHALL */
-    add_room(w, "LOC_CRACK", "The crack is far too small for you to follow.  At its widest it is\nbarely wide enough to admit your foot.", "The crack is far too small for you to follow.  At its widest it is\nbarely wide enough to admit your foot.", false); /* LOC_LOC_CRACK */
-    add_room(w, "LOC_EASTBANK", "You are on the east bank of a fissure slicing clear across the hall.\nThe mist is quite thick here, and the fissure is too wide to jump.", "You're on east bank of fissure.", false); /* LOC_LOC_EASTBANK */
-    add_room(w, "LOC_NUGGET", "This is a low room with a crude note on the wall.  The note says,\n\"You won't get it up the steps\".", "You're in nugget-of-gold room.", false); /* LOC_LOC_NUGGET */
-    add_room(w, "LOC_KINGHALL", "You are in the Hall of the Mountain King, with passages off in all\ndirections.", "You're in Hall of Mt King.", false); /* LOC_LOC_KINGHALL */
-    add_room(w, "LOC_NECKBROKE", "You are at the bottom of the pit with a broken neck.", "You are at the bottom of the pit with a broken neck.", false); /* LOC_LOC_NECKBROKE */
-    add_room(w, "LOC_NOMAKE", "You didn't make it.", "You didn't make it.", false); /* LOC_LOC_NOMAKE */
-    add_room(w, "LOC_DOME", "The dome is unclimbable.", "The dome is unclimbable.", false); /* LOC_LOC_DOME */
-    add_room(w, "LOC_WESTEND", "You are at the west end of the Twopit Room.  There is a large hole in\nthe wall above the pit at this end of the room.", "You're at west end of Twopit Room.", false); /* LOC_LOC_WESTEND */
-    add_room(w, "LOC_EASTPIT", "You are at the bottom of the eastern pit in the Twopit Room.  There is\na small pool of oil in one corner of the pit.", "You're in east pit.", false); /* LOC_LOC_EASTPIT */
-    add_room(w, "LOC_WESTPIT", "You are at the bottom of the western pit in the Twopit Room.  There is\na large hole in the wall about 25 feet above you.", "You're in west pit.", false); /* LOC_LOC_WESTPIT */
-    add_room(w, "LOC_CLIMBSTALK", "You clamber up the plant and scurry through the hole at the top.", "You clamber up the plant and scurry through the hole at the top.", false); /* LOC_LOC_CLIMBSTALK */
-    add_room(w, "LOC_WESTBANK", "You are on the west side of the fissure in the Hall of Mists.", "You're on west bank of fissure.", false); /* LOC_LOC_WESTBANK */
-    add_room(w, "LOC_FLOORHOLE", "You are in a low n/s passage at a hole in the floor.  The hole goes\ndown to an e/w passage.", "You're in n/s passage above e/w passage.", false); /* LOC_LOC_FLOORHOLE */
-    add_room(w, "LOC_SOUTHSIDE", "You are in the south side chamber.", "You are in the south side chamber.", false); /* LOC_LOC_SOUTHSIDE */
-    add_room(w, "LOC_WESTSIDE", "You are in the west side chamber of the Hall of the Mountain King.\nA passage continues west and up here.", "You're in the west side chamber.", false); /* LOC_LOC_WESTSIDE */
-    add_room(w, "LOC_BUILDING1", "", "", false); /* LOC_LOC_BUILDING1 */
-    add_room(w, "LOC_SNAKEBLOCK", "You can't get by the snake.", "You can't get by the snake.", false); /* LOC_LOC_SNAKEBLOCK */
-    add_room(w, "LOC_Y2", "You are in a large room, with a passage to the south, a passage to the\nwest, and a wall of broken rock to the east.  There is a large \"Y2\" on\na rock in the room's center.", "You're at \"Y2\".", false); /* LOC_LOC_Y2 */
-    add_room(w, "LOC_JUMBLE", "You are in a jumble of rock, with cracks everywhere.", "You are in a jumble of rock, with cracks everywhere.", false); /* LOC_LOC_JUMBLE */
-    add_room(w, "LOC_WINDOW1", "You're at a low window overlooking a huge pit, which extends up out of\nsight.  A floor is indistinctly visible over 50 feet below.  Traces of\nwhite mist cover the floor of the pit, becoming thicker to the right.\nMarks in the dust around the window would seem to indicate that\nsomeone has been here recently.  Directly across the pit from you and\n25 feet away there is a similar window looking into a lighted room.  A\nshadowy figure can be seen there peering back at you.", "You're at window on pit.", false); /* LOC_LOC_WINDOW1 */
-    add_room(w, "LOC_BROKEN", "You are in a dirty broken passage.  To the east is a crawl.  To the\nwest is a large passage.  Above you is a hole to another passage.", "You're in dirty passage.", false); /* LOC_LOC_BROKEN */
-    add_room(w, "LOC_SMALLPITBRINK", "You are on the brink of a small clean climbable pit.  A crawl leads\nwest.", "You're at brink of small pit.", false); /* LOC_LOC_SMALLPITBRINK */
-    add_room(w, "LOC_SMALLPIT", "You are in the bottom of a small pit with a little stream, which\nenters and exits through tiny slits.", "You're at bottom of pit with stream.", false); /* LOC_LOC_SMALLPIT */
-    add_room(w, "LOC_DUSTY", "You are in a large room full of dusty rocks.  There is a big hole in\nthe floor.  There are cracks everywhere, and a passage leading east.", "You're in dusty rock room.", false); /* LOC_LOC_DUSTY */
-    add_room(w, "LOC_PARALLEL1", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", false); /* LOC_LOC_PARALLEL1 */
-    add_room(w, "LOC_MISTWEST", "You are at the west end of the Hall of Mists.  A low wide crawl\ncontinues west and another goes north.  To the south is a little\npassage 6 feet off the floor.", "You're at west end of Hall of Mists.", false); /* LOC_LOC_MISTWEST */
-    add_room(w, "LOC_ALIKE1", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE1 */
-    add_room(w, "LOC_ALIKE2", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE2 */
-    add_room(w, "LOC_ALIKE3", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE3 */
-    add_room(w, "LOC_ALIKE4", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE4 */
-    add_room(w, "LOC_MAZEEND1", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND1 */
-    add_room(w, "LOC_MAZEEND2", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND2 */
-    add_room(w, "LOC_MAZEEND3", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND3 */
-    add_room(w, "LOC_ALIKE5", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE5 */
-    add_room(w, "LOC_ALIKE6", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE6 */
-    add_room(w, "LOC_ALIKE7", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE7 */
-    add_room(w, "LOC_ALIKE8", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE8 */
-    add_room(w, "LOC_ALIKE9", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE9 */
-    add_room(w, "LOC_MAZEEND4", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND4 */
-    add_room(w, "LOC_ALIKE10", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE10 */
-    add_room(w, "LOC_MAZEEND5", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND5 */
-    add_room(w, "LOC_PITBRINK", "You are on the brink of a thirty foot pit with a massive orange column\ndown one wall.  You could climb down here but you could not get back\nup.  The maze continues at this level.", "You're at brink of pit.", false); /* LOC_LOC_PITBRINK */
-    add_room(w, "LOC_MAZEEND6", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND6 */
-    add_room(w, "LOC_PARALLEL2", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", false); /* LOC_LOC_PARALLEL2 */
-    add_room(w, "LOC_LONGEAST", "You are at the east end of a very long hall apparently without side\nchambers.  To the east a low wide crawl slants up.  To the north a\nround two foot hole slants down.", "You're at east end of long hall.", false); /* LOC_LOC_LONGEAST */
-    add_room(w, "LOC_LONGWEST", "You are at the west end of a very long featureless hall.  The hall\njoins up with a narrow north/south passage.", "You're at west end of long hall.", false); /* LOC_LOC_LONGWEST */
-    add_room(w, "LOC_CROSSOVER", "You are at a crossover of a high n/s passage and a low e/w one.", "You are at a crossover of a high n/s passage and a low e/w one.", false); /* LOC_LOC_CROSSOVER */
-    add_room(w, "LOC_DEADEND7", "Dead end", "Dead end", false); /* LOC_LOC_DEADEND7 */
-    add_room(w, "LOC_COMPLEX", "You are at a complex junction.  A low hands and knees passage from the\nnorth joins a higher crawl from the east to make a walking passage\ngoing west.  There is also a large room above.  The air is damp here.", "You're at complex junction.", false); /* LOC_LOC_COMPLEX */
-    add_room(w, "LOC_BEDQUILT", "You are in Bedquilt, a long east/west passage with holes everywhere.\nTo explore at random select north, south, up, or down.", "You're in Bedquilt.", false); /* LOC_LOC_BEDQUILT */
-    add_room(w, "LOC_SWISSCHEESE", "You are in a room whose walls resemble Swiss cheese.  Obvious passages\ngo west, east, ne, and nw.  Part of the room is occupied by a large\nbedrock block.", "You're in Swiss Cheese Room.", false); /* LOC_LOC_SWISSCHEESE */
-    add_room(w, "LOC_EASTEND", "You are at the east end of the Twopit Room.  The floor here is\nlittered with thin rock slabs, which make it easy to descend the pits.\nThere is a path here bypassing the pits to connect passages from east\nand west.  There are holes all over, but the only big one is on the\nwall directly over the west pit where you can't get to it.", "You're at east end of Twopit Room.", false); /* LOC_LOC_EASTEND */
-    add_room(w, "LOC_SLAB", "You are in a large low circular chamber whose floor is an immense slab\nfallen from the ceiling (Slab Room).  East and west there once were\nlarge passages, but they are now filled with boulders.  Low small\npassages go north and south, and the south one quickly bends west\naround the boulders.", "You're in Slab Room.", false); /* LOC_LOC_SLAB */
-    add_room(w, "LOC_SECRET1", "You are in a secret n/s canyon above a large room.", "You are in a secret n/s canyon above a large room.", false); /* LOC_LOC_SECRET1 */
-    add_room(w, "LOC_SECRET2", "You are in a secret n/s canyon above a sizable passage.", "You are in a secret n/s canyon above a sizable passage.", false); /* LOC_LOC_SECRET2 */
-    add_room(w, "LOC_THREEJUNCTION", "You are in a secret canyon at a junction of three canyons, bearing\nnorth, south, and se.  The north one is as tall as the other two\ncombined.", "You're at junction of three secret canyons.", false); /* LOC_LOC_THREEJUNCTION */
-    add_room(w, "LOC_LOWROOM", "You are in a large low room.  Crawls lead north, se, and sw.", "You're in large low room.", false); /* LOC_LOC_LOWROOM */
-    add_room(w, "LOC_DEADCRAWL", "Dead end crawl.", "Dead end crawl.", false); /* LOC_LOC_DEADCRAWL */
-    add_room(w, "LOC_SECRET3", "You are in a secret canyon which here runs e/w.  It crosses over a\nvery tight canyon 15 feet below.  If you go down you may not be able\nto get back up.", "You're in secret e/w canyon above tight canyon.", false); /* LOC_LOC_SECRET3 */
-    add_room(w, "LOC_WIDEPLACE", "You are at a wide place in a very tight n/s canyon.", "You are at a wide place in a very tight n/s canyon.", false); /* LOC_LOC_WIDEPLACE */
-    add_room(w, "LOC_TIGHTPLACE", "The canyon here becomes too tight to go further south.", "The canyon here becomes too tight to go further south.", false); /* LOC_LOC_TIGHTPLACE */
-    add_room(w, "LOC_TALL", "You are in a tall e/w canyon.  A low tight crawl goes 3 feet north and\nseems to open up.", "You are in a tall e/w canyon.  A low tight crawl goes 3 feet north and\nseems to open up.", false); /* LOC_LOC_TALL */
-    add_room(w, "LOC_BOULDERS1", "The canyon runs into a mass of boulders -- dead end.", "The canyon runs into a mass of boulders -- dead end.", false); /* LOC_LOC_BOULDERS1 */
-    add_room(w, "LOC_SEWER", "The stream flows out through a pair of 1 foot diameter sewer pipes.\nIt would be advisable to use the exit.", "The stream flows out through a pair of 1 foot diameter sewer pipes.\nIt would be advisable to use the exit.", false); /* LOC_LOC_SEWER */
-    add_room(w, "LOC_ALIKE11", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE11 */
-    add_room(w, "LOC_MAZEEND8", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND8 */
-    add_room(w, "LOC_MAZEEND9", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND9 */
-    add_room(w, "LOC_ALIKE12", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE12 */
-    add_room(w, "LOC_ALIKE13", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE13 */
-    add_room(w, "LOC_MAZEEND10", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND10 */
-    add_room(w, "LOC_MAZEEND11", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND11 */
-    add_room(w, "LOC_ALIKE14", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false); /* LOC_LOC_ALIKE14 */
-    add_room(w, "LOC_NARROW", "You are in a long, narrow corridor stretching out of sight to the\nwest.  At the eastern end is a hole through which you can see a\nprofusion of leaves.", "You're in narrow corridor.", false); /* LOC_LOC_NARROW */
-    add_room(w, "LOC_NOCLIMB", "There is nothing here to climb.  Use \"up\" or \"out\" to leave the pit.", "There is nothing here to climb.  Use \"up\" or \"out\" to leave the pit.", false); /* LOC_LOC_NOCLIMB */
-    add_room(w, "LOC_PLANTTOP", "You have climbed up the plant and out of the pit.", "You have climbed up the plant and out of the pit.", false); /* LOC_LOC_PLANTTOP */
-    add_room(w, "LOC_INCLINE", "You are at the top of a steep incline above a large room.  You could\nclimb down here, but you would not be able to climb up.  There is a\npassage leading back to the north.", "You're at steep incline above large room.", false); /* LOC_LOC_INCLINE */
-    add_room(w, "LOC_GIANTROOM", "You are in the Giant Room.  The ceiling here is too high up for your\nlamp to show it.  Cavernous passages lead east, north, and south.  On\nthe west wall is scrawled the inscription, \"FEE FIE FOE FOO\" [sic].", "You're in Giant Room.", false); /* LOC_LOC_GIANTROOM */
-    add_room(w, "LOC_CAVEIN", "The passage here is blocked by a recent cave-in.", "The passage here is blocked by a recent cave-in.", false); /* LOC_LOC_CAVEIN */
-    add_room(w, "LOC_IMMENSE", "You are at one end of an immense north/south passage.", "You are at one end of an immense north/south passage.", false); /* LOC_LOC_IMMENSE */
-    add_room(w, "LOC_WATERFALL", "You are in a magnificent cavern with a rushing stream, which cascades\nover a sparkling waterfall into a roaring whirlpool which disappears\nthrough a hole in the floor.  Passages exit to the south and west.", "You're in cavern with waterfall.", false); /* LOC_LOC_WATERFALL */
-    add_room(w, "LOC_SOFTROOM", "You are in the Soft Room.  The walls are covered with heavy curtains,\nthe floor with a thick pile carpet.  Moss covers the ceiling.", "You're in Soft Room.", false); /* LOC_LOC_SOFTROOM */
-    add_room(w, "LOC_ORIENTAL", "This is the Oriental Room.  Ancient oriental cave drawings cover the\nwalls.  A gently sloping passage leads upward to the north, another\npassage leads se, and a hands and knees crawl leads west.", "You're in Oriental Room.", false); /* LOC_LOC_ORIENTAL */
-    add_room(w, "LOC_MISTY", "You are following a wide path around the outer edge of a large cavern.\nFar below, through a heavy white mist, strange splashing noises can be\nheard.  The mist rises up through a fissure in the ceiling.  The path\nexits to the south and west.", "You're in misty cavern.", false); /* LOC_LOC_MISTY */
-    add_room(w, "LOC_ALCOVE", "You are in an alcove.  A small nw path seems to widen after a short\ndistance.  An extremely tight tunnel leads east.  It looks like a very\ntight squeeze.  An eerie light can be seen at the other end.", "You're in alcove.", false); /* LOC_LOC_ALCOVE */
-    add_room(w, "LOC_PLOVER", "You're in a small chamber lit by an eerie green light.  An extremely\nnarrow tunnel exits to the west.  A dark corridor leads ne.", "You're in Plover Room.", true); /* LOC_LOC_PLOVER */
-    add_room(w, "LOC_DARKROOM", "You're in the dark-room.  A corridor leading south is the only exit.", "You're in dark-room.", false); /* LOC_LOC_DARKROOM */
-    add_room(w, "LOC_ARCHED", "You are in an arched hall.  A coral passage once continued up and east\nfrom here, but is now blocked by debris.  The air smells of sea water.", "You're in arched hall.", false); /* LOC_LOC_ARCHED */
-    add_room(w, "LOC_SHELLROOM", "You're in a large room carved out of sedimentary rock.  The floor and\nwalls are littered with bits of shells embedded in the stone.  A\nshallow passage proceeds downward, and a somewhat steeper one leads\nup.  A low hands and knees passage enters from the south.", "You're in Shell Room.", false); /* LOC_LOC_SHELLROOM */
-    add_room(w, "LOC_SLOPING1", "You are in a long sloping corridor with ragged sharp walls.", "You are in a long sloping corridor with ragged sharp walls.", false); /* LOC_LOC_SLOPING1 */
-    add_room(w, "LOC_CULDESAC", "You are in a cul-de-sac about eight feet across.", "You are in a cul-de-sac about eight feet across.", false); /* LOC_LOC_CULDESAC */
-    add_room(w, "LOC_ANTEROOM", "You are in an anteroom leading to a large passage to the east.  Small\npassages go west and up.  The remnants of recent digging are evident.\nA sign in midair here says \"Cave under construction beyond this point.\nProceed at own risk.  [Witt Construction Company]\"", "You're in anteroom.", false); /* LOC_LOC_ANTEROOM */
-    add_room(w, "LOC_DIFFERENT1", "You are in a maze of twisty little passages, all different.", "You are in a maze of twisty little passages, all different.", false); /* LOC_LOC_DIFFERENT1 */
-    add_room(w, "LOC_WITTSEND", "You are at Witt's End.  Passages lead off in *ALL* directions.", "You're at Witt's End.", false); /* LOC_LOC_WITTSEND */
-    add_room(w, "LOC_MIRRORCANYON", "You are in a north/south canyon about 25 feet across.  The floor is\ncovered by white mist seeping in from the north.  The walls extend\nupward for well over 100 feet.  Suspended from some unseen point far\nabove you, an enormous two-sided mirror is hanging parallel to and\nmidway between the canyon walls.  (The mirror is obviously provided\nfor the use of the dwarves who, as you know, are extremely vain.)  A\nsmall window can be seen in either wall, some fifty feet up.", "You're in Mirror Canyon.", false); /* LOC_LOC_MIRRORCANYON */
-    add_room(w, "LOC_WINDOW2", "You're at a low window overlooking a huge pit, which extends up out of\nsight.  A floor is indistinctly visible over 50 feet below.  Traces of\nwhite mist cover the floor of the pit, becoming thicker to the left.\nMarks in the dust around the window would seem to indicate that\nsomeone has been here recently.  Directly across the pit from you and\n25 feet away there is a similar window looking into a lighted room.  A\nshadowy figure can be seen there peering back at you.", "You're at window on pit.", false); /* LOC_LOC_WINDOW2 */
-    add_room(w, "LOC_TOPSTALACTITE", "A large stalactite extends from the roof and almost reaches the floor\nbelow.  You could climb down it, and jump from it to the floor, but\nhaving done so you would be unable to reach it to climb back up.", "You're at top of stalactite.", false); /* LOC_LOC_TOPSTALACTITE */
-    add_room(w, "LOC_DIFFERENT2", "You are in a little maze of twisting passages, all different.", "You are in a little maze of twisting passages, all different.", false); /* LOC_LOC_DIFFERENT2 */
-    add_room(w, "LOC_RESERVOIR", "You are at the edge of a large underground reservoir.  An opaque cloud\nof white mist fills the room and rises rapidly upward.  The lake is\nfed by a stream, which tumbles out of a hole in the wall about 10 feet\noverhead and splashes noisily into the water somewhere within the\nmist.  There is a passage going back toward the south.", "You're at reservoir.", false); /* LOC_LOC_RESERVOIR */
-    add_room(w, "LOC_MAZEEND12", "Dead end", "Dead end", false); /* LOC_LOC_MAZEEND12 */
-    add_room(w, "LOC_NE", "You are at the northeast end of an immense room, even larger than the\nGiant Room.  It appears to be a repository for the \"Adventure\"\nprogram.  Massive torches far overhead bathe the room with smoky\nyellow light.  Scattered about you can be seen a pile of bottles (all\nof them empty), a nursery of young beanstalks murmuring quietly, a bed\nof oysters, a bundle of black rods with rusty stars on their ends, and\na collection of brass lanterns.  Off to one side a great many dwarves\nare sleeping on the floor, snoring loudly.  A notice nearby reads: \"Do\nnot disturb the dwarves!\"  An immense mirror is hanging against one\nwall, and stretches to the other end of the room, where various other\nsundry objects can be glimpsed dimly in the distance.", "You're at ne end.", true); /* LOC_LOC_NE */
-    add_room(w, "LOC_SW", "You are at the southwest end of the repository.  To one side is a pit\nfull of fierce green snakes.  On the other side is a row of small\nwicker cages, each of which contains a little sulking bird.  In one\ncorner is a bundle of black rods with rusty marks on their ends.  A\nlarge number of velvet pillows are scattered about on the floor.  A\nvast mirror stretches off to the northeast.  At your feet is a large\nsteel grate, next to which is a sign that reads, \"Treasure Vault.\nKeys in main office.\"", "You're at sw end.", true); /* LOC_LOC_SW */
-    add_room(w, "LOC_SWCHASM", "You are on one side of a large, deep chasm.  A heavy white mist rising\nup from below obscures all view of the far side.  A sw path leads away\nfrom the chasm into a winding corridor.", "You're on sw side of chasm.", false); /* LOC_LOC_SWCHASM */
-    add_room(w, "LOC_WINDING", "You are in a long winding corridor sloping out of sight in both\ndirections.", "You're in sloping corridor.", false); /* LOC_LOC_WINDING */
-    add_room(w, "LOC_SECRET4", "You are in a secret canyon which exits to the north and east.", "You are in a secret canyon which exits to the north and east.", false); /* LOC_LOC_SECRET4 */
-    add_room(w, "LOC_SECRET5", "You are in a secret canyon which exits to the north and east.", "You are in a secret canyon which exits to the north and east.", false); /* LOC_LOC_SECRET5 */
-    add_room(w, "LOC_SECRET6", "You are in a secret canyon which exits to the north and east.", "You are in a secret canyon which exits to the north and east.", false); /* LOC_LOC_SECRET6 */
-    add_room(w, "LOC_NECHASM", "You are on the far side of the chasm.  A ne path leads away from the\nchasm on this side.", "You're on ne side of chasm.", false); /* LOC_LOC_NECHASM */
-    add_room(w, "LOC_CORRIDOR", "You're in a long east/west corridor.  A faint rumbling noise can be\nheard in the distance.", "You're in corridor.", false); /* LOC_LOC_CORRIDOR */
-    add_room(w, "LOC_FORK", "The path forks here.  The left fork leads northeast.  A dull rumbling\nseems to get louder in that direction.  The right fork leads southeast\ndown a gentle slope.  The main corridor enters from the west.", "You're at fork in path.", false); /* LOC_LOC_FORK */
-    add_room(w, "LOC_WARMWALLS", "The walls are quite warm here.  From the north can be heard a steady\nroar, so loud that the entire cave seems to be trembling.  Another\npassage leads south, and a low crawl goes east.", "You're at junction with warm walls.", false); /* LOC_LOC_WARMWALLS */
-    add_room(w, "LOC_BREATHTAKING", "You are on the edge of a breath-taking view.  Far below you is an\nactive volcano, from which great gouts of molten lava come surging\nout, cascading back down into the depths.  The glowing rock fills the\nfarthest reaches of the cavern with a blood-red glare, giving every-\nthing an eerie, macabre appearance.  The air is filled with flickering\nsparks of ash and a heavy smell of brimstone.  The walls are hot to\nthe touch, and the thundering of the volcano drowns out all other\nsounds.  Embedded in the jagged roof far overhead are myriad twisted\nformations composed of pure white alabaster, which scatter the murky\nlight into sinister apparitions upon the walls.  To one side is a deep\ngorge, filled with a bizarre chaos of tortured rock which seems to\nhave been crafted by the devil himself.  An immense river of fire\ncrashes out from the depths of the volcano, burns its way through the\ngorge, and plummets into a bottomless pit far off to your left.  To\nthe right, an immense geyser of blistering steam erupts continuously\nfrom a barren island in the center of a sulfurous lake, which bubbles\nominously.  The far right wall is aflame with an incandescence of its\nown, which lends an additional infernal splendor to the already\nhellish scene.  A dark, foreboding passage exits to the south.", "You're at breath-taking view.", true); /* LOC_LOC_BREATHTAKING */
-    add_room(w, "LOC_BOULDERS2", "You are in a small chamber filled with large boulders.  The walls are\nvery warm, causing the air in the room to be almost stifling from the\nheat.  The only exit is a crawl heading west, through which is coming\na low rumbling.", "You're in Chamber of Boulders.", false); /* LOC_LOC_BOULDERS2 */
-    add_room(w, "LOC_LIMESTONE", "You are walking along a gently sloping north/south passage lined with\noddly shaped limestone formations.", "You're in limestone passage.", false); /* LOC_LOC_LIMESTONE */
-    add_room(w, "LOC_BARRENFRONT", "You are standing at the entrance to a large, barren room.  A notice\nabove the entrance reads:  \"Caution!  Bear in room!\"", "You're in front of Barren Room.", false); /* LOC_LOC_BARRENFRONT */
-    add_room(w, "LOC_BARRENROOM", "You are inside a barren room.  The center of the room is completely\nempty except for some dust.  Marks in the dust lead away toward the\nfar end of the room.  The only exit is the way you came in.", "You're in Barren Room.", false); /* LOC_LOC_BARRENROOM */
-    add_room(w, "LOC_DIFFERENT3", "You are in a maze of twisting little passages, all different.", "You are in a maze of twisting little passages, all different.", false); /* LOC_LOC_DIFFERENT3 */
-    add_room(w, "LOC_DIFFERENT4", "You are in a little maze of twisty passages, all different.", "You are in a little maze of twisty passages, all different.", false); /* LOC_LOC_DIFFERENT4 */
-    add_room(w, "LOC_DIFFERENT5", "You are in a twisting maze of little passages, all different.", "You are in a twisting maze of little passages, all different.", false); /* LOC_LOC_DIFFERENT5 */
-    add_room(w, "LOC_DIFFERENT6", "You are in a twisting little maze of passages, all different.", "You are in a twisting little maze of passages, all different.", false); /* LOC_LOC_DIFFERENT6 */
-    add_room(w, "LOC_DIFFERENT7", "You are in a twisty little maze of passages, all different.", "You are in a twisty little maze of passages, all different.", false); /* LOC_LOC_DIFFERENT7 */
-    add_room(w, "LOC_DIFFERENT8", "You are in a twisty maze of little passages, all different.", "You are in a twisty maze of little passages, all different.", false); /* LOC_LOC_DIFFERENT8 */
-    add_room(w, "LOC_DIFFERENT9", "You are in a little twisty maze of passages, all different.", "You are in a little twisty maze of passages, all different.", false); /* LOC_LOC_DIFFERENT9 */
-    add_room(w, "LOC_DIFFERENT10", "You are in a maze of little twisting passages, all different.", "You are in a maze of little twisting passages, all different.", false); /* LOC_LOC_DIFFERENT10 */
-    add_room(w, "LOC_DIFFERENT11", "You are in a maze of little twisty passages, all different.", "You are in a maze of little twisty passages, all different.", false); /* LOC_LOC_DIFFERENT11 */
-    add_room(w, "LOC_DEADEND13", "Dead end", "Dead end", false); /* LOC_LOC_DEADEND13 */
-    add_room(w, "LOC_ROUGHHEWN", "You are in a long, rough-hewn, north/south corridor.", "You are in a long, rough-hewn, north/south corridor.", false); /* LOC_LOC_ROUGHHEWN */
-    add_room(w, "LOC_BADDIRECTION", "There is no way to go that direction.", "There is no way to go that direction.", false); /* LOC_LOC_BADDIRECTION */
-    add_room(w, "LOC_LARGE", "You are in a large chamber with passages to the west and north.", "You are in a large chamber with passages to the west and north.", false); /* LOC_LOC_LARGE */
-    add_room(w, "LOC_STOREROOM", "You are in the ogre's storeroom.  The only exit is to the south.", "You are in the ogre's storeroom.  The only exit is to the south.", false); /* LOC_LOC_STOREROOM */
-    add_room(w, "LOC_FOREST1", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST1 */
-    add_room(w, "LOC_FOREST2", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST2 */
-    add_room(w, "LOC_FOREST3", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST3 */
-    add_room(w, "LOC_FOREST4", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST4 */
-    add_room(w, "LOC_FOREST5", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST5 */
-    add_room(w, "LOC_FOREST6", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST6 */
-    add_room(w, "LOC_FOREST7", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST7 */
-    add_room(w, "LOC_FOREST8", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST8 */
-    add_room(w, "LOC_FOREST9", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST9 */
-    add_room(w, "LOC_FOREST10", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST10 */
-    add_room(w, "LOC_FOREST11", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST11 */
-    add_room(w, "LOC_FOREST12", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST12 */
-    add_room(w, "LOC_FOREST13", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST13 */
-    add_room(w, "LOC_FOREST14", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST14 */
-    add_room(w, "LOC_FOREST15", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST15 */
-    add_room(w, "LOC_FOREST16", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST16 */
-    add_room(w, "LOC_FOREST17", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST17 */
-    add_room(w, "LOC_FOREST18", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST18 */
-    add_room(w, "LOC_FOREST19", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST19 */
-    add_room(w, "LOC_FOREST20", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST20 */
-    add_room(w, "LOC_FOREST21", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST21 */
-    add_room(w, "LOC_FOREST22", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true); /* LOC_LOC_FOREST22 */
-    add_room(w, "LOC_LEDGE", "You are on a small ledge on one face of a sheer cliff.  There are no\npaths away from the ledge.  Across the chasm is a small clearing\nsurrounded by forest.", "You're on ledge.", true); /* LOC_LOC_LEDGE */
-    add_room(w, "LOC_RESBOTTOM", "You are walking across the bottom of the reservoir.  Walls of water\nrear up on either side.  The roar of the water cascading past is\nnearly deafening, and the mist is so thick you can barely see.", "You're at bottom of reservoir.", false); /* LOC_LOC_RESBOTTOM */
-    add_room(w, "LOC_RESNORTH", "You are at the northern edge of the reservoir.  A northwest passage\nleads sharply up from here.", "You're north of reservoir.", false); /* LOC_LOC_RESNORTH */
-    add_room(w, "LOC_TREACHEROUS", "You are scrambling along a treacherously steep, rocky passage.", "You are scrambling along a treacherously steep, rocky passage.", false); /* LOC_LOC_TREACHEROUS */
-    add_room(w, "LOC_STEEP", "You are on a very steep incline, which widens at it goes upward.", "You are on a very steep incline, which widens at it goes upward.", false); /* LOC_LOC_STEEP */
-    add_room(w, "LOC_CLIFFBASE", "You are at the base of a nearly vertical cliff.  There are some\nslim footholds which would enable you to climb up, but it looks\nextremely dangerous.  Here at the base of the cliff lie the remains\nof several earlier adventurers who apparently failed to make it.", "You're at base of cliff.", false); /* LOC_LOC_CLIFFBASE */
-    add_room(w, "LOC_CLIFFACE", "You are climbing along a nearly vertical cliff.", "You are climbing along a nearly vertical cliff.", false); /* LOC_LOC_CLIFFACE */
-    add_room(w, "LOC_FOOTSLIP", "Just as you reach the top, your foot slips on a loose rock and you\ntumble several hundred feet to join the other unlucky adventurers.", "Just as you reach the top, your foot slips on a loose rock and you\ntumble several hundred feet to join the other unlucky adventurers.", false); /* LOC_LOC_FOOTSLIP */
-    add_room(w, "LOC_CLIFFTOP", "Just as you reach the top, your foot slips on a loose rock and you\nmake one last desperate grab.  Your luck holds, as does your grip.\nWith an enormous heave, you lift yourself to the ledge above.", "Just as you reach the top, your foot slips on a loose rock and you\nmake one last desperate grab.  Your luck holds, as does your grip.\nWith an enormous heave, you lift yourself to the ledge above.", false); /* LOC_LOC_CLIFFTOP */
-    add_room(w, "LOC_CLIFFLEDGE", "You are on a small ledge at the top of a nearly vertical cliff.\nThere is a low crawl leading off to the northeast.", "You're at top of cliff.", false); /* LOC_LOC_CLIFFLEDGE */
-    add_room(w, "LOC_REACHDEAD", "You have reached a dead end.", "You have reached a dead end.", false); /* LOC_LOC_REACHDEAD */
-    add_room(w, "LOC_GRUESOME", "There is now one more gruesome aspect to the spectacular vista.", "There is now one more gruesome aspect to the spectacular vista.", false); /* LOC_LOC_GRUESOME */
-    add_room(w, "LOC_FOOF1", ">>Foof!<<", ">>Foof!<<", false); /* LOC_LOC_FOOF1 */
-    add_room(w, "LOC_FOOF2", ">>Foof!<<", ">>Foof!<<", false); /* LOC_LOC_FOOF2 */
-    add_room(w, "LOC_FOOF3", ">>Foof!<<", ">>Foof!<<", false); /* LOC_LOC_FOOF3 */
-    add_room(w, "LOC_FOOF4", ">>Foof!<<", ">>Foof!<<", false); /* LOC_LOC_FOOF4 */
-    add_room(w, "LOC_FOOF5", ">>Foof!<<", ">>Foof!<<", false); /* LOC_LOC_FOOF5 */
-    add_room(w, "LOC_FOOF6", ">>Foof!<<", ">>Foof!<<", false); /* LOC_LOC_FOOF6 */
+    add_room(w, "LOC_NOWHERE", "", "", false, false, false, false, false); /* LOC_NOWHERE */
+    add_room(w, "LOC_START", "You are standing at the end of a road before a small brick building.\nAround you is a forest.  A small stream flows out of the building and\ndown a gully.", "You're in front of building.", true, false, false, false, false); /* LOC_START */
+    add_room(w, "LOC_HILL", "You have walked up a hill, still in the forest.  The road slopes back\ndown the other side of the hill.  There is a building in the distance.", "You're at hill in road.", true, false, false, false, false); /* LOC_HILL */
+    add_room(w, "LOC_BUILDING", "You are inside a building, a well house for a large spring.", "You're inside building.", true, false, false, false, false); /* LOC_BUILDING */
+    add_room(w, "LOC_VALLEY", "You are in a valley in the forest beside a stream tumbling along a\nrocky bed.", "You're in valley.", true, false, false, false, false); /* LOC_VALLEY */
+    add_room(w, "LOC_ROADEND", "The road, which approaches from the east, ends here amid the trees.", "You're at end of road.", true, false, false, false, false); /* LOC_ROADEND */
+    add_room(w, "LOC_CLIFF", "The forest thins out here to reveal a steep cliff.  There is no way\ndown, but a small ledge can be seen to the west across the chasm.", "You're at cliff.", true, false, false, false, true); /* LOC_CLIFF */
+    add_room(w, "LOC_SLIT", "At your feet all the water of the stream splashes into a 2-inch slit\nin the rock.  Downstream the streambed is bare rock.", "You're at slit in streambed.", true, false, false, false, false); /* LOC_SLIT */
+    add_room(w, "LOC_GRATE", "You are in a 20-foot depression floored with bare dirt.  Set into the\ndirt is a strong steel grate mounted in concrete.  A dry streambed\nleads into the depression.", "You're outside grate.", true, false, false, false, false); /* LOC_GRATE */
+    add_room(w, "LOC_BELOWGRATE", "You are in a small chamber beneath a 3x3 steel grate to the surface.\nA low crawl over cobbles leads inward to the west.", "You're below the grate.", true, false, false, false, false); /* LOC_BELOWGRATE */
+    add_room(w, "LOC_COBBLE", "You are crawling over cobbles in a low passage.  There is a dim light\nat the east end of the passage.", "You're in cobble crawl.", true, false, false, false, false); /* LOC_COBBLE */
+    add_room(w, "LOC_DEBRIS", "You are in a debris room filled with stuff washed in from the surface.\nA low wide passage with cobbles becomes plugged with mud and debris\nhere, but an awkward canyon leads upward and west.  In the mud someone\nhas scrawled, \"MAGIC WORD XYZZY\".", "You're in debris room.", false, false, false, false, false); /* LOC_DEBRIS */
+    add_room(w, "LOC_AWKWARD", "You are in an awkward sloping east/west canyon.", "You are in an awkward sloping east/west canyon.", false, false, false, false, false); /* LOC_AWKWARD */
+    add_room(w, "LOC_BIRDCHAMBER", "You are in a splendid chamber thirty feet high.  The walls are frozen\nrivers of orange stone.  An awkward canyon and a good passage exit\nfrom east and west sides of the chamber.", "You're in bird chamber.", false, false, false, false, false); /* LOC_BIRDCHAMBER */
+    add_room(w, "LOC_PITTOP", "At your feet is a small pit breathing traces of white mist.  An east\npassage ends here except for a small crack leading on.", "You're at top of small pit.", false, false, false, false, false); /* LOC_PITTOP */
+    add_room(w, "LOC_MISTHALL", "You are at one end of a vast hall stretching forward out of sight to\nthe west.  There are openings to either side.  Nearby, a wide stone\nstaircase leads downward.  The hall is filled with wisps of white mist\nswaying to and fro almost as if alive.  A cold wind blows up the\nstaircase.  There is a passage at the top of a dome behind you.", "You're in Hall of Mists.", false, false, true, false, false); /* LOC_MISTHALL */
+    add_room(w, "LOC_CRACK", "The crack is far too small for you to follow.  At its widest it is\nbarely wide enough to admit your foot.", "The crack is far too small for you to follow.  At its widest it is\nbarely wide enough to admit your foot.", false, true, true, false, false); /* LOC_CRACK */
+    add_room(w, "LOC_EASTBANK", "You are on the east bank of a fissure slicing clear across the hall.\nThe mist is quite thick here, and the fissure is too wide to jump.", "You're on east bank of fissure.", false, false, true, false, false); /* LOC_EASTBANK */
+    add_room(w, "LOC_NUGGET", "This is a low room with a crude note on the wall.  The note says,\n\"You won't get it up the steps\".", "You're in nugget-of-gold room.", false, false, true, false, false); /* LOC_NUGGET */
+    add_room(w, "LOC_KINGHALL", "You are in the Hall of the Mountain King, with passages off in all\ndirections.", "You're in Hall of Mt King.", false, false, true, false, false); /* LOC_KINGHALL */
+    add_room(w, "LOC_NECKBROKE", "You are at the bottom of the pit with a broken neck.", "You are at the bottom of the pit with a broken neck.", false, true, true, false, false); /* LOC_NECKBROKE */
+    add_room(w, "LOC_NOMAKE", "You didn't make it.", "You didn't make it.", false, true, true, false, false); /* LOC_NOMAKE */
+    add_room(w, "LOC_DOME", "The dome is unclimbable.", "The dome is unclimbable.", false, true, true, false, false); /* LOC_DOME */
+    add_room(w, "LOC_WESTEND", "You are at the west end of the Twopit Room.  There is a large hole in\nthe wall above the pit at this end of the room.", "You're at west end of Twopit Room.", false, false, true, false, false); /* LOC_WESTEND */
+    add_room(w, "LOC_EASTPIT", "You are at the bottom of the eastern pit in the Twopit Room.  There is\na small pool of oil in one corner of the pit.", "You're in east pit.", false, false, true, false, false); /* LOC_EASTPIT */
+    add_room(w, "LOC_WESTPIT", "You are at the bottom of the western pit in the Twopit Room.  There is\na large hole in the wall about 25 feet above you.", "You're in west pit.", false, false, true, false, false); /* LOC_WESTPIT */
+    add_room(w, "LOC_CLIMBSTALK", "You clamber up the plant and scurry through the hole at the top.", "You clamber up the plant and scurry through the hole at the top.", false, true, true, false, false); /* LOC_CLIMBSTALK */
+    add_room(w, "LOC_WESTBANK", "You are on the west side of the fissure in the Hall of Mists.", "You're on west bank of fissure.", false, false, true, false, false); /* LOC_WESTBANK */
+    add_room(w, "LOC_FLOORHOLE", "You are in a low n/s passage at a hole in the floor.  The hole goes\ndown to an e/w passage.", "You're in n/s passage above e/w passage.", false, false, true, false, false); /* LOC_FLOORHOLE */
+    add_room(w, "LOC_SOUTHSIDE", "You are in the south side chamber.", "You are in the south side chamber.", false, false, true, false, false); /* LOC_SOUTHSIDE */
+    add_room(w, "LOC_WESTSIDE", "You are in the west side chamber of the Hall of the Mountain King.\nA passage continues west and up here.", "You're in the west side chamber.", false, false, true, false, false); /* LOC_WESTSIDE */
+    add_room(w, "LOC_BUILDING1", "", "", false, true, true, false, false); /* LOC_BUILDING1 */
+    add_room(w, "LOC_SNAKEBLOCK", "You can't get by the snake.", "You can't get by the snake.", false, true, true, false, false); /* LOC_SNAKEBLOCK */
+    add_room(w, "LOC_Y2", "You are in a large room, with a passage to the south, a passage to the\nwest, and a wall of broken rock to the east.  There is a large \"Y2\" on\na rock in the room's center.", "You're at \"Y2\".", false, false, true, false, false); /* LOC_Y2 */
+    add_room(w, "LOC_JUMBLE", "You are in a jumble of rock, with cracks everywhere.", "You are in a jumble of rock, with cracks everywhere.", false, false, true, false, false); /* LOC_JUMBLE */
+    add_room(w, "LOC_WINDOW1", "You're at a low window overlooking a huge pit, which extends up out of\nsight.  A floor is indistinctly visible over 50 feet below.  Traces of\nwhite mist cover the floor of the pit, becoming thicker to the right.\nMarks in the dust around the window would seem to indicate that\nsomeone has been here recently.  Directly across the pit from you and\n25 feet away there is a similar window looking into a lighted room.  A\nshadowy figure can be seen there peering back at you.", "You're at window on pit.", false, false, true, false, false); /* LOC_WINDOW1 */
+    add_room(w, "LOC_BROKEN", "You are in a dirty broken passage.  To the east is a crawl.  To the\nwest is a large passage.  Above you is a hole to another passage.", "You're in dirty passage.", false, false, true, false, false); /* LOC_BROKEN */
+    add_room(w, "LOC_SMALLPITBRINK", "You are on the brink of a small clean climbable pit.  A crawl leads\nwest.", "You're at brink of small pit.", false, false, true, false, false); /* LOC_SMALLPITBRINK */
+    add_room(w, "LOC_SMALLPIT", "You are in the bottom of a small pit with a little stream, which\nenters and exits through tiny slits.", "You're at bottom of pit with stream.", false, false, true, false, false); /* LOC_SMALLPIT */
+    add_room(w, "LOC_DUSTY", "You are in a large room full of dusty rocks.  There is a big hole in\nthe floor.  There are cracks everywhere, and a passage leading east.", "You're in dusty rock room.", false, false, true, false, false); /* LOC_DUSTY */
+    add_room(w, "LOC_PARALLEL1", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", false, true, true, false, false); /* LOC_PARALLEL1 */
+    add_room(w, "LOC_MISTWEST", "You are at the west end of the Hall of Mists.  A low wide crawl\ncontinues west and another goes north.  To the south is a little\npassage 6 feet off the floor.", "You're at west end of Hall of Mists.", false, false, true, false, false); /* LOC_MISTWEST */
+    add_room(w, "LOC_ALIKE1", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE1 */
+    add_room(w, "LOC_ALIKE2", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE2 */
+    add_room(w, "LOC_ALIKE3", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE3 */
+    add_room(w, "LOC_ALIKE4", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE4 */
+    add_room(w, "LOC_MAZEEND1", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND1 */
+    add_room(w, "LOC_MAZEEND2", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND2 */
+    add_room(w, "LOC_MAZEEND3", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND3 */
+    add_room(w, "LOC_ALIKE5", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE5 */
+    add_room(w, "LOC_ALIKE6", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE6 */
+    add_room(w, "LOC_ALIKE7", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE7 */
+    add_room(w, "LOC_ALIKE8", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE8 */
+    add_room(w, "LOC_ALIKE9", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE9 */
+    add_room(w, "LOC_MAZEEND4", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND4 */
+    add_room(w, "LOC_ALIKE10", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE10 */
+    add_room(w, "LOC_MAZEEND5", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND5 */
+    add_room(w, "LOC_PITBRINK", "You are on the brink of a thirty foot pit with a massive orange column\ndown one wall.  You could climb down here but you could not get back\nup.  The maze continues at this level.", "You're at brink of pit.", false, false, true, false, true); /* LOC_PITBRINK */
+    add_room(w, "LOC_MAZEEND6", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND6 */
+    add_room(w, "LOC_PARALLEL2", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", "You have crawled through a very low wide passage parallel to and north\nof the Hall of Mists.", false, true, true, false, false); /* LOC_PARALLEL2 */
+    add_room(w, "LOC_LONGEAST", "You are at the east end of a very long hall apparently without side\nchambers.  To the east a low wide crawl slants up.  To the north a\nround two foot hole slants down.", "You're at east end of long hall.", false, false, true, false, false); /* LOC_LONGEAST */
+    add_room(w, "LOC_LONGWEST", "You are at the west end of a very long featureless hall.  The hall\njoins up with a narrow north/south passage.", "You're at west end of long hall.", false, false, true, false, false); /* LOC_LONGWEST */
+    add_room(w, "LOC_CROSSOVER", "You are at a crossover of a high n/s passage and a low e/w one.", "You are at a crossover of a high n/s passage and a low e/w one.", false, false, true, false, false); /* LOC_CROSSOVER */
+    add_room(w, "LOC_DEADEND7", "Dead end", "Dead end", false, false, true, false, false); /* LOC_DEADEND7 */
+    add_room(w, "LOC_COMPLEX", "You are at a complex junction.  A low hands and knees passage from the\nnorth joins a higher crawl from the east to make a walking passage\ngoing west.  There is also a large room above.  The air is damp here.", "You're at complex junction.", false, false, true, false, false); /* LOC_COMPLEX */
+    add_room(w, "LOC_BEDQUILT", "You are in Bedquilt, a long east/west passage with holes everywhere.\nTo explore at random select north, south, up, or down.", "You're in Bedquilt.", false, false, true, false, false); /* LOC_BEDQUILT */
+    add_room(w, "LOC_SWISSCHEESE", "You are in a room whose walls resemble Swiss cheese.  Obvious passages\ngo west, east, ne, and nw.  Part of the room is occupied by a large\nbedrock block.", "You're in Swiss Cheese Room.", false, false, true, false, false); /* LOC_SWISSCHEESE */
+    add_room(w, "LOC_EASTEND", "You are at the east end of the Twopit Room.  The floor here is\nlittered with thin rock slabs, which make it easy to descend the pits.\nThere is a path here bypassing the pits to connect passages from east\nand west.  There are holes all over, but the only big one is on the\nwall directly over the west pit where you can't get to it.", "You're at east end of Twopit Room.", false, false, true, false, false); /* LOC_EASTEND */
+    add_room(w, "LOC_SLAB", "You are in a large low circular chamber whose floor is an immense slab\nfallen from the ceiling (Slab Room).  East and west there once were\nlarge passages, but they are now filled with boulders.  Low small\npassages go north and south, and the south one quickly bends west\naround the boulders.", "You're in Slab Room.", false, false, true, false, false); /* LOC_SLAB */
+    add_room(w, "LOC_SECRET1", "You are in a secret n/s canyon above a large room.", "You are in a secret n/s canyon above a large room.", false, false, true, false, false); /* LOC_SECRET1 */
+    add_room(w, "LOC_SECRET2", "You are in a secret n/s canyon above a sizable passage.", "You are in a secret n/s canyon above a sizable passage.", false, false, true, false, false); /* LOC_SECRET2 */
+    add_room(w, "LOC_THREEJUNCTION", "You are in a secret canyon at a junction of three canyons, bearing\nnorth, south, and se.  The north one is as tall as the other two\ncombined.", "You're at junction of three secret canyons.", false, false, true, false, false); /* LOC_THREEJUNCTION */
+    add_room(w, "LOC_LOWROOM", "You are in a large low room.  Crawls lead north, se, and sw.", "You're in large low room.", false, false, true, false, false); /* LOC_LOWROOM */
+    add_room(w, "LOC_DEADCRAWL", "Dead end crawl.", "Dead end crawl.", false, false, true, false, false); /* LOC_DEADCRAWL */
+    add_room(w, "LOC_SECRET3", "You are in a secret canyon which here runs e/w.  It crosses over a\nvery tight canyon 15 feet below.  If you go down you may not be able\nto get back up.", "You're in secret e/w canyon above tight canyon.", false, false, true, false, false); /* LOC_SECRET3 */
+    add_room(w, "LOC_WIDEPLACE", "You are at a wide place in a very tight n/s canyon.", "You are at a wide place in a very tight n/s canyon.", false, false, true, false, false); /* LOC_WIDEPLACE */
+    add_room(w, "LOC_TIGHTPLACE", "The canyon here becomes too tight to go further south.", "The canyon here becomes too tight to go further south.", false, false, true, false, false); /* LOC_TIGHTPLACE */
+    add_room(w, "LOC_TALL", "You are in a tall e/w canyon.  A low tight crawl goes 3 feet north and\nseems to open up.", "You are in a tall e/w canyon.  A low tight crawl goes 3 feet north and\nseems to open up.", false, false, true, false, false); /* LOC_TALL */
+    add_room(w, "LOC_BOULDERS1", "The canyon runs into a mass of boulders -- dead end.", "The canyon runs into a mass of boulders -- dead end.", false, false, true, false, false); /* LOC_BOULDERS1 */
+    add_room(w, "LOC_SEWER", "The stream flows out through a pair of 1 foot diameter sewer pipes.\nIt would be advisable to use the exit.", "The stream flows out through a pair of 1 foot diameter sewer pipes.\nIt would be advisable to use the exit.", false, true, true, false, false); /* LOC_SEWER */
+    add_room(w, "LOC_ALIKE11", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE11 */
+    add_room(w, "LOC_MAZEEND8", "Dead end", "Dead end", false, false, true, false, false); /* LOC_MAZEEND8 */
+    add_room(w, "LOC_MAZEEND9", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND9 */
+    add_room(w, "LOC_ALIKE12", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE12 */
+    add_room(w, "LOC_ALIKE13", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE13 */
+    add_room(w, "LOC_MAZEEND10", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND10 */
+    add_room(w, "LOC_MAZEEND11", "Dead end", "Dead end", false, false, true, true, false); /* LOC_MAZEEND11 */
+    add_room(w, "LOC_ALIKE14", "You are in a maze of twisty little passages, all alike.", "You are in a maze of twisty little passages, all alike.", false, false, true, false, true); /* LOC_ALIKE14 */
+    add_room(w, "LOC_NARROW", "You are in a long, narrow corridor stretching out of sight to the\nwest.  At the eastern end is a hole through which you can see a\nprofusion of leaves.", "You're in narrow corridor.", false, false, true, false, false); /* LOC_NARROW */
+    add_room(w, "LOC_NOCLIMB", "There is nothing here to climb.  Use \"up\" or \"out\" to leave the pit.", "There is nothing here to climb.  Use \"up\" or \"out\" to leave the pit.", false, true, true, false, false); /* LOC_NOCLIMB */
+    add_room(w, "LOC_PLANTTOP", "You have climbed up the plant and out of the pit.", "You have climbed up the plant and out of the pit.", false, true, true, false, false); /* LOC_PLANTTOP */
+    add_room(w, "LOC_INCLINE", "You are at the top of a steep incline above a large room.  You could\nclimb down here, but you would not be able to climb up.  There is a\npassage leading back to the north.", "You're at steep incline above large room.", false, false, true, false, false); /* LOC_INCLINE */
+    add_room(w, "LOC_GIANTROOM", "You are in the Giant Room.  The ceiling here is too high up for your\nlamp to show it.  Cavernous passages lead east, north, and south.  On\nthe west wall is scrawled the inscription, \"FEE FIE FOE FOO\" [sic].", "You're in Giant Room.", false, false, true, false, false); /* LOC_GIANTROOM */
+    add_room(w, "LOC_CAVEIN", "The passage here is blocked by a recent cave-in.", "The passage here is blocked by a recent cave-in.", false, false, true, false, false); /* LOC_CAVEIN */
+    add_room(w, "LOC_IMMENSE", "You are at one end of an immense north/south passage.", "You are at one end of an immense north/south passage.", false, false, true, false, false); /* LOC_IMMENSE */
+    add_room(w, "LOC_WATERFALL", "You are in a magnificent cavern with a rushing stream, which cascades\nover a sparkling waterfall into a roaring whirlpool which disappears\nthrough a hole in the floor.  Passages exit to the south and west.", "You're in cavern with waterfall.", false, false, true, false, false); /* LOC_WATERFALL */
+    add_room(w, "LOC_SOFTROOM", "You are in the Soft Room.  The walls are covered with heavy curtains,\nthe floor with a thick pile carpet.  Moss covers the ceiling.", "You're in Soft Room.", false, false, true, false, false); /* LOC_SOFTROOM */
+    add_room(w, "LOC_ORIENTAL", "This is the Oriental Room.  Ancient oriental cave drawings cover the\nwalls.  A gently sloping passage leads upward to the north, another\npassage leads se, and a hands and knees crawl leads west.", "You're in Oriental Room.", false, false, true, false, false); /* LOC_ORIENTAL */
+    add_room(w, "LOC_MISTY", "You are following a wide path around the outer edge of a large cavern.\nFar below, through a heavy white mist, strange splashing noises can be\nheard.  The mist rises up through a fissure in the ceiling.  The path\nexits to the south and west.", "You're in misty cavern.", false, false, true, false, false); /* LOC_MISTY */
+    add_room(w, "LOC_ALCOVE", "You are in an alcove.  A small nw path seems to widen after a short\ndistance.  An extremely tight tunnel leads east.  It looks like a very\ntight squeeze.  An eerie light can be seen at the other end.", "You're in alcove.", false, false, true, false, false); /* LOC_ALCOVE */
+    add_room(w, "LOC_PLOVER", "You're in a small chamber lit by an eerie green light.  An extremely\nnarrow tunnel exits to the west.  A dark corridor leads ne.", "You're in Plover Room.", true, false, true, false, false); /* LOC_PLOVER */
+    add_room(w, "LOC_DARKROOM", "You're in the dark-room.  A corridor leading south is the only exit.", "You're in dark-room.", false, false, true, false, false); /* LOC_DARKROOM */
+    add_room(w, "LOC_ARCHED", "You are in an arched hall.  A coral passage once continued up and east\nfrom here, but is now blocked by debris.  The air smells of sea water.", "You're in arched hall.", false, false, true, false, false); /* LOC_ARCHED */
+    add_room(w, "LOC_SHELLROOM", "You're in a large room carved out of sedimentary rock.  The floor and\nwalls are littered with bits of shells embedded in the stone.  A\nshallow passage proceeds downward, and a somewhat steeper one leads\nup.  A low hands and knees passage enters from the south.", "You're in Shell Room.", false, false, true, false, false); /* LOC_SHELLROOM */
+    add_room(w, "LOC_SLOPING1", "You are in a long sloping corridor with ragged sharp walls.", "You are in a long sloping corridor with ragged sharp walls.", false, false, true, false, false); /* LOC_SLOPING1 */
+    add_room(w, "LOC_CULDESAC", "You are in a cul-de-sac about eight feet across.", "You are in a cul-de-sac about eight feet across.", false, false, true, false, false); /* LOC_CULDESAC */
+    add_room(w, "LOC_ANTEROOM", "You are in an anteroom leading to a large passage to the east.  Small\npassages go west and up.  The remnants of recent digging are evident.\nA sign in midair here says \"Cave under construction beyond this point.\nProceed at own risk.  [Witt Construction Company]\"", "You're in anteroom.", false, false, true, false, false); /* LOC_ANTEROOM */
+    add_room(w, "LOC_DIFFERENT1", "You are in a maze of twisty little passages, all different.", "You are in a maze of twisty little passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT1 */
+    add_room(w, "LOC_WITTSEND", "You are at Witt's End.  Passages lead off in *ALL* directions.", "You're at Witt's End.", false, false, true, false, true); /* LOC_WITTSEND */
+    add_room(w, "LOC_MIRRORCANYON", "You are in a north/south canyon about 25 feet across.  The floor is\ncovered by white mist seeping in from the north.  The walls extend\nupward for well over 100 feet.  Suspended from some unseen point far\nabove you, an enormous two-sided mirror is hanging parallel to and\nmidway between the canyon walls.  (The mirror is obviously provided\nfor the use of the dwarves who, as you know, are extremely vain.)  A\nsmall window can be seen in either wall, some fifty feet up.", "You're in Mirror Canyon.", false, false, true, false, false); /* LOC_MIRRORCANYON */
+    add_room(w, "LOC_WINDOW2", "You're at a low window overlooking a huge pit, which extends up out of\nsight.  A floor is indistinctly visible over 50 feet below.  Traces of\nwhite mist cover the floor of the pit, becoming thicker to the left.\nMarks in the dust around the window would seem to indicate that\nsomeone has been here recently.  Directly across the pit from you and\n25 feet away there is a similar window looking into a lighted room.  A\nshadowy figure can be seen there peering back at you.", "You're at window on pit.", false, false, true, false, false); /* LOC_WINDOW2 */
+    add_room(w, "LOC_TOPSTALACTITE", "A large stalactite extends from the roof and almost reaches the floor\nbelow.  You could climb down it, and jump from it to the floor, but\nhaving done so you would be unable to reach it to climb back up.", "You're at top of stalactite.", false, false, true, false, false); /* LOC_TOPSTALACTITE */
+    add_room(w, "LOC_DIFFERENT2", "You are in a little maze of twisting passages, all different.", "You are in a little maze of twisting passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT2 */
+    add_room(w, "LOC_RESERVOIR", "You are at the edge of a large underground reservoir.  An opaque cloud\nof white mist fills the room and rises rapidly upward.  The lake is\nfed by a stream, which tumbles out of a hole in the wall about 10 feet\noverhead and splashes noisily into the water somewhere within the\nmist.  There is a passage going back toward the south.", "You're at reservoir.", false, false, true, false, false); /* LOC_RESERVOIR */
+    add_room(w, "LOC_MAZEEND12", "Dead end", "Dead end", false, false, true, false, false); /* LOC_MAZEEND12 */
+    add_room(w, "LOC_NE", "You are at the northeast end of an immense room, even larger than the\nGiant Room.  It appears to be a repository for the \"Adventure\"\nprogram.  Massive torches far overhead bathe the room with smoky\nyellow light.  Scattered about you can be seen a pile of bottles (all\nof them empty), a nursery of young beanstalks murmuring quietly, a bed\nof oysters, a bundle of black rods with rusty stars on their ends, and\na collection of brass lanterns.  Off to one side a great many dwarves\nare sleeping on the floor, snoring loudly.  A notice nearby reads: \"Do\nnot disturb the dwarves!\"  An immense mirror is hanging against one\nwall, and stretches to the other end of the room, where various other\nsundry objects can be glimpsed dimly in the distance.", "You're at ne end.", true, false, true, false, false); /* LOC_NE */
+    add_room(w, "LOC_SW", "You are at the southwest end of the repository.  To one side is a pit\nfull of fierce green snakes.  On the other side is a row of small\nwicker cages, each of which contains a little sulking bird.  In one\ncorner is a bundle of black rods with rusty marks on their ends.  A\nlarge number of velvet pillows are scattered about on the floor.  A\nvast mirror stretches off to the northeast.  At your feet is a large\nsteel grate, next to which is a sign that reads, \"Treasure Vault.\nKeys in main office.\"", "You're at sw end.", true, false, true, false, false); /* LOC_SW */
+    add_room(w, "LOC_SWCHASM", "You are on one side of a large, deep chasm.  A heavy white mist rising\nup from below obscures all view of the far side.  A sw path leads away\nfrom the chasm into a winding corridor.", "You're on sw side of chasm.", false, false, true, false, false); /* LOC_SWCHASM */
+    add_room(w, "LOC_WINDING", "You are in a long winding corridor sloping out of sight in both\ndirections.", "You're in sloping corridor.", false, false, true, false, false); /* LOC_WINDING */
+    add_room(w, "LOC_SECRET4", "You are in a secret canyon which exits to the north and east.", "You are in a secret canyon which exits to the north and east.", false, false, true, false, false); /* LOC_SECRET4 */
+    add_room(w, "LOC_SECRET5", "You are in a secret canyon which exits to the north and east.", "You are in a secret canyon which exits to the north and east.", false, false, true, false, false); /* LOC_SECRET5 */
+    add_room(w, "LOC_SECRET6", "You are in a secret canyon which exits to the north and east.", "You are in a secret canyon which exits to the north and east.", false, false, true, false, false); /* LOC_SECRET6 */
+    add_room(w, "LOC_NECHASM", "You are on the far side of the chasm.  A ne path leads away from the\nchasm on this side.", "You're on ne side of chasm.", false, false, true, true, false); /* LOC_NECHASM */
+    add_room(w, "LOC_CORRIDOR", "You're in a long east/west corridor.  A faint rumbling noise can be\nheard in the distance.", "You're in corridor.", false, false, true, true, false); /* LOC_CORRIDOR */
+    add_room(w, "LOC_FORK", "The path forks here.  The left fork leads northeast.  A dull rumbling\nseems to get louder in that direction.  The right fork leads southeast\ndown a gentle slope.  The main corridor enters from the west.", "You're at fork in path.", false, false, true, true, false); /* LOC_FORK */
+    add_room(w, "LOC_WARMWALLS", "The walls are quite warm here.  From the north can be heard a steady\nroar, so loud that the entire cave seems to be trembling.  Another\npassage leads south, and a low crawl goes east.", "You're at junction with warm walls.", false, false, true, true, false); /* LOC_WARMWALLS */
+    add_room(w, "LOC_BREATHTAKING", "You are on the edge of a breath-taking view.  Far below you is an\nactive volcano, from which great gouts of molten lava come surging\nout, cascading back down into the depths.  The glowing rock fills the\nfarthest reaches of the cavern with a blood-red glare, giving every-\nthing an eerie, macabre appearance.  The air is filled with flickering\nsparks of ash and a heavy smell of brimstone.  The walls are hot to\nthe touch, and the thundering of the volcano drowns out all other\nsounds.  Embedded in the jagged roof far overhead are myriad twisted\nformations composed of pure white alabaster, which scatter the murky\nlight into sinister apparitions upon the walls.  To one side is a deep\ngorge, filled with a bizarre chaos of tortured rock which seems to\nhave been crafted by the devil himself.  An immense river of fire\ncrashes out from the depths of the volcano, burns its way through the\ngorge, and plummets into a bottomless pit far off to your left.  To\nthe right, an immense geyser of blistering steam erupts continuously\nfrom a barren island in the center of a sulfurous lake, which bubbles\nominously.  The far right wall is aflame with an incandescence of its\nown, which lends an additional infernal splendor to the already\nhellish scene.  A dark, foreboding passage exits to the south.", "You're at breath-taking view.", true, false, true, true, false); /* LOC_BREATHTAKING */
+    add_room(w, "LOC_BOULDERS2", "You are in a small chamber filled with large boulders.  The walls are\nvery warm, causing the air in the room to be almost stifling from the\nheat.  The only exit is a crawl heading west, through which is coming\na low rumbling.", "You're in Chamber of Boulders.", false, false, true, true, false); /* LOC_BOULDERS2 */
+    add_room(w, "LOC_LIMESTONE", "You are walking along a gently sloping north/south passage lined with\noddly shaped limestone formations.", "You're in limestone passage.", false, false, true, true, false); /* LOC_LIMESTONE */
+    add_room(w, "LOC_BARRENFRONT", "You are standing at the entrance to a large, barren room.  A notice\nabove the entrance reads:  \"Caution!  Bear in room!\"", "You're in front of Barren Room.", false, false, true, true, false); /* LOC_BARRENFRONT */
+    add_room(w, "LOC_BARRENROOM", "You are inside a barren room.  The center of the room is completely\nempty except for some dust.  Marks in the dust lead away toward the\nfar end of the room.  The only exit is the way you came in.", "You're in Barren Room.", false, false, true, true, false); /* LOC_BARRENROOM */
+    add_room(w, "LOC_DIFFERENT3", "You are in a maze of twisting little passages, all different.", "You are in a maze of twisting little passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT3 */
+    add_room(w, "LOC_DIFFERENT4", "You are in a little maze of twisty passages, all different.", "You are in a little maze of twisty passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT4 */
+    add_room(w, "LOC_DIFFERENT5", "You are in a twisting maze of little passages, all different.", "You are in a twisting maze of little passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT5 */
+    add_room(w, "LOC_DIFFERENT6", "You are in a twisting little maze of passages, all different.", "You are in a twisting little maze of passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT6 */
+    add_room(w, "LOC_DIFFERENT7", "You are in a twisty little maze of passages, all different.", "You are in a twisty little maze of passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT7 */
+    add_room(w, "LOC_DIFFERENT8", "You are in a twisty maze of little passages, all different.", "You are in a twisty maze of little passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT8 */
+    add_room(w, "LOC_DIFFERENT9", "You are in a little twisty maze of passages, all different.", "You are in a little twisty maze of passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT9 */
+    add_room(w, "LOC_DIFFERENT10", "You are in a maze of little twisting passages, all different.", "You are in a maze of little twisting passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT10 */
+    add_room(w, "LOC_DIFFERENT11", "You are in a maze of little twisty passages, all different.", "You are in a maze of little twisty passages, all different.", false, false, true, false, true); /* LOC_DIFFERENT11 */
+    add_room(w, "LOC_DEADEND13", "Dead end", "Dead end", false, false, true, false, false); /* LOC_DEADEND13 */
+    add_room(w, "LOC_ROUGHHEWN", "You are in a long, rough-hewn, north/south corridor.", "You are in a long, rough-hewn, north/south corridor.", false, false, true, false, false); /* LOC_ROUGHHEWN */
+    add_room(w, "LOC_BADDIRECTION", "There is no way to go that direction.", "There is no way to go that direction.", false, true, true, false, false); /* LOC_BADDIRECTION */
+    add_room(w, "LOC_LARGE", "You are in a large chamber with passages to the west and north.", "You are in a large chamber with passages to the west and north.", false, false, true, false, false); /* LOC_LARGE */
+    add_room(w, "LOC_STOREROOM", "You are in the ogre's storeroom.  The only exit is to the south.", "You are in the ogre's storeroom.  The only exit is to the south.", false, false, true, false, false); /* LOC_STOREROOM */
+    add_room(w, "LOC_FOREST1", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST1 */
+    add_room(w, "LOC_FOREST2", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST2 */
+    add_room(w, "LOC_FOREST3", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST3 */
+    add_room(w, "LOC_FOREST4", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST4 */
+    add_room(w, "LOC_FOREST5", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST5 */
+    add_room(w, "LOC_FOREST6", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST6 */
+    add_room(w, "LOC_FOREST7", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST7 */
+    add_room(w, "LOC_FOREST8", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST8 */
+    add_room(w, "LOC_FOREST9", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST9 */
+    add_room(w, "LOC_FOREST10", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST10 */
+    add_room(w, "LOC_FOREST11", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST11 */
+    add_room(w, "LOC_FOREST12", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST12 */
+    add_room(w, "LOC_FOREST13", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST13 */
+    add_room(w, "LOC_FOREST14", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST14 */
+    add_room(w, "LOC_FOREST15", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST15 */
+    add_room(w, "LOC_FOREST16", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST16 */
+    add_room(w, "LOC_FOREST17", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST17 */
+    add_room(w, "LOC_FOREST18", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST18 */
+    add_room(w, "LOC_FOREST19", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST19 */
+    add_room(w, "LOC_FOREST20", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST20 */
+    add_room(w, "LOC_FOREST21", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST21 */
+    add_room(w, "LOC_FOREST22", "You are wandering aimlessly through the forest.", "You are wandering aimlessly through the forest.", true, false, false, false, true); /* LOC_FOREST22 */
+    add_room(w, "LOC_LEDGE", "You are on a small ledge on one face of a sheer cliff.  There are no\npaths away from the ledge.  Across the chasm is a small clearing\nsurrounded by forest.", "You're on ledge.", true, false, false, false, false); /* LOC_LEDGE */
+    add_room(w, "LOC_RESBOTTOM", "You are walking across the bottom of the reservoir.  Walls of water\nrear up on either side.  The roar of the water cascading past is\nnearly deafening, and the mist is so thick you can barely see.", "You're at bottom of reservoir.", false, false, true, false, false); /* LOC_RESBOTTOM */
+    add_room(w, "LOC_RESNORTH", "You are at the northern edge of the reservoir.  A northwest passage\nleads sharply up from here.", "You're north of reservoir.", false, false, true, false, false); /* LOC_RESNORTH */
+    add_room(w, "LOC_TREACHEROUS", "You are scrambling along a treacherously steep, rocky passage.", "You are scrambling along a treacherously steep, rocky passage.", false, false, true, false, false); /* LOC_TREACHEROUS */
+    add_room(w, "LOC_STEEP", "You are on a very steep incline, which widens at it goes upward.", "You are on a very steep incline, which widens at it goes upward.", false, false, true, false, false); /* LOC_STEEP */
+    add_room(w, "LOC_CLIFFBASE", "You are at the base of a nearly vertical cliff.  There are some\nslim footholds which would enable you to climb up, but it looks\nextremely dangerous.  Here at the base of the cliff lie the remains\nof several earlier adventurers who apparently failed to make it.", "You're at base of cliff.", false, false, true, false, false); /* LOC_CLIFFBASE */
+    add_room(w, "LOC_CLIFFACE", "You are climbing along a nearly vertical cliff.", "You are climbing along a nearly vertical cliff.", false, false, true, false, false); /* LOC_CLIFFACE */
+    add_room(w, "LOC_FOOTSLIP", "Just as you reach the top, your foot slips on a loose rock and you\ntumble several hundred feet to join the other unlucky adventurers.", "Just as you reach the top, your foot slips on a loose rock and you\ntumble several hundred feet to join the other unlucky adventurers.", false, true, true, false, false); /* LOC_FOOTSLIP */
+    add_room(w, "LOC_CLIFFTOP", "Just as you reach the top, your foot slips on a loose rock and you\nmake one last desperate grab.  Your luck holds, as does your grip.\nWith an enormous heave, you lift yourself to the ledge above.", "Just as you reach the top, your foot slips on a loose rock and you\nmake one last desperate grab.  Your luck holds, as does your grip.\nWith an enormous heave, you lift yourself to the ledge above.", false, true, true, false, false); /* LOC_CLIFFTOP */
+    add_room(w, "LOC_CLIFFLEDGE", "You are on a small ledge at the top of a nearly vertical cliff.\nThere is a low crawl leading off to the northeast.", "You're at top of cliff.", false, false, true, false, false); /* LOC_CLIFFLEDGE */
+    add_room(w, "LOC_REACHDEAD", "You have reached a dead end.", "You have reached a dead end.", false, false, true, false, false); /* LOC_REACHDEAD */
+    add_room(w, "LOC_GRUESOME", "There is now one more gruesome aspect to the spectacular vista.", "There is now one more gruesome aspect to the spectacular vista.", false, true, true, false, false); /* LOC_GRUESOME */
+    add_room(w, "LOC_FOOF1", ">>Foof!<<", ">>Foof!<<", false, true, false, false, false); /* LOC_FOOF1 */
+    add_room(w, "LOC_FOOF2", ">>Foof!<<", ">>Foof!<<", false, true, false, false, false); /* LOC_FOOF2 */
+    add_room(w, "LOC_FOOF3", ">>Foof!<<", ">>Foof!<<", false, true, true, false, false); /* LOC_FOOF3 */
+    add_room(w, "LOC_FOOF4", ">>Foof!<<", ">>Foof!<<", false, true, false, false, false); /* LOC_FOOF4 */
+    add_room(w, "LOC_FOOF5", ">>Foof!<<", ">>Foof!<<", false, true, true, false, false); /* LOC_FOOF5 */
+    add_room(w, "LOC_FOOF6", ">>Foof!<<", ">>Foof!<<", false, true, true, false, false); /* LOC_FOOF6 */
 
-    add_object(w, "keys", (const char *const[]){"key"}, 1, "There are some keys on the ground here.", 0, NULL, NULL, LOC_LOC_BUILDING, true); /* OBJ_KEYS */
-    add_object(w, "lamp", (const char *const[]){"lante"}, 1, NULL, 2, (const char *const[]){"There is a shiny brass lamp nearby.", "There is a lamp shining nearby."}, (const char *const[]){"Your lamp is now off.", "Your lamp is now on."}, LOC_LOC_BUILDING, true); /* OBJ_LAMP */
-    add_object(w, "grate", NULL, 0, NULL, 2, (const char *const[]){"The grate is locked.", "The grate is open."}, (const char *const[]){"The grate is now locked.", "The grate is now unlocked."}, LOC_LOC_GRATE, false); /* OBJ_GRATE */
-    add_object(w, "cage", NULL, 0, "There is a small wicker cage discarded nearby.", 0, NULL, NULL, LOC_LOC_COBBLE, true); /* OBJ_CAGE */
-    add_object(w, "rod", NULL, 0, "A three foot black rod with a rusty star on an end lies nearby.", 0, NULL, NULL, LOC_LOC_DEBRIS, true); /* OBJ_ROD */
-    add_object(w, "rod", NULL, 0, "A three foot black rod with a rusty mark on an end lies nearby.", 0, NULL, NULL, NOWHERE, true); /* OBJ_ROD2 */
-    add_object(w, "steps", NULL, 0, NULL, 2, (const char *const[]){"Rough stone steps lead down the pit.", "Rough stone steps lead up the dome."}, (const char *const[]){"", ""}, LOC_LOC_PITTOP, false); /* OBJ_STEPS */
-    add_object(w, "bird", NULL, 0, NULL, 3, (const char *const[]){"A cheerful little bird is sitting here singing.", "There is a little bird in the cage.", "A cheerful little bird is sitting here singing."}, (const char *const[]){"", "", ""}, LOC_LOC_BIRDCHAMBER, true); /* OBJ_BIRD */
-    add_object(w, "door", NULL, 0, NULL, 2, (const char *const[]){"The way north is barred by a massive, rusty, iron door.", "The way north leads through a massive, rusty, iron door."}, (const char *const[]){"The hinges are quite thoroughly rusted now and won't budge.", "The oil has freed up the hinges so that the door will now move,\nalthough it requires some effort."}, LOC_LOC_IMMENSE, false); /* OBJ_DOOR */
-    add_object(w, "pillo", (const char *const[]){"velve"}, 1, "A small velvet pillow lies on the floor.", 0, NULL, NULL, LOC_LOC_SOFTROOM, true); /* OBJ_PILLOW */
-    add_object(w, "snake", NULL, 0, NULL, 2, (const char *const[]){"A huge green fierce snake bars the way!", ""}, (const char *const[]){"", ""}, LOC_LOC_KINGHALL, false); /* OBJ_SNAKE */
-    add_object(w, "fissu", NULL, 0, NULL, 2, (const char *const[]){"", "A crystal bridge spans the fissure."}, (const char *const[]){"The crystal bridge has vanished!", "A crystal bridge now spans the fissure."}, LOC_LOC_EASTBANK, false); /* OBJ_FISSURE */
-    add_object(w, "table", NULL, 0, "A massive stone tablet embedded in the wall reads:\n\"Congratulations on bringing light into the dark-room!\"", 0, NULL, NULL, LOC_LOC_DARKROOM, false); /* OBJ_OBJ_13 */
-    add_object(w, "clam", NULL, 0, "There is an enormous clam here with its shell tightly closed.", 0, NULL, NULL, LOC_LOC_SHELLROOM, true); /* OBJ_CLAM */
-    add_object(w, "oyste", NULL, 0, "There is an enormous oyster here with its shell tightly closed.", 0, NULL, NULL, NOWHERE, true); /* OBJ_OYSTER */
-    add_object(w, "magaz", (const char *const[]){"issue", "spelu", "\"spel"}, 3, "There are a few recent issues of \"Spelunker Today\" magazine here.", 0, NULL, NULL, LOC_LOC_ANTEROOM, true); /* OBJ_MAGAZINE */
-    add_object(w, "dwarf", (const char *const[]){"dwarv"}, 1, "", 0, NULL, NULL, NOWHERE, false); /* OBJ_DWARF */
-    add_object(w, "knife", (const char *const[]){"knive"}, 1, "", 0, NULL, NULL, NOWHERE, true); /* OBJ_KNIFE */
-    add_object(w, "food", (const char *const[]){"ratio"}, 1, "There is food here.", 0, NULL, NULL, LOC_LOC_BUILDING, true); /* OBJ_FOOD */
-    add_object(w, "bottl", (const char *const[]){"jar"}, 1, NULL, 3, (const char *const[]){"There is a bottle of water here.", "There is an empty bottle here.", "There is a bottle of oil here."}, (const char *const[]){"Your bottle is now full of water.", "The bottle of water is now empty.", "Your bottle is now full of oil."}, LOC_LOC_BUILDING, true); /* OBJ_BOTTLE */
-    add_object(w, "water", (const char *const[]){"h2o"}, 1, "", 0, NULL, NULL, NOWHERE, true); /* OBJ_WATER */
-    add_object(w, "oil", NULL, 0, "", 0, NULL, NULL, NOWHERE, true); /* OBJ_OIL */
-    add_object(w, "mirro", NULL, 0, NULL, 2, (const char *const[]){"", ""}, (const char *const[]){"", "You strike the mirror a resounding blow, whereupon it shatters into a\nmyriad tiny fragments."}, LOC_LOC_MIRRORCANYON, false); /* OBJ_MIRROR */
-    add_object(w, "plant", (const char *const[]){"beans"}, 1, NULL, 3, (const char *const[]){"There is a tiny little plant in the pit, murmuring \"water, water, ...\"", "There is a 12-foot-tall beanstalk stretching up out of the pit,\\nbellowing \"WATER!! WATER!!\"", "There is a gigantic beanstalk stretching all the way up to the hole."}, (const char *const[]){"You've over-watered the plant!  It's shriveling up!  And now . . .", "The plant spurts into furious growth for a few seconds.", "The plant grows explosively, almost filling the bottom of the pit."}, LOC_LOC_WESTPIT, false); /* OBJ_PLANT */
-    add_object(w, "plant", NULL, 0, "", 0, NULL, NULL, LOC_LOC_WESTEND, false); /* OBJ_PLANT2 */
-    add_object(w, "stala", NULL, 0, "", 0, NULL, NULL, LOC_LOC_TOPSTALACTITE, false); /* OBJ_OBJ_26 */
-    add_object(w, "shado", (const char *const[]){"figur", "windo"}, 2, "The shadowy figure seems to be trying to attract your attention.", 0, NULL, NULL, LOC_LOC_WINDOW1, false); /* OBJ_OBJ_27 */
-    add_object(w, "axe", NULL, 0, NULL, 2, (const char *const[]){"There is a little axe here.", "There is a little axe lying beside the bear."}, (const char *const[]){"", "The axe misses and lands near the bear where you can't get at it."}, NOWHERE, true); /* OBJ_AXE */
-    add_object(w, "drawi", NULL, 0, "", 0, NULL, NULL, LOC_LOC_ORIENTAL, false); /* OBJ_OBJ_29 */
-    add_object(w, "pirat", (const char *const[]){"genie", "djinn"}, 2, "", 0, NULL, NULL, NOWHERE, false); /* OBJ_OBJ_30 */
-    add_object(w, "drago", NULL, 0, NULL, 3, (const char *const[]){"A huge green fierce dragon bars the way!", "The blood-specked body of a huge green dead dragon lies to one side.", "The body of a huge green dead dragon is lying off to one side."}, (const char *const[]){"", "Congratulations!  You have just vanquished a dragon with your bare\nhands!  (Unbelievable, isn't it?)", "Your head buzzes strangely for a moment."}, LOC_LOC_SECRET4, false); /* OBJ_DRAGON */
-    add_object(w, "chasm", NULL, 0, NULL, 2, (const char *const[]){"A rickety wooden bridge extends across the chasm, vanishing into the\\nmist.  A notice posted on the bridge reads, \"Stop! Pay troll!\"", "The wreckage of a bridge (and a dead bear) can be seen at the bottom\\nof the chasm."}, (const char *const[]){"", "Just as you reach the other side, the bridge buckles beneath the\nweight of the bear, which was still following you around.  You\nscrabble desperately for support, but as the bridge collapses you\nstumble back and fall into the chasm."}, LOC_LOC_SWCHASM, false); /* OBJ_CHASM */
-    add_object(w, "troll", NULL, 0, NULL, 3, (const char *const[]){"A burly troll stands by the bridge and insists you throw him a\\ntreasure before you may cross.", "The troll steps out from beneath the bridge and blocks your way.", ""}, (const char *const[]){"", "", "The bear lumbers toward the troll, who lets out a startled shriek and\nscurries away.  The bear soon gives up the pursuit and wanders back."}, LOC_LOC_SWCHASM, false); /* OBJ_TROLL */
-    add_object(w, "troll", NULL, 0, "The troll is nowhere to be seen.", 0, NULL, NULL, NOWHERE, false); /* OBJ_TROLL2 */
-    add_object(w, "bear", NULL, 0, NULL, 4, (const char *const[]){"There is a ferocious cave bear eyeing you from the far end of the room!", "There is a gentle cave bear sitting placidly in one corner.", "There is a contented-looking bear wandering about nearby.", ""}, (const char *const[]){"", "The bear eagerly wolfs down your food, after which he seems to calm\\ndown considerably and even becomes rather friendly.", "", ""}, LOC_LOC_BARRENROOM, false); /* OBJ_BEAR */
-    add_object(w, "messa", NULL, 0, "There is a message scrawled in the dust in a flowery script, reading:\n\"This is not the maze where the pirate leaves his treasure chest.\"", 0, NULL, NULL, NOWHERE, false); /* OBJ_MESSAG */
-    add_object(w, "volca", (const char *const[]){"geyse"}, 1, "", 0, NULL, NULL, LOC_LOC_BREATHTAKING, false); /* OBJ_VOLCANO */
-    add_object(w, "machi", (const char *const[]){"vendi"}, 1, NULL, 2, (const char *const[]){"There is a massive and somewhat battered vending machine here.  The\ninstructions on it read: \"Drop coins here to receive fresh batteries.\"", "There is a massive vending machine here, swung back to reveal a\nsouthward passage."}, (const char *const[]){"The vending machine swings back to block the passage.", "As you strike the vending machine, it pivots backward along with a\\nsection of wall, revealing a dark passage leading south."}, LOC_LOC_DEADEND13, false); /* OBJ_VEND */
-    add_object(w, "batte", NULL, 0, NULL, 2, (const char *const[]){"There are fresh batteries here.", "Some worn-out batteries have been discarded nearby."}, (const char *const[]){"", ""}, NOWHERE, true); /* OBJ_BATTERY */
-    add_object(w, "carpe", (const char *const[]){"moss"}, 1, "", 0, NULL, NULL, LOC_LOC_SOFTROOM, false); /* OBJ_OBJ_40 */
-    add_object(w, "ogre", NULL, 0, "A formidable ogre bars the northern exit.", 0, NULL, NULL, LOC_LOC_LARGE, false); /* OBJ_OGRE */
-    add_object(w, "urn", NULL, 0, NULL, 3, (const char *const[]){"A small urn is embedded in the rock.", "A small urn full of oil is embedded in the rock.", "A small oil flame extrudes from an urn embedded in the rock."}, (const char *const[]){"The urn is empty and will not light.", "The urn is now dark.", "The urn is now lit."}, LOC_LOC_CLIFF, false); /* OBJ_URN */
-    add_object(w, "cavit", NULL, 0, NULL, 2, (const char *const[]){"", "There is a small urn-shaped cavity in the rock."}, (const char *const[]){"", ""}, NOWHERE, false); /* OBJ_CAVITY */
-    add_object(w, "blood", NULL, 0, "", 0, NULL, NULL, NOWHERE, false); /* OBJ_BLOOD */
-    add_object(w, "reser", NULL, 0, NULL, 2, (const char *const[]){"", "The waters have parted to form a narrow path across the reservoir."}, (const char *const[]){"The waters crash together again.", "The waters have parted to form a narrow path across the reservoir."}, LOC_LOC_RESERVOIR, false); /* OBJ_RESER */
-    add_object(w, "appen", (const char *const[]){"lepor"}, 1, "Your keen eye spots a severed leporine appendage lying on the ground.", 0, NULL, NULL, LOC_LOC_FOREST22, true); /* OBJ_RABBITFOOT */
-    add_object(w, "mud", NULL, 0, "", 0, NULL, NULL, LOC_LOC_DEBRIS, false); /* OBJ_OBJ_47 */
-    add_object(w, "note", NULL, 0, "", 0, NULL, NULL, LOC_LOC_NUGGET, false); /* OBJ_OBJ_48 */
-    add_object(w, "sign", NULL, 0, NULL, 2, (const char *const[]){"", ""}, (const char *const[]){"", ""}, LOC_LOC_ANTEROOM, false); /* OBJ_SIGN */
-    add_object(w, "gold", (const char *const[]){"nugge"}, 1, "There is a large sparkling nugget of gold here!", 0, NULL, NULL, LOC_LOC_NUGGET, true); /* OBJ_NUGGET */
-    add_object(w, "diamo", NULL, 0, "There are diamonds here!", 0, NULL, NULL, LOC_LOC_WESTBANK, true); /* OBJ_OBJ_51 */
-    add_object(w, "silve", (const char *const[]){"bars"}, 1, "There are bars of silver here!", 0, NULL, NULL, LOC_LOC_FLOORHOLE, true); /* OBJ_OBJ_52 */
-    add_object(w, "jewel", NULL, 0, "There is precious jewelry here!", 0, NULL, NULL, LOC_LOC_SOUTHSIDE, true); /* OBJ_OBJ_53 */
-    add_object(w, "coins", NULL, 0, "There are many coins here!", 0, NULL, NULL, LOC_LOC_WESTSIDE, true); /* OBJ_COINS */
-    add_object(w, "chest", (const char *const[]){"box", "treas"}, 2, "The pirate's treasure chest is here!", 0, NULL, NULL, NOWHERE, true); /* OBJ_CHEST */
-    add_object(w, "eggs", (const char *const[]){"egg", "nest"}, 2, NULL, 3, (const char *const[]){"There is a large nest here, full of golden eggs!", "The nest of golden eggs has vanished!", "Done!"}, (const char *const[]){"", "", ""}, LOC_LOC_GIANTROOM, true); /* OBJ_EGGS */
-    add_object(w, "tride", NULL, 0, "There is a jewel-encrusted trident here!", 0, NULL, NULL, LOC_LOC_WATERFALL, true); /* OBJ_TRIDENT */
-    add_object(w, "vase", (const char *const[]){"ming", "shard", "potte"}, 3, NULL, 3, (const char *const[]){"There is a delicate, precious, ming vase here!", "The floor is littered with worthless shards of pottery.", "The floor is littered with worthless shards of pottery."}, (const char *const[]){"The vase is now resting, delicately, on a velvet pillow.", "The ming vase drops with a delicate crash.", "You have taken the vase and hurled it delicately to the ground."}, LOC_LOC_ORIENTAL, true); /* OBJ_VASE */
-    add_object(w, "emera", NULL, 0, "There is an emerald here the size of a plover's egg!", 0, NULL, NULL, LOC_LOC_PLOVER, true); /* OBJ_EMERALD */
-    add_object(w, "plati", (const char *const[]){"pyram"}, 1, "There is a platinum pyramid here, 8 inches on a side!", 0, NULL, NULL, LOC_LOC_DARKROOM, true); /* OBJ_PYRAMID */
-    add_object(w, "pearl", NULL, 0, "Off to one side lies a glistening pearl!", 0, NULL, NULL, NOWHERE, true); /* OBJ_PEARL */
-    add_object(w, "rug", (const char *const[]){"persi"}, 1, NULL, 3, (const char *const[]){"There is a Persian rug spread out on the floor!", "The dragon is sprawled out on a Persian rug!!", "There is a Persian rug here, hovering in mid-air!"}, (const char *const[]){"", "", ""}, LOC_LOC_SECRET4, false); /* OBJ_RUG */
-    add_object(w, "spice", NULL, 0, "There are rare spices here!", 0, NULL, NULL, LOC_LOC_BOULDERS2, true); /* OBJ_OBJ_63 */
-    add_object(w, "chain", NULL, 0, NULL, 3, (const char *const[]){"There is a golden chain lying in a heap on the floor!", "The bear is locked to the wall with a golden chain!", "There is a golden chain locked to the wall!"}, (const char *const[]){"", "", ""}, LOC_LOC_BARRENROOM, false); /* OBJ_CHAIN */
-    add_object(w, "ruby", NULL, 0, "There is an enormous ruby here!", 0, NULL, NULL, LOC_LOC_STOREROOM, true); /* OBJ_RUBY */
-    add_object(w, "jade", (const char *const[]){"neckl"}, 1, "A precious jade necklace has been dropped here!", 0, NULL, NULL, NOWHERE, true); /* OBJ_JADE */
-    add_object(w, "amber", (const char *const[]){"gemst"}, 1, NULL, 2, (const char *const[]){"There is a rare amber gemstone here!", "There is an amber gemstone resting in a small cavity in the rock!"}, (const char *const[]){"", ""}, NOWHERE, true); /* OBJ_AMBER */
-    add_object(w, "sapph", NULL, 0, "A brilliant blue star sapphire is here!", 0, NULL, NULL, LOC_LOC_LEDGE, true); /* OBJ_SAPPH */
-    add_object(w, "ebony", (const char *const[]){"statu"}, 1, "There is a richly-carved ebony statuette here!", 0, NULL, NULL, LOC_LOC_REACHDEAD, true); /* OBJ_OBJ_69 */
+    add_object(w, "keys", (const char *const[]){"key"}, 1, "There are some keys on the ground here.", 0, NULL, NULL, LOC_BUILDING, true, false); /* OBJ_KEYS */
+    add_object(w, "lamp", (const char *const[]){"lante"}, 1, NULL, 2, (const char *const[]){"There is a shiny brass lamp nearby.", "There is a lamp shining nearby."}, (const char *const[]){"Your lamp is now off.", "Your lamp is now on."}, LOC_BUILDING, true, false); /* OBJ_LAMP */
+    add_object(w, "grate", NULL, 0, NULL, 2, (const char *const[]){"The grate is locked.", "The grate is open."}, (const char *const[]){"The grate is now locked.", "The grate is now unlocked."}, LOC_GRATE, false, false); /* OBJ_GRATE */
+    add_object(w, "cage", NULL, 0, "There is a small wicker cage discarded nearby.", 0, NULL, NULL, LOC_COBBLE, true, false); /* OBJ_CAGE */
+    add_object(w, "rod", NULL, 0, "A three foot black rod with a rusty star on an end lies nearby.", 0, NULL, NULL, LOC_DEBRIS, true, false); /* OBJ_ROD */
+    add_object(w, "rod", NULL, 0, "A three foot black rod with a rusty mark on an end lies nearby.", 0, NULL, NULL, NOWHERE, true, false); /* OBJ_ROD2 */
+    add_object(w, "steps", NULL, 0, NULL, 2, (const char *const[]){"Rough stone steps lead down the pit.", "Rough stone steps lead up the dome."}, (const char *const[]){"", ""}, LOC_PITTOP, false, false); /* OBJ_STEPS */
+    add_object(w, "bird", NULL, 0, NULL, 3, (const char *const[]){"A cheerful little bird is sitting here singing.", "There is a little bird in the cage.", "A cheerful little bird is sitting here singing."}, (const char *const[]){"", "", ""}, LOC_BIRDCHAMBER, true, false); /* OBJ_BIRD */
+    add_object(w, "door", NULL, 0, NULL, 2, (const char *const[]){"The way north is barred by a massive, rusty, iron door.", "The way north leads through a massive, rusty, iron door."}, (const char *const[]){"The hinges are quite thoroughly rusted now and won't budge.", "The oil has freed up the hinges so that the door will now move,\nalthough it requires some effort."}, LOC_IMMENSE, false, false); /* OBJ_DOOR */
+    add_object(w, "pillo", (const char *const[]){"velve"}, 1, "A small velvet pillow lies on the floor.", 0, NULL, NULL, LOC_SOFTROOM, true, false); /* OBJ_PILLOW */
+    add_object(w, "snake", NULL, 0, NULL, 2, (const char *const[]){"A huge green fierce snake bars the way!", ""}, (const char *const[]){"", ""}, LOC_KINGHALL, false, false); /* OBJ_SNAKE */
+    add_object(w, "fissu", NULL, 0, NULL, 2, (const char *const[]){"", "A crystal bridge spans the fissure."}, (const char *const[]){"The crystal bridge has vanished!", "A crystal bridge now spans the fissure."}, LOC_EASTBANK, false, false); /* OBJ_FISSURE */
+    add_object(w, "table", NULL, 0, "A massive stone tablet embedded in the wall reads:\n\"Congratulations on bringing light into the dark-room!\"", 0, NULL, NULL, LOC_DARKROOM, false, false); /* OBJ_13 */
+    add_object(w, "clam", NULL, 0, "There is an enormous clam here with its shell tightly closed.", 0, NULL, NULL, LOC_SHELLROOM, true, false); /* OBJ_CLAM */
+    add_object(w, "oyste", NULL, 0, "There is an enormous oyster here with its shell tightly closed.", 0, NULL, NULL, NOWHERE, true, false); /* OBJ_OYSTER */
+    add_object(w, "magaz", (const char *const[]){"issue", "spelu", "\"spel"}, 3, "There are a few recent issues of \"Spelunker Today\" magazine here.", 0, NULL, NULL, LOC_ANTEROOM, true, false); /* OBJ_MAGAZINE */
+    add_object(w, "dwarf", (const char *const[]){"dwarv"}, 1, "", 0, NULL, NULL, NOWHERE, false, false); /* OBJ_DWARF */
+    add_object(w, "knife", (const char *const[]){"knive"}, 1, "", 0, NULL, NULL, NOWHERE, true, false); /* OBJ_KNIFE */
+    add_object(w, "food", (const char *const[]){"ratio"}, 1, "There is food here.", 0, NULL, NULL, LOC_BUILDING, true, false); /* OBJ_FOOD */
+    add_object(w, "bottl", (const char *const[]){"jar"}, 1, NULL, 3, (const char *const[]){"There is a bottle of water here.", "There is an empty bottle here.", "There is a bottle of oil here."}, (const char *const[]){"Your bottle is now full of water.", "The bottle of water is now empty.", "Your bottle is now full of oil."}, LOC_BUILDING, true, false); /* OBJ_BOTTLE */
+    add_object(w, "water", (const char *const[]){"h2o"}, 1, "", 0, NULL, NULL, NOWHERE, true, false); /* OBJ_WATER */
+    add_object(w, "oil", NULL, 0, "", 0, NULL, NULL, NOWHERE, true, false); /* OBJ_OIL */
+    add_object(w, "mirro", NULL, 0, NULL, 2, (const char *const[]){"", ""}, (const char *const[]){"", "You strike the mirror a resounding blow, whereupon it shatters into a\nmyriad tiny fragments."}, LOC_MIRRORCANYON, false, false); /* OBJ_MIRROR */
+    add_object(w, "plant", (const char *const[]){"beans"}, 1, NULL, 3, (const char *const[]){"There is a tiny little plant in the pit, murmuring \"water, water, ...\"", "There is a 12-foot-tall beanstalk stretching up out of the pit,\nbellowing \"WATER!! WATER!!\"", "There is a gigantic beanstalk stretching all the way up to the hole."}, (const char *const[]){"You've over-watered the plant!  It's shriveling up!  And now . . .", "The plant spurts into furious growth for a few seconds.", "The plant grows explosively, almost filling the bottom of the pit."}, LOC_WESTPIT, false, false); /* OBJ_PLANT */
+    add_object(w, "plant", NULL, 0, "", 0, NULL, NULL, LOC_WESTEND, false, false); /* OBJ_PLANT2 */
+    add_object(w, "stala", NULL, 0, "", 0, NULL, NULL, LOC_TOPSTALACTITE, false, false); /* OBJ_26 */
+    add_object(w, "shado", (const char *const[]){"figur", "windo"}, 2, "The shadowy figure seems to be trying to attract your attention.", 0, NULL, NULL, LOC_WINDOW1, false, false); /* OBJ_27 */
+    add_object(w, "axe", NULL, 0, NULL, 2, (const char *const[]){"There is a little axe here.", "There is a little axe lying beside the bear."}, (const char *const[]){"", "The axe misses and lands near the bear where you can't get at it."}, NOWHERE, true, false); /* OBJ_AXE */
+    add_object(w, "drawi", NULL, 0, "", 0, NULL, NULL, LOC_ORIENTAL, false, false); /* OBJ_29 */
+    add_object(w, "pirat", (const char *const[]){"genie", "djinn"}, 2, "", 0, NULL, NULL, NOWHERE, false, false); /* OBJ_30 */
+    add_object(w, "drago", NULL, 0, NULL, 3, (const char *const[]){"A huge green fierce dragon bars the way!", "The blood-specked body of a huge green dead dragon lies to one side.", "The body of a huge green dead dragon is lying off to one side."}, (const char *const[]){"", "Congratulations!  You have just vanquished a dragon with your bare\nhands!  (Unbelievable, isn't it?)", "Your head buzzes strangely for a moment."}, LOC_SECRET4, false, false); /* OBJ_DRAGON */
+    add_object(w, "chasm", NULL, 0, NULL, 2, (const char *const[]){"A rickety wooden bridge extends across the chasm, vanishing into the\nmist.  A notice posted on the bridge reads, \"Stop! Pay troll!\"", "The wreckage of a bridge (and a dead bear) can be seen at the bottom\nof the chasm."}, (const char *const[]){"", "Just as you reach the other side, the bridge buckles beneath the\nweight of the bear, which was still following you around.  You\nscrabble desperately for support, but as the bridge collapses you\nstumble back and fall into the chasm."}, LOC_SWCHASM, false, false); /* OBJ_CHASM */
+    add_object(w, "troll", NULL, 0, NULL, 3, (const char *const[]){"A burly troll stands by the bridge and insists you throw him a\ntreasure before you may cross.", "The troll steps out from beneath the bridge and blocks your way.", ""}, (const char *const[]){"", "", "The bear lumbers toward the troll, who lets out a startled shriek and\nscurries away.  The bear soon gives up the pursuit and wanders back."}, LOC_SWCHASM, false, false); /* OBJ_TROLL */
+    add_object(w, "troll", NULL, 0, "The troll is nowhere to be seen.", 0, NULL, NULL, NOWHERE, false, false); /* OBJ_TROLL2 */
+    add_object(w, "bear", NULL, 0, NULL, 4, (const char *const[]){"There is a ferocious cave bear eyeing you from the far end of the room!", "There is a gentle cave bear sitting placidly in one corner.", "There is a contented-looking bear wandering about nearby.", ""}, (const char *const[]){"", "The bear eagerly wolfs down your food, after which he seems to calm\ndown considerably and even becomes rather friendly.", "", ""}, LOC_BARRENROOM, false, false); /* OBJ_BEAR */
+    add_object(w, "messa", NULL, 0, "There is a message scrawled in the dust in a flowery script, reading:\n\"This is not the maze where the pirate leaves his treasure chest.\"", 0, NULL, NULL, NOWHERE, false, false); /* OBJ_MESSAG */
+    add_object(w, "volca", (const char *const[]){"geyse"}, 1, "", 0, NULL, NULL, LOC_BREATHTAKING, false, false); /* OBJ_VOLCANO */
+    add_object(w, "machi", (const char *const[]){"vendi"}, 1, NULL, 2, (const char *const[]){"There is a massive and somewhat battered vending machine here.  The\ninstructions on it read: \"Drop coins here to receive fresh batteries.\"", "There is a massive vending machine here, swung back to reveal a\nsouthward passage."}, (const char *const[]){"The vending machine swings back to block the passage.", "As you strike the vending machine, it pivots backward along with a\nsection of wall, revealing a dark passage leading south."}, LOC_DEADEND13, false, false); /* OBJ_VEND */
+    add_object(w, "batte", NULL, 0, NULL, 2, (const char *const[]){"There are fresh batteries here.", "Some worn-out batteries have been discarded nearby."}, (const char *const[]){"", ""}, NOWHERE, true, false); /* OBJ_BATTERY */
+    add_object(w, "carpe", (const char *const[]){"moss"}, 1, "", 0, NULL, NULL, LOC_SOFTROOM, false, false); /* OBJ_40 */
+    add_object(w, "ogre", NULL, 0, "A formidable ogre bars the northern exit.", 0, NULL, NULL, LOC_LARGE, false, false); /* OBJ_OGRE */
+    add_object(w, "urn", NULL, 0, NULL, 3, (const char *const[]){"A small urn is embedded in the rock.", "A small urn full of oil is embedded in the rock.", "A small oil flame extrudes from an urn embedded in the rock."}, (const char *const[]){"The urn is empty and will not light.", "The urn is now dark.", "The urn is now lit."}, LOC_CLIFF, false, false); /* OBJ_URN */
+    add_object(w, "cavit", NULL, 0, NULL, 2, (const char *const[]){"", "There is a small urn-shaped cavity in the rock."}, (const char *const[]){"", ""}, NOWHERE, false, false); /* OBJ_CAVITY */
+    add_object(w, "blood", NULL, 0, "", 0, NULL, NULL, NOWHERE, false, false); /* OBJ_BLOOD */
+    add_object(w, "reser", NULL, 0, NULL, 2, (const char *const[]){"", "The waters have parted to form a narrow path across the reservoir."}, (const char *const[]){"The waters crash together again.", "The waters have parted to form a narrow path across the reservoir."}, LOC_RESERVOIR, false, false); /* OBJ_RESER */
+    add_object(w, "appen", (const char *const[]){"lepor"}, 1, "Your keen eye spots a severed leporine appendage lying on the ground.", 0, NULL, NULL, LOC_FOREST22, true, false); /* OBJ_RABBITFOOT */
+    add_object(w, "mud", NULL, 0, "", 0, NULL, NULL, LOC_DEBRIS, false, false); /* OBJ_47 */
+    add_object(w, "note", NULL, 0, "", 0, NULL, NULL, LOC_NUGGET, false, false); /* OBJ_48 */
+    add_object(w, "sign", NULL, 0, NULL, 2, (const char *const[]){"", ""}, (const char *const[]){"", ""}, LOC_ANTEROOM, false, false); /* OBJ_SIGN */
+    add_object(w, "gold", (const char *const[]){"nugge"}, 1, "There is a large sparkling nugget of gold here!", 0, NULL, NULL, LOC_NUGGET, true, true); /* OBJ_NUGGET */
+    add_object(w, "diamo", NULL, 0, "There are diamonds here!", 0, NULL, NULL, LOC_WESTBANK, true, true); /* OBJ_51 */
+    add_object(w, "silve", (const char *const[]){"bars"}, 1, "There are bars of silver here!", 0, NULL, NULL, LOC_FLOORHOLE, true, true); /* OBJ_52 */
+    add_object(w, "jewel", NULL, 0, "There is precious jewelry here!", 0, NULL, NULL, LOC_SOUTHSIDE, true, true); /* OBJ_53 */
+    add_object(w, "coins", NULL, 0, "There are many coins here!", 0, NULL, NULL, LOC_WESTSIDE, true, true); /* OBJ_COINS */
+    add_object(w, "chest", (const char *const[]){"box", "treas"}, 2, "The pirate's treasure chest is here!", 0, NULL, NULL, NOWHERE, true, true); /* OBJ_CHEST */
+    add_object(w, "eggs", (const char *const[]){"egg", "nest"}, 2, NULL, 3, (const char *const[]){"There is a large nest here, full of golden eggs!", "The nest of golden eggs has vanished!", "Done!"}, (const char *const[]){"", "", ""}, LOC_GIANTROOM, true, true); /* OBJ_EGGS */
+    add_object(w, "tride", NULL, 0, "There is a jewel-encrusted trident here!", 0, NULL, NULL, LOC_WATERFALL, true, true); /* OBJ_TRIDENT */
+    add_object(w, "vase", (const char *const[]){"ming", "shard", "potte"}, 3, NULL, 3, (const char *const[]){"There is a delicate, precious, ming vase here!", "The floor is littered with worthless shards of pottery.", "The floor is littered with worthless shards of pottery."}, (const char *const[]){"The vase is now resting, delicately, on a velvet pillow.", "The ming vase drops with a delicate crash.", "You have taken the vase and hurled it delicately to the ground."}, LOC_ORIENTAL, true, true); /* OBJ_VASE */
+    add_object(w, "emera", NULL, 0, "There is an emerald here the size of a plover's egg!", 0, NULL, NULL, LOC_PLOVER, true, true); /* OBJ_EMERALD */
+    add_object(w, "plati", (const char *const[]){"pyram"}, 1, "There is a platinum pyramid here, 8 inches on a side!", 0, NULL, NULL, LOC_DARKROOM, true, true); /* OBJ_PYRAMID */
+    add_object(w, "pearl", NULL, 0, "Off to one side lies a glistening pearl!", 0, NULL, NULL, NOWHERE, true, true); /* OBJ_PEARL */
+    add_object(w, "rug", (const char *const[]){"persi"}, 1, NULL, 3, (const char *const[]){"There is a Persian rug spread out on the floor!", "The dragon is sprawled out on a Persian rug!!", "There is a Persian rug here, hovering in mid-air!"}, (const char *const[]){"", "", ""}, LOC_SECRET4, false, true); /* OBJ_RUG */
+    add_object(w, "spice", NULL, 0, "There are rare spices here!", 0, NULL, NULL, LOC_BOULDERS2, true, true); /* OBJ_63 */
+    add_object(w, "chain", NULL, 0, NULL, 3, (const char *const[]){"There is a golden chain lying in a heap on the floor!", "The bear is locked to the wall with a golden chain!", "There is a golden chain locked to the wall!"}, (const char *const[]){"", "", ""}, LOC_BARRENROOM, false, true); /* OBJ_CHAIN */
+    add_object(w, "ruby", NULL, 0, "There is an enormous ruby here!", 0, NULL, NULL, LOC_STOREROOM, true, true); /* OBJ_RUBY */
+    add_object(w, "jade", (const char *const[]){"neckl"}, 1, "A precious jade necklace has been dropped here!", 0, NULL, NULL, NOWHERE, true, true); /* OBJ_JADE */
+    add_object(w, "amber", (const char *const[]){"gemst"}, 1, NULL, 2, (const char *const[]){"There is a rare amber gemstone here!", "There is an amber gemstone resting in a small cavity in the rock!"}, (const char *const[]){"", ""}, NOWHERE, true, true); /* OBJ_AMBER */
+    add_object(w, "sapph", NULL, 0, "A brilliant blue star sapphire is here!", 0, NULL, NULL, LOC_LEDGE, true, true); /* OBJ_SAPPH */
+    add_object(w, "ebony", (const char *const[]){"statu"}, 1, "There is a richly-carved ebony statuette here!", 0, NULL, NULL, LOC_REACHDEAD, true, true); /* OBJ_69 */
 
     add_message(w, ""); /* MSG_NO_MESSAGE */
     add_message(w, "Somewhere nearby is Colossal Cave, where others have found fortunes in\ntreasure and gold, though it is rumored that some who enter are never\nseen again.  Magic is said to work in the cave.  I will be your eyes\nand hands.  Direct me with commands of 1 or 2 words.  I should warn\nyou that I look at only the first five letters of each word, so you'll\nhave to enter \"northeast\" as \"ne\" to distinguish it from \"north\".\nYou can type \"help\" for some general hints.  For information on how\nto end your adventure, scoring, etc., type \"info\".\n\\t\\t\\t      - - -\nThis program was originally developed by Willie Crowther.  Most of the\nfeatures of the current program were added by Don Woods."); /* MSG_CAVE_NEARBY */
@@ -1291,858 +687,881 @@ void world_load_adventure(World *w) {
     add_message(w, "You don't have to say \"go\" every time; just specify a direction or, if\nit's nearby, name the place to which you wish to move."); /* MSG_GO_UNNEEDED */
     add_message(w, "This command requires a numeric argument."); /* MSG_NUMERIC_REQUIRED */
 
-    add_exit(w, LOC_LOC_START, VERB_MOT_2, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_START, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_START, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_START, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BUILDING);
-    add_exit(w, LOC_LOC_START, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BUILDING);
-    add_exit(w, LOC_LOC_START, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BUILDING);
-    add_exit(w, LOC_LOC_START, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BUILDING);
-    add_exit(w, LOC_LOC_START, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_START, VERB_MOT_13, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_START, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_START, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_START, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_START, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST1);
-    add_exit(w, LOC_LOC_START, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST1);
-    add_exit(w, LOC_LOC_START, VERB_DEPRESSION, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_HILL, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_HILL, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_HILL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ROADEND);
-    add_exit(w, LOC_LOC_HILL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST20);
-    add_exit(w, LOC_LOC_HILL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST13);
-    add_exit(w, LOC_LOC_HILL, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST13);
-    add_exit(w, LOC_LOC_HILL, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_WHICH_WAY);
-    add_exit(w, LOC_LOC_BUILDING, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_BUILDING, VERB_MOT_32, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_BUILDING, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_BUILDING, VERB_XYZZY, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOOF1);
-    add_exit(w, LOC_LOC_BUILDING, VERB_PLUGH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOOF3);
-    add_exit(w, LOC_LOC_BUILDING, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SEWER);
-    add_exit(w, LOC_LOC_BUILDING, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SEWER);
-    add_exit(w, LOC_LOC_VALLEY, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_VALLEY, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_VALLEY, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_VALLEY, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST6);
-    add_exit(w, LOC_LOC_VALLEY, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST6);
-    add_exit(w, LOC_LOC_VALLEY, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST12);
-    add_exit(w, LOC_LOC_VALLEY, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_VALLEY, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_VALLEY, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_VALLEY, VERB_DEPRESSION, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_VALLEY, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_UPSTREAM_DOWNSTREAM);
-    add_exit(w, LOC_LOC_ROADEND, VERB_MOT_2, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_ROADEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_ROADEND, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_ROADEND, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_ROADEND, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST14);
-    add_exit(w, LOC_LOC_ROADEND, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST14);
-    add_exit(w, LOC_LOC_ROADEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST15);
-    add_exit(w, LOC_LOC_ROADEND, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST21);
-    add_exit(w, LOC_LOC_CLIFF, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST17);
-    add_exit(w, LOC_LOC_CLIFF, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST17);
-    add_exit(w, LOC_LOC_CLIFF, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST19);
-    add_exit(w, LOC_LOC_CLIFF, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NOMAKE);
-    add_exit(w, LOC_LOC_SLIT, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_SLIT, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_SLIT, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_SLIT, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST6);
-    add_exit(w, LOC_LOC_SLIT, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST6);
-    add_exit(w, LOC_LOC_SLIT, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST10);
-    add_exit(w, LOC_LOC_SLIT, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_SLIT, VERB_MOT_16, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_SLIT, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_SLIT, VERB_DEPRESSION, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_SLIT, VERB_MOT_60, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SLIT, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SLIT, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SLIT, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SLIT, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_GRATE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST7);
-    add_exit(w, LOC_LOC_GRATE, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST7);
-    add_exit(w, LOC_LOC_GRATE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST10);
-    add_exit(w, LOC_LOC_GRATE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST9);
-    add_exit(w, LOC_LOC_GRATE, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_GRATE, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_GRATE, VERB_MOT_13, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_GRATE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_GRATE, VERB_ENTER, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_GRATE, VERB_INSIDE, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_GRATE, VERB_DOWN, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_GRATE, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_GRATE_NOWAY);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_OUTSIDE, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_UP, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_GRATE_NOWAY);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_MOT_18, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_BELOWGRATE, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_COBBLE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_COBBLE, VERB_MOT_20, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_COBBLE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_COBBLE, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_COBBLE, VERB_MOT_22, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_COBBLE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_COBBLE, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_COBBLE, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_MOT_18, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_MOT_24, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COBBLE);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_MOT_25, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_AWKWARD);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_AWKWARD);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_AWKWARD);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_AWKWARD);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_XYZZY, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOOF2);
-    add_exit(w, LOC_LOC_DEBRIS, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BIRDCHAMBER);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BIRDCHAMBER);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BIRDCHAMBER);
-    add_exit(w, LOC_LOC_AWKWARD, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_MOT_25, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_AWKWARD);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_AWKWARD);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_BIRDCHAMBER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_PITTOP, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_PITTOP, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BELOWGRATE);
-    add_exit(w, LOC_LOC_PITTOP, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEBRIS);
-    add_exit(w, LOC_LOC_PITTOP, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BIRDCHAMBER);
-    add_exit(w, LOC_LOC_PITTOP, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BIRDCHAMBER);
-    add_exit(w, LOC_LOC_PITTOP, VERB_DOWN, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_NECKBROKE);
-    add_exit(w, LOC_LOC_PITTOP, VERB_MOT_31, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_NECKBROKE);
-    add_exit(w, LOC_LOC_PITTOP, VERB_MOT_34, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_NECKBROKE);
-    add_exit(w, LOC_LOC_PITTOP, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_PITTOP, VERB_MOT_33, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CRACK);
-    add_exit(w, LOC_LOC_PITTOP, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CRACK);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_LEFT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NUGGET);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NUGGET);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_FORWARD, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTBANK);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTBANK);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTBANK);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_MOT_10, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_UP, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_DOME);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_MOT_31, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_DOME);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_MOT_34, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_DOME);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_MOT_35, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_DOME);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_MOT_23, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_DOME);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_EAST, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_LOC_DOME);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITTOP);
-    add_exit(w, LOC_LOC_MISTHALL, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_JUMBLE);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_MOT_39, COND_NOT_STATE, OBJ_FISSURE, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_FORWARD, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_GOTO, LOC_LOC_NOMAKE);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_MOT_41, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_MOT_42, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_WEST, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_CROSS, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_EASTBANK, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTBANK);
-    add_exit(w, LOC_LOC_NUGGET, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_NUGGET, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_NUGGET, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_MOT_10, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_NORTH, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_LOC_FLOORHOLE);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_RIGHT, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_LOC_FLOORHOLE);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_SOUTH, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_LOC_SOUTHSIDE);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_LEFT, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_LOC_SOUTHSIDE);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_WEST, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_LOC_WESTSIDE);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_FORWARD, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_LOC_WESTSIDE);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SNAKEBLOCK);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_SW, COND_PCT, 35, 0, false, ACTION_GOTO, LOC_LOC_SECRET3);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_SW, COND_WITH, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_LOC_SNAKEBLOCK);
-    add_exit(w, LOC_LOC_KINGHALL, VERB_MOT_66, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET3);
-    add_exit(w, LOC_LOC_WESTEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTEND);
-    add_exit(w, LOC_LOC_WESTEND, VERB_MOT_42, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTEND);
-    add_exit(w, LOC_LOC_WESTEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLAB);
-    add_exit(w, LOC_LOC_WESTEND, VERB_MOT_61, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLAB);
-    add_exit(w, LOC_LOC_WESTEND, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTPIT);
-    add_exit(w, LOC_LOC_WESTEND, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTPIT);
-    add_exit(w, LOC_LOC_WESTEND, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_TOO_FAR);
-    add_exit(w, LOC_LOC_EASTPIT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTEND);
-    add_exit(w, LOC_LOC_EASTPIT, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTEND);
-    add_exit(w, LOC_LOC_WESTPIT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTEND);
-    add_exit(w, LOC_LOC_WESTPIT, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTEND);
-    add_exit(w, LOC_LOC_WESTPIT, VERB_MOT_56, COND_NOT_STATE, OBJ_PLANT, 2, false, ACTION_GOTO, LOC_LOC_BUILDING1);
-    add_exit(w, LOC_LOC_WESTPIT, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIMBSTALK);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_MOT_39, COND_NOT_STATE, OBJ_FISSURE, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_FORWARD, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_GOTO, LOC_LOC_NOMAKE);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_MOT_41, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_MOT_42, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_EAST, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_CROSS, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTBANK);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PARALLEL1);
-    add_exit(w, LOC_LOC_WESTBANK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTWEST);
-    add_exit(w, LOC_LOC_FLOORHOLE, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_FLOORHOLE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_FLOORHOLE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_FLOORHOLE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_Y2);
-    add_exit(w, LOC_LOC_FLOORHOLE, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_Y2);
-    add_exit(w, LOC_LOC_FLOORHOLE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BROKEN);
-    add_exit(w, LOC_LOC_FLOORHOLE, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BROKEN);
-    add_exit(w, LOC_LOC_SOUTHSIDE, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_SOUTHSIDE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_SOUTHSIDE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_WESTSIDE, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_WESTSIDE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_WESTSIDE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_WESTSIDE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_WESTSIDE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_Y2, VERB_PLUGH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOOF4);
-    add_exit(w, LOC_LOC_Y2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FLOORHOLE);
-    add_exit(w, LOC_LOC_Y2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_JUMBLE);
-    add_exit(w, LOC_LOC_Y2, VERB_MOT_53, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_JUMBLE);
-    add_exit(w, LOC_LOC_Y2, VERB_MOT_54, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_JUMBLE);
-    add_exit(w, LOC_LOC_Y2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WINDOW1);
-    add_exit(w, LOC_LOC_Y2, VERB_PLOVER, COND_CARRY, OBJ_EMERALD, 0, false, ACTION_SPECIAL, 2);
-    add_exit(w, LOC_LOC_Y2, VERB_PLOVER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOOF5);
-    add_exit(w, LOC_LOC_JUMBLE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_Y2);
-    add_exit(w, LOC_LOC_JUMBLE, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_Y2);
-    add_exit(w, LOC_LOC_JUMBLE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTHALL);
-    add_exit(w, LOC_LOC_WINDOW1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_Y2);
-    add_exit(w, LOC_LOC_WINDOW1, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_Y2);
-    add_exit(w, LOC_LOC_WINDOW1, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NECKBROKE);
-    add_exit(w, LOC_LOC_BROKEN, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPITBRINK);
-    add_exit(w, LOC_LOC_BROKEN, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPITBRINK);
-    add_exit(w, LOC_LOC_BROKEN, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FLOORHOLE);
-    add_exit(w, LOC_LOC_BROKEN, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FLOORHOLE);
-    add_exit(w, LOC_LOC_BROKEN, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DUSTY);
-    add_exit(w, LOC_LOC_BROKEN, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_SMALLPITBRINK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BROKEN);
-    add_exit(w, LOC_LOC_SMALLPITBRINK, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BROKEN);
-    add_exit(w, LOC_LOC_SMALLPITBRINK, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPIT);
-    add_exit(w, LOC_LOC_SMALLPITBRINK, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPIT);
-    add_exit(w, LOC_LOC_SMALLPITBRINK, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPIT);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPITBRINK);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPITBRINK);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SMALLPITBRINK);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_MOT_60, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_SMALLPIT, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
-    add_exit(w, LOC_LOC_DUSTY, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BROKEN);
-    add_exit(w, LOC_LOC_DUSTY, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BROKEN);
-    add_exit(w, LOC_LOC_DUSTY, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COMPLEX);
-    add_exit(w, LOC_LOC_DUSTY, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COMPLEX);
-    add_exit(w, LOC_LOC_DUSTY, VERB_MOT_58, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COMPLEX);
-    add_exit(w, LOC_LOC_DUSTY, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTBANK);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PARALLEL2);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LONGEAST);
-    add_exit(w, LOC_LOC_MISTWEST, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LONGEAST);
-    add_exit(w, LOC_LOC_ALIKE1, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTWEST);
-    add_exit(w, LOC_LOC_ALIKE1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_ALIKE1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE2);
-    add_exit(w, LOC_LOC_ALIKE1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_ALIKE1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE11);
-    add_exit(w, LOC_LOC_ALIKE2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_ALIKE2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE3);
-    add_exit(w, LOC_LOC_ALIKE2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_ALIKE3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE2);
-    add_exit(w, LOC_LOC_ALIKE3, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND3);
-    add_exit(w, LOC_LOC_ALIKE3, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE6);
-    add_exit(w, LOC_LOC_ALIKE3, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND9);
-    add_exit(w, LOC_LOC_ALIKE4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_ALIKE4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE2);
-    add_exit(w, LOC_LOC_ALIKE4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND1);
-    add_exit(w, LOC_LOC_ALIKE4, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND2);
-    add_exit(w, LOC_LOC_ALIKE4, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE14);
-    add_exit(w, LOC_LOC_ALIKE4, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE14);
-    add_exit(w, LOC_LOC_MAZEEND1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_MAZEEND1, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_MAZEEND2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_MAZEEND2, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_MAZEEND3, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE3);
-    add_exit(w, LOC_LOC_MAZEEND3, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE3);
-    add_exit(w, LOC_LOC_ALIKE5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE6);
-    add_exit(w, LOC_LOC_ALIKE5, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE7);
-    add_exit(w, LOC_LOC_ALIKE6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE3);
-    add_exit(w, LOC_LOC_ALIKE6, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE5);
-    add_exit(w, LOC_LOC_ALIKE6, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE7);
-    add_exit(w, LOC_LOC_ALIKE6, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE8);
-    add_exit(w, LOC_LOC_ALIKE7, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE5);
-    add_exit(w, LOC_LOC_ALIKE7, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE6);
-    add_exit(w, LOC_LOC_ALIKE7, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE8);
-    add_exit(w, LOC_LOC_ALIKE7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE9);
-    add_exit(w, LOC_LOC_ALIKE8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE6);
-    add_exit(w, LOC_LOC_ALIKE8, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE7);
-    add_exit(w, LOC_LOC_ALIKE8, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE8);
-    add_exit(w, LOC_LOC_ALIKE8, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE9);
-    add_exit(w, LOC_LOC_ALIKE8, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE10);
-    add_exit(w, LOC_LOC_ALIKE8, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND11);
-    add_exit(w, LOC_LOC_ALIKE9, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE7);
-    add_exit(w, LOC_LOC_ALIKE9, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE8);
-    add_exit(w, LOC_LOC_ALIKE9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND4);
-    add_exit(w, LOC_LOC_MAZEEND4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE9);
-    add_exit(w, LOC_LOC_MAZEEND4, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE9);
-    add_exit(w, LOC_LOC_ALIKE10, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE8);
-    add_exit(w, LOC_LOC_ALIKE10, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE10);
-    add_exit(w, LOC_LOC_ALIKE10, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND5);
-    add_exit(w, LOC_LOC_ALIKE10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITBRINK);
-    add_exit(w, LOC_LOC_MAZEEND5, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE10);
-    add_exit(w, LOC_LOC_MAZEEND5, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE10);
-    add_exit(w, LOC_LOC_PITBRINK, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BIRDCHAMBER);
-    add_exit(w, LOC_LOC_PITBRINK, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BIRDCHAMBER);
-    add_exit(w, LOC_LOC_PITBRINK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE10);
-    add_exit(w, LOC_LOC_PITBRINK, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND6);
-    add_exit(w, LOC_LOC_PITBRINK, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE12);
-    add_exit(w, LOC_LOC_PITBRINK, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE13);
-    add_exit(w, LOC_LOC_MAZEEND6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITBRINK);
-    add_exit(w, LOC_LOC_MAZEEND6, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITBRINK);
-    add_exit(w, LOC_LOC_LONGEAST, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTWEST);
-    add_exit(w, LOC_LOC_LONGEAST, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTWEST);
-    add_exit(w, LOC_LOC_LONGEAST, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTWEST);
-    add_exit(w, LOC_LOC_LONGEAST, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LONGWEST);
-    add_exit(w, LOC_LOC_LONGEAST, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_LONGEAST, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_LONGEAST, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_LONGWEST, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LONGEAST);
-    add_exit(w, LOC_LOC_LONGWEST, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_LONGWEST, VERB_SOUTH, COND_NONE, 0, 0, true, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_CROSSOVER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LONGEAST);
-    add_exit(w, LOC_LOC_CROSSOVER, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEADEND7);
-    add_exit(w, LOC_LOC_CROSSOVER, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTSIDE);
-    add_exit(w, LOC_LOC_CROSSOVER, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LONGWEST);
-    add_exit(w, LOC_LOC_DEADEND7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_DEADEND7, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CROSSOVER);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DUSTY);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DUSTY);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_MOT_59, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DUSTY);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_COMPLEX, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ANTEROOM);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COMPLEX);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWISSCHEESE);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_SOUTH, COND_PCT, 65, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_MOT_61, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLAB);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_UP, COND_PCT, 60, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_UP, COND_PCT, 70, 0, false, ACTION_GOTO, LOC_LOC_SECRET2);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DUSTY);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_NORTH, COND_PCT, 50, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_NORTH, COND_PCT, 75, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_THREEJUNCTION);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_DOWN, COND_PCT, 65, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_BEDQUILT, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ANTEROOM);
-    add_exit(w, LOC_LOC_SWISSCHEESE, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_SWISSCHEESE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTEND);
-    add_exit(w, LOC_LOC_SWISSCHEESE, VERB_SOUTH, COND_PCT, 80, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_SWISSCHEESE, VERB_MOT_25, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TALL);
-    add_exit(w, LOC_LOC_SWISSCHEESE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SOFTROOM);
-    add_exit(w, LOC_LOC_SWISSCHEESE, VERB_NW, COND_PCT, 50, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_SWISSCHEESE, VERB_ORIENTAL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ORIENTAL);
-    add_exit(w, LOC_LOC_EASTEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWISSCHEESE);
-    add_exit(w, LOC_LOC_EASTEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTEND);
-    add_exit(w, LOC_LOC_EASTEND, VERB_MOT_42, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTEND);
-    add_exit(w, LOC_LOC_EASTEND, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTPIT);
-    add_exit(w, LOC_LOC_EASTEND, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_EASTPIT);
-    add_exit(w, LOC_LOC_SLAB, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTEND);
-    add_exit(w, LOC_LOC_SLAB, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET1);
-    add_exit(w, LOC_LOC_SLAB, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET1);
-    add_exit(w, LOC_LOC_SLAB, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_SECRET1, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLAB);
-    add_exit(w, LOC_LOC_SECRET1, VERB_MOT_61, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLAB);
-    add_exit(w, LOC_LOC_SECRET1, VERB_SOUTH, COND_NOT_STATE, OBJ_DRAGON, 0, false, ACTION_GOTO, LOC_LOC_SECRET5);
-    add_exit(w, LOC_LOC_SECRET1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET4);
-    add_exit(w, LOC_LOC_SECRET1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MIRRORCANYON);
-    add_exit(w, LOC_LOC_SECRET1, VERB_RESERVOIR, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESERVOIR);
-    add_exit(w, LOC_LOC_SECRET2, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_THREEJUNCTION);
-    add_exit(w, LOC_LOC_SECRET2, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_SECRET2, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_SECRET2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TOPSTALACTITE);
-    add_exit(w, LOC_LOC_THREEJUNCTION, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_THREEJUNCTION, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET2);
-    add_exit(w, LOC_LOC_THREEJUNCTION, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WINDOW2);
-    add_exit(w, LOC_LOC_LOWROOM, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_LOWROOM, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WINDING);
-    add_exit(w, LOC_LOC_LOWROOM, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEADCRAWL);
-    add_exit(w, LOC_LOC_LOWROOM, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ORIENTAL);
-    add_exit(w, LOC_LOC_LOWROOM, VERB_ORIENTAL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ORIENTAL);
-    add_exit(w, LOC_LOC_DEADCRAWL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_DEADCRAWL, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_DEADCRAWL, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_SECRET3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_KINGHALL);
-    add_exit(w, LOC_LOC_SECRET3, VERB_WEST, COND_NOT_STATE, OBJ_DRAGON, 0, false, ACTION_GOTO, LOC_LOC_SECRET5);
-    add_exit(w, LOC_LOC_SECRET3, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET6);
-    add_exit(w, LOC_LOC_SECRET3, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WIDEPLACE);
-    add_exit(w, LOC_LOC_WIDEPLACE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TIGHTPLACE);
-    add_exit(w, LOC_LOC_WIDEPLACE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TALL);
-    add_exit(w, LOC_LOC_TIGHTPLACE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WIDEPLACE);
-    add_exit(w, LOC_LOC_TALL, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WIDEPLACE);
-    add_exit(w, LOC_LOC_TALL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BOULDERS1);
-    add_exit(w, LOC_LOC_TALL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWISSCHEESE);
-    add_exit(w, LOC_LOC_TALL, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWISSCHEESE);
-    add_exit(w, LOC_LOC_BOULDERS1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TALL);
-    add_exit(w, LOC_LOC_ALIKE11, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE1);
-    add_exit(w, LOC_LOC_ALIKE11, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE11);
-    add_exit(w, LOC_LOC_ALIKE11, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE11);
-    add_exit(w, LOC_LOC_ALIKE11, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND8);
-    add_exit(w, LOC_LOC_MAZEEND8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE11);
-    add_exit(w, LOC_LOC_MAZEEND8, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE11);
-    add_exit(w, LOC_LOC_MAZEEND9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE3);
-    add_exit(w, LOC_LOC_MAZEEND9, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE3);
-    add_exit(w, LOC_LOC_ALIKE12, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITBRINK);
-    add_exit(w, LOC_LOC_ALIKE12, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE13);
-    add_exit(w, LOC_LOC_ALIKE12, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND10);
-    add_exit(w, LOC_LOC_ALIKE13, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PITBRINK);
-    add_exit(w, LOC_LOC_ALIKE13, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE12);
-    add_exit(w, LOC_LOC_ALIKE13, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MAZEEND12);
-    add_exit(w, LOC_LOC_MAZEEND10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE12);
-    add_exit(w, LOC_LOC_MAZEEND10, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE12);
-    add_exit(w, LOC_LOC_MAZEEND11, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE8);
-    add_exit(w, LOC_LOC_MAZEEND11, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE8);
-    add_exit(w, LOC_LOC_ALIKE14, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_ALIKE14, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_NARROW, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTPIT);
-    add_exit(w, LOC_LOC_NARROW, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTPIT);
-    add_exit(w, LOC_LOC_NARROW, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WESTPIT);
-    add_exit(w, LOC_LOC_NARROW, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NECKBROKE);
-    add_exit(w, LOC_LOC_NARROW, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_NARROW, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_INCLINE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WATERFALL);
-    add_exit(w, LOC_LOC_INCLINE, VERB_CAVERN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WATERFALL);
-    add_exit(w, LOC_LOC_INCLINE, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WATERFALL);
-    add_exit(w, LOC_LOC_INCLINE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_INCLINE, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_GIANTROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NARROW);
-    add_exit(w, LOC_LOC_GIANTROOM, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CAVEIN);
-    add_exit(w, LOC_LOC_GIANTROOM, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_IMMENSE);
-    add_exit(w, LOC_LOC_CAVEIN, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_CAVEIN, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_CAVEIN, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_IMMENSE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_IMMENSE, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_IMMENSE, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_IMMENSE, VERB_NORTH, COND_NOT_STATE, OBJ_DOOR, 0, false, ACTION_GOTO, LOC_LOC_WATERFALL);
-    add_exit(w, LOC_LOC_IMMENSE, VERB_ENTER, COND_NOT_STATE, OBJ_DOOR, 0, false, ACTION_GOTO, LOC_LOC_WATERFALL);
-    add_exit(w, LOC_LOC_IMMENSE, VERB_CAVERN, COND_NOT_STATE, OBJ_DOOR, 0, false, ACTION_GOTO, LOC_LOC_WATERFALL);
-    add_exit(w, LOC_LOC_IMMENSE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_RUSTY_DOOR);
-    add_exit(w, LOC_LOC_WATERFALL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_IMMENSE);
-    add_exit(w, LOC_LOC_WATERFALL, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_IMMENSE);
-    add_exit(w, LOC_LOC_WATERFALL, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GIANTROOM);
-    add_exit(w, LOC_LOC_WATERFALL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_INCLINE);
-    add_exit(w, LOC_LOC_SOFTROOM, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWISSCHEESE);
-    add_exit(w, LOC_LOC_SOFTROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWISSCHEESE);
-    add_exit(w, LOC_LOC_ORIENTAL, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWISSCHEESE);
-    add_exit(w, LOC_LOC_ORIENTAL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_ORIENTAL, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_ORIENTAL, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTY);
-    add_exit(w, LOC_LOC_ORIENTAL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTY);
-    add_exit(w, LOC_LOC_ORIENTAL, VERB_CAVERN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTY);
-    add_exit(w, LOC_LOC_MISTY, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ORIENTAL);
-    add_exit(w, LOC_LOC_MISTY, VERB_ORIENTAL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ORIENTAL);
-    add_exit(w, LOC_LOC_MISTY, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALCOVE);
-    add_exit(w, LOC_LOC_ALCOVE, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTY);
-    add_exit(w, LOC_LOC_ALCOVE, VERB_CAVERN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MISTY);
-    add_exit(w, LOC_LOC_ALCOVE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
-    add_exit(w, LOC_LOC_ALCOVE, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
-    add_exit(w, LOC_LOC_ALCOVE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PLOVER);
-    add_exit(w, LOC_LOC_PLOVER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
-    add_exit(w, LOC_LOC_PLOVER, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
-    add_exit(w, LOC_LOC_PLOVER, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
-    add_exit(w, LOC_LOC_PLOVER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALCOVE);
-    add_exit(w, LOC_LOC_PLOVER, VERB_PLOVER, COND_CARRY, OBJ_EMERALD, 0, false, ACTION_SPECIAL, 2);
-    add_exit(w, LOC_LOC_PLOVER, VERB_PLOVER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOOF6);
-    add_exit(w, LOC_LOC_PLOVER, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DARKROOM);
-    add_exit(w, LOC_LOC_PLOVER, VERB_MOT_22, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DARKROOM);
-    add_exit(w, LOC_LOC_DARKROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PLOVER);
-    add_exit(w, LOC_LOC_DARKROOM, VERB_PLOVER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PLOVER);
-    add_exit(w, LOC_LOC_DARKROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_PLOVER);
-    add_exit(w, LOC_LOC_ARCHED, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_ARCHED, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_ARCHED, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_SHELLROOM, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ARCHED);
-    add_exit(w, LOC_LOC_SHELLROOM, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ARCHED);
-    add_exit(w, LOC_LOC_SHELLROOM, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLOPING1);
-    add_exit(w, LOC_LOC_SHELLROOM, VERB_SOUTH, COND_CARRY, OBJ_CLAM, 0, false, ACTION_SPEAK, MSG_CLAM_BLOCKER);
-    add_exit(w, LOC_LOC_SHELLROOM, VERB_SOUTH, COND_CARRY, OBJ_OYSTER, 0, false, ACTION_SPEAK, MSG_OYSTER_BLOCKER);
-    add_exit(w, LOC_LOC_SHELLROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COMPLEX);
-    add_exit(w, LOC_LOC_SLOPING1, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_SLOPING1, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_SLOPING1, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CULDESAC);
-    add_exit(w, LOC_LOC_CULDESAC, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLOPING1);
-    add_exit(w, LOC_LOC_CULDESAC, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLOPING1);
-    add_exit(w, LOC_LOC_CULDESAC, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SHELLROOM);
-    add_exit(w, LOC_LOC_ANTEROOM, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_COMPLEX);
-    add_exit(w, LOC_LOC_ANTEROOM, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BEDQUILT);
-    add_exit(w, LOC_LOC_ANTEROOM, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WITTSEND);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT1, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LONGWEST);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_EAST, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_NORTH, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_SOUTH, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_NE, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_SE, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_SW, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_NW, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_UP, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_DOWN, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ANTEROOM);
-    add_exit(w, LOC_LOC_WITTSEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_WAY_BLOCKED);
-    add_exit(w, LOC_LOC_MIRRORCANYON, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET1);
-    add_exit(w, LOC_LOC_MIRRORCANYON, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESERVOIR);
-    add_exit(w, LOC_LOC_MIRRORCANYON, VERB_RESERVOIR, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESERVOIR);
-    add_exit(w, LOC_LOC_WINDOW2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_THREEJUNCTION);
-    add_exit(w, LOC_LOC_WINDOW2, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NECKBROKE);
-    add_exit(w, LOC_LOC_TOPSTALACTITE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET2);
-    add_exit(w, LOC_LOC_TOPSTALACTITE, VERB_DOWN, COND_PCT, 40, 0, false, ACTION_GOTO, LOC_LOC_ALIKE6);
-    add_exit(w, LOC_LOC_TOPSTALACTITE, VERB_MOT_39, COND_PCT, 40, 0, false, ACTION_GOTO, LOC_LOC_ALIKE6);
-    add_exit(w, LOC_LOC_TOPSTALACTITE, VERB_MOT_56, COND_PCT, 40, 0, false, ACTION_GOTO, LOC_LOC_ALIKE6);
-    add_exit(w, LOC_LOC_TOPSTALACTITE, VERB_DOWN, COND_PCT, 50, 0, false, ACTION_GOTO, LOC_LOC_ALIKE9);
-    add_exit(w, LOC_LOC_TOPSTALACTITE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE4);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEADEND13);
-    add_exit(w, LOC_LOC_RESERVOIR, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MIRRORCANYON);
-    add_exit(w, LOC_LOC_RESERVOIR, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_MIRRORCANYON);
-    add_exit(w, LOC_LOC_RESERVOIR, VERB_NORTH, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
-    add_exit(w, LOC_LOC_RESERVOIR, VERB_MOT_42, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
-    add_exit(w, LOC_LOC_RESERVOIR, VERB_CROSS, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
-    add_exit(w, LOC_LOC_RESERVOIR, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESBOTTOM);
-    add_exit(w, LOC_LOC_MAZEEND12, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ALIKE13);
-    add_exit(w, LOC_LOC_NE, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SW);
-    add_exit(w, LOC_LOC_SW, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NE);
-    add_exit(w, LOC_LOC_SW, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_GRATE_NOWAY);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WINDING);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_MOT_41, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_MOT_42, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_CROSS, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_NE, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_MOT_41, COND_NOT_STATE, OBJ_CHASM, 0, false, ACTION_SPEAK, MSG_BRIDGE_GONE);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_SPECIAL, 3);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_MOT_39, COND_NOT_STATE, OBJ_CHASM, 0, false, ACTION_GOTO, LOC_LOC_NOMAKE);
-    add_exit(w, LOC_LOC_SWCHASM, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
-    add_exit(w, LOC_LOC_WINDING, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LOWROOM);
-    add_exit(w, LOC_LOC_WINDING, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SWCHASM);
-    add_exit(w, LOC_LOC_SECRET4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET1);
-    add_exit(w, LOC_LOC_SECRET4, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET1);
-    add_exit(w, LOC_LOC_SECRET4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
-    add_exit(w, LOC_LOC_SECRET4, VERB_FORWARD, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
-    add_exit(w, LOC_LOC_SECRET5, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET1);
-    add_exit(w, LOC_LOC_SECRET5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET3);
-    add_exit(w, LOC_LOC_SECRET6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET3);
-    add_exit(w, LOC_LOC_SECRET6, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SECRET3);
-    add_exit(w, LOC_LOC_SECRET6, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
-    add_exit(w, LOC_LOC_SECRET6, VERB_FORWARD, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
-    add_exit(w, LOC_LOC_NECHASM, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CORRIDOR);
-    add_exit(w, LOC_LOC_NECHASM, VERB_MOT_41, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_NECHASM, VERB_MOT_42, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_NECHASM, VERB_CROSS, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_NECHASM, VERB_SW, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
-    add_exit(w, LOC_LOC_NECHASM, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_SPECIAL, 3);
-    add_exit(w, LOC_LOC_NECHASM, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
-    add_exit(w, LOC_LOC_NECHASM, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_NECHASM, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_NECHASM, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_CORRIDOR, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NECHASM);
-    add_exit(w, LOC_LOC_CORRIDOR, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_CORRIDOR, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_CORRIDOR, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_CORRIDOR, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_FORK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CORRIDOR);
-    add_exit(w, LOC_LOC_FORK, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_FORK, VERB_LEFT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_FORK, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LIMESTONE);
-    add_exit(w, LOC_LOC_FORK, VERB_RIGHT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LIMESTONE);
-    add_exit(w, LOC_LOC_FORK, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LIMESTONE);
-    add_exit(w, LOC_LOC_FORK, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_FORK, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_WARMWALLS, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_WARMWALLS, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_WARMWALLS, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_WARMWALLS, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_WARMWALLS, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BOULDERS2);
-    add_exit(w, LOC_LOC_WARMWALLS, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BOULDERS2);
-    add_exit(w, LOC_LOC_BREATHTAKING, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_BREATHTAKING, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_BREATHTAKING, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_BREATHTAKING, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_BREATHTAKING, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_RIDICULOUS_ATTEMPT);
-    add_exit(w, LOC_LOC_BREATHTAKING, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRUESOME);
-    add_exit(w, LOC_LOC_BOULDERS2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_BOULDERS2, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_BOULDERS2, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_WARMWALLS);
-    add_exit(w, LOC_LOC_BOULDERS2, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_BOULDERS2, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_LIMESTONE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_LIMESTONE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_LIMESTONE, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_LIMESTONE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_LIMESTONE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_LIMESTONE, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_LIMESTONE, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LIMESTONE);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LIMESTONE);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENROOM);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENROOM);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENROOM);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENROOM);
-    add_exit(w, LOC_LOC_BARRENFRONT, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_BARRENROOM, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_BARRENROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BARRENFRONT);
-    add_exit(w, LOC_LOC_BARRENROOM, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FORK);
-    add_exit(w, LOC_LOC_BARRENROOM, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BREATHTAKING);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT4, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT5, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT6, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT7, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT8, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT9, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT11);
-    add_exit(w, LOC_LOC_DIFFERENT10, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT1);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT3);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT4);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT5);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT6);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT7);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT8);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT9);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT10);
-    add_exit(w, LOC_LOC_DIFFERENT11, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DEADEND13, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DEADEND13, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DIFFERENT2);
-    add_exit(w, LOC_LOC_DEADEND13, VERB_SOUTH, COND_NOT_STATE, OBJ_VEND, 0, false, ACTION_GOTO, LOC_LOC_ROUGHHEWN);
-    add_exit(w, LOC_LOC_DEADEND13, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_BADDIRECTION);
-    add_exit(w, LOC_LOC_ROUGHHEWN, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_DEADEND13);
-    add_exit(w, LOC_LOC_ROUGHHEWN, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LARGE);
-    add_exit(w, LOC_LOC_LARGE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ROUGHHEWN);
-    add_exit(w, LOC_LOC_LARGE, VERB_NORTH, COND_WITH, OBJ_OGRE, 0, false, ACTION_SPEAK, MSG_OGRE_SNARL);
-    add_exit(w, LOC_LOC_LARGE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_STOREROOM);
-    add_exit(w, LOC_LOC_STOREROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LARGE);
-    add_exit(w, LOC_LOC_STOREROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_LARGE);
-    add_exit(w, LOC_LOC_FOREST1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_START);
-    add_exit(w, LOC_LOC_FOREST1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST13);
-    add_exit(w, LOC_LOC_FOREST1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST2);
-    add_exit(w, LOC_LOC_FOREST1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST3);
-    add_exit(w, LOC_LOC_FOREST2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST1);
-    add_exit(w, LOC_LOC_FOREST2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST19);
-    add_exit(w, LOC_LOC_FOREST2, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST3);
-    add_exit(w, LOC_LOC_FOREST2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST18);
-    add_exit(w, LOC_LOC_FOREST3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST4);
-    add_exit(w, LOC_LOC_FOREST3, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST4);
-    add_exit(w, LOC_LOC_FOREST3, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST2);
-    add_exit(w, LOC_LOC_FOREST3, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST1);
-    add_exit(w, LOC_LOC_FOREST4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST3);
-    add_exit(w, LOC_LOC_FOREST4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST3);
-    add_exit(w, LOC_LOC_FOREST4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST5);
-    add_exit(w, LOC_LOC_FOREST4, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST5);
-    add_exit(w, LOC_LOC_FOREST5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST4);
-    add_exit(w, LOC_LOC_FOREST5, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST4);
-    add_exit(w, LOC_LOC_FOREST5, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST7);
-    add_exit(w, LOC_LOC_FOREST5, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST6);
-    add_exit(w, LOC_LOC_FOREST6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST5);
-    add_exit(w, LOC_LOC_FOREST6, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST7);
-    add_exit(w, LOC_LOC_FOREST6, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_FOREST6, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_FOREST7, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST5);
-    add_exit(w, LOC_LOC_FOREST7, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST6);
-    add_exit(w, LOC_LOC_FOREST7, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_FOREST7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST8);
-    add_exit(w, LOC_LOC_FOREST8, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST9);
-    add_exit(w, LOC_LOC_FOREST8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST11);
-    add_exit(w, LOC_LOC_FOREST8, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST22);
-    add_exit(w, LOC_LOC_FOREST8, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST7);
-    add_exit(w, LOC_LOC_FOREST9, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST11);
-    add_exit(w, LOC_LOC_FOREST9, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST8);
-    add_exit(w, LOC_LOC_FOREST9, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST10);
-    add_exit(w, LOC_LOC_FOREST9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_FOREST10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_SLIT);
-    add_exit(w, LOC_LOC_FOREST10, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST11);
-    add_exit(w, LOC_LOC_FOREST10, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST9);
-    add_exit(w, LOC_LOC_FOREST10, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_GRATE);
-    add_exit(w, LOC_LOC_FOREST11, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST10);
-    add_exit(w, LOC_LOC_FOREST11, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST8);
-    add_exit(w, LOC_LOC_FOREST11, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST22);
-    add_exit(w, LOC_LOC_FOREST11, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST9);
-    add_exit(w, LOC_LOC_FOREST12, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST13);
-    add_exit(w, LOC_LOC_FOREST12, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST14);
-    add_exit(w, LOC_LOC_FOREST12, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST22);
-    add_exit(w, LOC_LOC_FOREST12, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_VALLEY);
-    add_exit(w, LOC_LOC_FOREST13, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST1);
-    add_exit(w, LOC_LOC_FOREST13, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST12);
-    add_exit(w, LOC_LOC_FOREST13, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST20);
-    add_exit(w, LOC_LOC_FOREST13, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_FOREST14, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ROADEND);
-    add_exit(w, LOC_LOC_FOREST14, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST16);
-    add_exit(w, LOC_LOC_FOREST14, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST15);
-    add_exit(w, LOC_LOC_FOREST14, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST12);
-    add_exit(w, LOC_LOC_FOREST15, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST16);
-    add_exit(w, LOC_LOC_FOREST15, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST22);
-    add_exit(w, LOC_LOC_FOREST15, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ROADEND);
-    add_exit(w, LOC_LOC_FOREST15, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST14);
-    add_exit(w, LOC_LOC_FOREST16, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST17);
-    add_exit(w, LOC_LOC_FOREST16, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST17);
-    add_exit(w, LOC_LOC_FOREST16, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST14);
-    add_exit(w, LOC_LOC_FOREST16, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST15);
-    add_exit(w, LOC_LOC_FOREST17, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST18);
-    add_exit(w, LOC_LOC_FOREST17, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST16);
-    add_exit(w, LOC_LOC_FOREST17, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST16);
-    add_exit(w, LOC_LOC_FOREST17, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFF);
-    add_exit(w, LOC_LOC_FOREST18, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST19);
-    add_exit(w, LOC_LOC_FOREST18, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST17);
-    add_exit(w, LOC_LOC_FOREST18, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST2);
-    add_exit(w, LOC_LOC_FOREST18, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST21);
-    add_exit(w, LOC_LOC_FOREST19, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST2);
-    add_exit(w, LOC_LOC_FOREST19, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST18);
-    add_exit(w, LOC_LOC_FOREST19, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFF);
-    add_exit(w, LOC_LOC_FOREST19, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST20);
-    add_exit(w, LOC_LOC_FOREST20, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_HILL);
-    add_exit(w, LOC_LOC_FOREST20, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST21);
-    add_exit(w, LOC_LOC_FOREST20, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST19);
-    add_exit(w, LOC_LOC_FOREST20, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST13);
-    add_exit(w, LOC_LOC_FOREST21, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST20);
-    add_exit(w, LOC_LOC_FOREST21, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_ROADEND);
-    add_exit(w, LOC_LOC_FOREST21, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST18);
-    add_exit(w, LOC_LOC_FOREST21, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST21);
-    add_exit(w, LOC_LOC_FOREST22, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST8);
-    add_exit(w, LOC_LOC_FOREST22, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST11);
-    add_exit(w, LOC_LOC_FOREST22, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST15);
-    add_exit(w, LOC_LOC_FOREST22, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOREST12);
-    add_exit(w, LOC_LOC_LEDGE, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_NOMAKE);
-    add_exit(w, LOC_LOC_RESBOTTOM, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESNORTH);
-    add_exit(w, LOC_LOC_RESBOTTOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESERVOIR);
-    add_exit(w, LOC_LOC_RESNORTH, VERB_SOUTH, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
-    add_exit(w, LOC_LOC_RESNORTH, VERB_MOT_42, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
-    add_exit(w, LOC_LOC_RESNORTH, VERB_CROSS, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
-    add_exit(w, LOC_LOC_RESNORTH, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESBOTTOM);
-    add_exit(w, LOC_LOC_RESNORTH, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TREACHEROUS);
-    add_exit(w, LOC_LOC_RESNORTH, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TREACHEROUS);
-    add_exit(w, LOC_LOC_RESNORTH, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TREACHEROUS);
-    add_exit(w, LOC_LOC_TREACHEROUS, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_STEEP);
-    add_exit(w, LOC_LOC_TREACHEROUS, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_STEEP);
-    add_exit(w, LOC_LOC_TREACHEROUS, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESNORTH);
-    add_exit(w, LOC_LOC_TREACHEROUS, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_RESNORTH);
-    add_exit(w, LOC_LOC_STEEP, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TREACHEROUS);
-    add_exit(w, LOC_LOC_STEEP, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_TREACHEROUS);
-    add_exit(w, LOC_LOC_STEEP, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFBASE);
-    add_exit(w, LOC_LOC_STEEP, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFBASE);
-    add_exit(w, LOC_LOC_CLIFFBASE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_STEEP);
-    add_exit(w, LOC_LOC_CLIFFBASE, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_STEEP);
-    add_exit(w, LOC_LOC_CLIFFBASE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFACE);
-    add_exit(w, LOC_LOC_CLIFFBASE, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFACE);
-    add_exit(w, LOC_LOC_CLIFFACE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFBASE);
-    add_exit(w, LOC_LOC_CLIFFACE, VERB_UP, COND_CARRY, OBJ_RABBITFOOT, 0, false, ACTION_GOTO, LOC_LOC_CLIFFTOP);
-    add_exit(w, LOC_LOC_CLIFFACE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_FOOTSLIP);
-    add_exit(w, LOC_LOC_CLIFFLEDGE, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFACE);
-    add_exit(w, LOC_LOC_CLIFFLEDGE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFACE);
-    add_exit(w, LOC_LOC_CLIFFLEDGE, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_REACHDEAD);
-    add_exit(w, LOC_LOC_CLIFFLEDGE, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_REACHDEAD);
-    add_exit(w, LOC_LOC_REACHDEAD, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFLEDGE);
-    add_exit(w, LOC_LOC_REACHDEAD, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFLEDGE);
-    add_exit(w, LOC_LOC_REACHDEAD, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOC_CLIFFLEDGE);
+    add_exit(w, LOC_START, VERB_MOT_2, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_START, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_START, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_START, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BUILDING);
+    add_exit(w, LOC_START, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BUILDING);
+    add_exit(w, LOC_START, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BUILDING);
+    add_exit(w, LOC_START, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BUILDING);
+    add_exit(w, LOC_START, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_START, VERB_MOT_13, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_START, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_START, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_START, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_START, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST1);
+    add_exit(w, LOC_START, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST1);
+    add_exit(w, LOC_START, VERB_DEPRESSION, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_HILL, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_HILL, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_HILL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ROADEND);
+    add_exit(w, LOC_HILL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST20);
+    add_exit(w, LOC_HILL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST13);
+    add_exit(w, LOC_HILL, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST13);
+    add_exit(w, LOC_HILL, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_WHICH_WAY);
+    add_exit(w, LOC_BUILDING, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_BUILDING, VERB_MOT_32, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_BUILDING, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_BUILDING, VERB_XYZZY, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOOF1);
+    add_exit(w, LOC_BUILDING, VERB_PLUGH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOOF3);
+    add_exit(w, LOC_BUILDING, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SEWER);
+    add_exit(w, LOC_BUILDING, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SEWER);
+    add_exit(w, LOC_VALLEY, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_VALLEY, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_VALLEY, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_VALLEY, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST6);
+    add_exit(w, LOC_VALLEY, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST6);
+    add_exit(w, LOC_VALLEY, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST12);
+    add_exit(w, LOC_VALLEY, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_VALLEY, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_VALLEY, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_VALLEY, VERB_DEPRESSION, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_VALLEY, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_UPSTREAM_DOWNSTREAM);
+    add_exit(w, LOC_ROADEND, VERB_MOT_2, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_ROADEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_ROADEND, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_ROADEND, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_ROADEND, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST14);
+    add_exit(w, LOC_ROADEND, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST14);
+    add_exit(w, LOC_ROADEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST15);
+    add_exit(w, LOC_ROADEND, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST21);
+    add_exit(w, LOC_CLIFF, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST17);
+    add_exit(w, LOC_CLIFF, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST17);
+    add_exit(w, LOC_CLIFF, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST19);
+    add_exit(w, LOC_CLIFF, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NOMAKE);
+    add_exit(w, LOC_SLIT, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_SLIT, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_SLIT, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_SLIT, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST6);
+    add_exit(w, LOC_SLIT, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST6);
+    add_exit(w, LOC_SLIT, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST10);
+    add_exit(w, LOC_SLIT, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_SLIT, VERB_MOT_16, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_SLIT, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_SLIT, VERB_DEPRESSION, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_SLIT, VERB_MOT_60, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SLIT, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SLIT, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SLIT, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SLIT, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_GRATE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST7);
+    add_exit(w, LOC_GRATE, VERB_MOT_6, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST7);
+    add_exit(w, LOC_GRATE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST10);
+    add_exit(w, LOC_GRATE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST9);
+    add_exit(w, LOC_GRATE, VERB_MOT_12, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_GRATE, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_GRATE, VERB_MOT_13, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_GRATE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_GRATE, VERB_ENTER, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_GRATE, VERB_INSIDE, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_GRATE, VERB_DOWN, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_GRATE, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_GRATE_NOWAY);
+    add_exit(w, LOC_BELOWGRATE, VERB_OUTSIDE, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_BELOWGRATE, VERB_UP, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_BELOWGRATE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_GRATE_NOWAY);
+    add_exit(w, LOC_BELOWGRATE, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_BELOWGRATE, VERB_MOT_18, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_BELOWGRATE, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_BELOWGRATE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_BELOWGRATE, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_BELOWGRATE, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_COBBLE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_COBBLE, VERB_MOT_20, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_COBBLE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_COBBLE, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_COBBLE, VERB_MOT_22, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_COBBLE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_COBBLE, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_COBBLE, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_DEBRIS, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_DEBRIS, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_DEBRIS, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_DEBRIS, VERB_MOT_18, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_DEBRIS, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_DEBRIS, VERB_MOT_24, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_DEBRIS, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COBBLE);
+    add_exit(w, LOC_DEBRIS, VERB_MOT_25, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_AWKWARD);
+    add_exit(w, LOC_DEBRIS, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_AWKWARD);
+    add_exit(w, LOC_DEBRIS, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_AWKWARD);
+    add_exit(w, LOC_DEBRIS, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_AWKWARD);
+    add_exit(w, LOC_DEBRIS, VERB_XYZZY, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOOF2);
+    add_exit(w, LOC_DEBRIS, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_AWKWARD, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_AWKWARD, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_AWKWARD, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_AWKWARD, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_AWKWARD, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_AWKWARD, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BIRDCHAMBER);
+    add_exit(w, LOC_AWKWARD, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BIRDCHAMBER);
+    add_exit(w, LOC_AWKWARD, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BIRDCHAMBER);
+    add_exit(w, LOC_AWKWARD, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_MOT_25, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_AWKWARD);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_AWKWARD);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_BIRDCHAMBER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_PITTOP, VERB_DEPRESSION, COND_NOT_STATE, OBJ_GRATE, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_PITTOP, VERB_ENTRANCE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BELOWGRATE);
+    add_exit(w, LOC_PITTOP, VERB_MOT_51, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_PITTOP, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BIRDCHAMBER);
+    add_exit(w, LOC_PITTOP, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BIRDCHAMBER);
+    add_exit(w, LOC_PITTOP, VERB_DOWN, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_NECKBROKE);
+    add_exit(w, LOC_PITTOP, VERB_MOT_31, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_NECKBROKE);
+    add_exit(w, LOC_PITTOP, VERB_MOT_34, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_NECKBROKE);
+    add_exit(w, LOC_PITTOP, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_PITTOP, VERB_MOT_33, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CRACK);
+    add_exit(w, LOC_PITTOP, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CRACK);
+    add_exit(w, LOC_MISTHALL, VERB_LEFT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NUGGET);
+    add_exit(w, LOC_MISTHALL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NUGGET);
+    add_exit(w, LOC_MISTHALL, VERB_FORWARD, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTBANK);
+    add_exit(w, LOC_MISTHALL, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTBANK);
+    add_exit(w, LOC_MISTHALL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTBANK);
+    add_exit(w, LOC_MISTHALL, VERB_MOT_10, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_MISTHALL, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_MISTHALL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_MISTHALL, VERB_UP, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_DOME);
+    add_exit(w, LOC_MISTHALL, VERB_MOT_31, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_DOME);
+    add_exit(w, LOC_MISTHALL, VERB_MOT_34, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_DOME);
+    add_exit(w, LOC_MISTHALL, VERB_MOT_35, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_DOME);
+    add_exit(w, LOC_MISTHALL, VERB_MOT_23, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_DOME);
+    add_exit(w, LOC_MISTHALL, VERB_EAST, COND_CARRY, OBJ_NUGGET, 0, false, ACTION_GOTO, LOC_DOME);
+    add_exit(w, LOC_MISTHALL, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_MISTHALL, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_JUMBLE);
+    add_exit(w, LOC_CRACK, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITTOP);
+    add_exit(w, LOC_EASTBANK, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_EASTBANK, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_EASTBANK, VERB_MOT_39, COND_NOT_STATE, OBJ_FISSURE, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
+    add_exit(w, LOC_EASTBANK, VERB_FORWARD, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_GOTO, LOC_NOMAKE);
+    add_exit(w, LOC_EASTBANK, VERB_MOT_41, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_EASTBANK, VERB_MOT_42, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_EASTBANK, VERB_WEST, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_EASTBANK, VERB_CROSS, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_EASTBANK, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTBANK);
+    add_exit(w, LOC_NUGGET, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_NUGGET, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_NUGGET, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_KINGHALL, VERB_MOT_10, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_KINGHALL, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_KINGHALL, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_KINGHALL, VERB_NORTH, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_FLOORHOLE);
+    add_exit(w, LOC_KINGHALL, VERB_RIGHT, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_FLOORHOLE);
+    add_exit(w, LOC_KINGHALL, VERB_SOUTH, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_SOUTHSIDE);
+    add_exit(w, LOC_KINGHALL, VERB_LEFT, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_SOUTHSIDE);
+    add_exit(w, LOC_KINGHALL, VERB_WEST, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_WESTSIDE);
+    add_exit(w, LOC_KINGHALL, VERB_FORWARD, COND_NOT_STATE, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_WESTSIDE);
+    add_exit(w, LOC_KINGHALL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SNAKEBLOCK);
+    add_exit(w, LOC_KINGHALL, VERB_SW, COND_PCT, 35, 0, false, ACTION_GOTO, LOC_SECRET3);
+    add_exit(w, LOC_KINGHALL, VERB_SW, COND_WITH, OBJ_SNAKE, 0, false, ACTION_GOTO, LOC_SNAKEBLOCK);
+    add_exit(w, LOC_KINGHALL, VERB_MOT_66, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET3);
+    add_exit(w, LOC_NECKBROKE, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NOWHERE);
+    add_exit(w, LOC_NOMAKE, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NOWHERE);
+    add_exit(w, LOC_DOME, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_WESTEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTEND);
+    add_exit(w, LOC_WESTEND, VERB_MOT_42, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTEND);
+    add_exit(w, LOC_WESTEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLAB);
+    add_exit(w, LOC_WESTEND, VERB_MOT_61, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLAB);
+    add_exit(w, LOC_WESTEND, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTPIT);
+    add_exit(w, LOC_WESTEND, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTPIT);
+    add_exit(w, LOC_WESTEND, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_TOO_FAR);
+    add_exit(w, LOC_EASTPIT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTEND);
+    add_exit(w, LOC_EASTPIT, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTEND);
+    add_exit(w, LOC_WESTPIT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTEND);
+    add_exit(w, LOC_WESTPIT, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTEND);
+    add_exit(w, LOC_WESTPIT, VERB_MOT_56, COND_NOT_STATE, OBJ_PLANT, 2, false, ACTION_GOTO, LOC_BUILDING1);
+    add_exit(w, LOC_WESTPIT, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIMBSTALK);
+    add_exit(w, LOC_CLIMBSTALK, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NARROW);
+    add_exit(w, LOC_WESTBANK, VERB_MOT_39, COND_NOT_STATE, OBJ_FISSURE, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
+    add_exit(w, LOC_WESTBANK, VERB_FORWARD, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_GOTO, LOC_NOMAKE);
+    add_exit(w, LOC_WESTBANK, VERB_MOT_41, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_WESTBANK, VERB_MOT_42, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_WESTBANK, VERB_EAST, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_WESTBANK, VERB_CROSS, COND_NOT_STATE, OBJ_FISSURE, 1, false, ACTION_SPEAK, MSG_NO_CROSS);
+    add_exit(w, LOC_WESTBANK, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTBANK);
+    add_exit(w, LOC_WESTBANK, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PARALLEL1);
+    add_exit(w, LOC_WESTBANK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTWEST);
+    add_exit(w, LOC_FLOORHOLE, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_FLOORHOLE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_FLOORHOLE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_FLOORHOLE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
+    add_exit(w, LOC_FLOORHOLE, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
+    add_exit(w, LOC_FLOORHOLE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BROKEN);
+    add_exit(w, LOC_FLOORHOLE, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BROKEN);
+    add_exit(w, LOC_SOUTHSIDE, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_SOUTHSIDE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_SOUTHSIDE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_WESTSIDE, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_WESTSIDE, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_WESTSIDE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_WESTSIDE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_WESTSIDE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_BUILDING1, VERB_FORCED, COND_NOT_STATE, OBJ_PLANT, 1, false, ACTION_GOTO, LOC_NOCLIMB);
+    add_exit(w, LOC_BUILDING1, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PLANTTOP);
+    add_exit(w, LOC_SNAKEBLOCK, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_Y2, VERB_PLUGH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOOF4);
+    add_exit(w, LOC_Y2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FLOORHOLE);
+    add_exit(w, LOC_Y2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_JUMBLE);
+    add_exit(w, LOC_Y2, VERB_MOT_53, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_JUMBLE);
+    add_exit(w, LOC_Y2, VERB_MOT_54, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_JUMBLE);
+    add_exit(w, LOC_Y2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WINDOW1);
+    add_exit(w, LOC_Y2, VERB_PLOVER, COND_CARRY, OBJ_EMERALD, 0, false, ACTION_SPECIAL, 2);
+    add_exit(w, LOC_Y2, VERB_PLOVER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOOF5);
+    add_exit(w, LOC_JUMBLE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
+    add_exit(w, LOC_JUMBLE, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
+    add_exit(w, LOC_JUMBLE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTHALL);
+    add_exit(w, LOC_WINDOW1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
+    add_exit(w, LOC_WINDOW1, VERB_MOT_55, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
+    add_exit(w, LOC_WINDOW1, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NECKBROKE);
+    add_exit(w, LOC_BROKEN, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPITBRINK);
+    add_exit(w, LOC_BROKEN, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPITBRINK);
+    add_exit(w, LOC_BROKEN, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FLOORHOLE);
+    add_exit(w, LOC_BROKEN, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FLOORHOLE);
+    add_exit(w, LOC_BROKEN, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DUSTY);
+    add_exit(w, LOC_BROKEN, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_SMALLPITBRINK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BROKEN);
+    add_exit(w, LOC_SMALLPITBRINK, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BROKEN);
+    add_exit(w, LOC_SMALLPITBRINK, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPIT);
+    add_exit(w, LOC_SMALLPITBRINK, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPIT);
+    add_exit(w, LOC_SMALLPITBRINK, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPIT);
+    add_exit(w, LOC_SMALLPIT, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPITBRINK);
+    add_exit(w, LOC_SMALLPIT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPITBRINK);
+    add_exit(w, LOC_SMALLPIT, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SMALLPITBRINK);
+    add_exit(w, LOC_SMALLPIT, VERB_MOT_60, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SMALLPIT, VERB_STREAM, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SMALLPIT, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SMALLPIT, VERB_MOT_4, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SMALLPIT, VERB_MOT_5, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SMALLPIT, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_SMALLPIT, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_DONT_FIT);
+    add_exit(w, LOC_DUSTY, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BROKEN);
+    add_exit(w, LOC_DUSTY, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BROKEN);
+    add_exit(w, LOC_DUSTY, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COMPLEX);
+    add_exit(w, LOC_DUSTY, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COMPLEX);
+    add_exit(w, LOC_DUSTY, VERB_MOT_58, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COMPLEX);
+    add_exit(w, LOC_DUSTY, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_PARALLEL1, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTWEST);
+    add_exit(w, LOC_MISTWEST, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_MISTWEST, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_MISTWEST, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_MISTWEST, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_MISTWEST, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTBANK);
+    add_exit(w, LOC_MISTWEST, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PARALLEL2);
+    add_exit(w, LOC_MISTWEST, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LONGEAST);
+    add_exit(w, LOC_MISTWEST, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LONGEAST);
+    add_exit(w, LOC_ALIKE1, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTWEST);
+    add_exit(w, LOC_ALIKE1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_ALIKE1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE2);
+    add_exit(w, LOC_ALIKE1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_ALIKE1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE11);
+    add_exit(w, LOC_ALIKE2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_ALIKE2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE3);
+    add_exit(w, LOC_ALIKE2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_ALIKE3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE2);
+    add_exit(w, LOC_ALIKE3, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND3);
+    add_exit(w, LOC_ALIKE3, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE6);
+    add_exit(w, LOC_ALIKE3, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND9);
+    add_exit(w, LOC_ALIKE4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_ALIKE4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE2);
+    add_exit(w, LOC_ALIKE4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND1);
+    add_exit(w, LOC_ALIKE4, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND2);
+    add_exit(w, LOC_ALIKE4, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE14);
+    add_exit(w, LOC_ALIKE4, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE14);
+    add_exit(w, LOC_MAZEEND1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_MAZEEND1, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_MAZEEND2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_MAZEEND2, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_MAZEEND3, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE3);
+    add_exit(w, LOC_MAZEEND3, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE3);
+    add_exit(w, LOC_ALIKE5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE6);
+    add_exit(w, LOC_ALIKE5, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE7);
+    add_exit(w, LOC_ALIKE6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE3);
+    add_exit(w, LOC_ALIKE6, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE5);
+    add_exit(w, LOC_ALIKE6, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE7);
+    add_exit(w, LOC_ALIKE6, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE8);
+    add_exit(w, LOC_ALIKE7, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE5);
+    add_exit(w, LOC_ALIKE7, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE6);
+    add_exit(w, LOC_ALIKE7, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE8);
+    add_exit(w, LOC_ALIKE7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE9);
+    add_exit(w, LOC_ALIKE8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE6);
+    add_exit(w, LOC_ALIKE8, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE7);
+    add_exit(w, LOC_ALIKE8, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE8);
+    add_exit(w, LOC_ALIKE8, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE9);
+    add_exit(w, LOC_ALIKE8, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE10);
+    add_exit(w, LOC_ALIKE8, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND11);
+    add_exit(w, LOC_ALIKE9, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE7);
+    add_exit(w, LOC_ALIKE9, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE8);
+    add_exit(w, LOC_ALIKE9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND4);
+    add_exit(w, LOC_MAZEEND4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE9);
+    add_exit(w, LOC_MAZEEND4, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE9);
+    add_exit(w, LOC_ALIKE10, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE8);
+    add_exit(w, LOC_ALIKE10, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE10);
+    add_exit(w, LOC_ALIKE10, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND5);
+    add_exit(w, LOC_ALIKE10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITBRINK);
+    add_exit(w, LOC_MAZEEND5, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE10);
+    add_exit(w, LOC_MAZEEND5, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE10);
+    add_exit(w, LOC_PITBRINK, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BIRDCHAMBER);
+    add_exit(w, LOC_PITBRINK, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BIRDCHAMBER);
+    add_exit(w, LOC_PITBRINK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE10);
+    add_exit(w, LOC_PITBRINK, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND6);
+    add_exit(w, LOC_PITBRINK, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE12);
+    add_exit(w, LOC_PITBRINK, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE13);
+    add_exit(w, LOC_MAZEEND6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITBRINK);
+    add_exit(w, LOC_MAZEEND6, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITBRINK);
+    add_exit(w, LOC_PARALLEL2, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTBANK);
+    add_exit(w, LOC_LONGEAST, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTWEST);
+    add_exit(w, LOC_LONGEAST, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTWEST);
+    add_exit(w, LOC_LONGEAST, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTWEST);
+    add_exit(w, LOC_LONGEAST, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LONGWEST);
+    add_exit(w, LOC_LONGEAST, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_LONGEAST, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_LONGEAST, VERB_MOT_52, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_LONGWEST, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LONGEAST);
+    add_exit(w, LOC_LONGWEST, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_LONGWEST, VERB_SOUTH, COND_NONE, 0, 0, true, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_CROSSOVER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LONGEAST);
+    add_exit(w, LOC_CROSSOVER, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEADEND7);
+    add_exit(w, LOC_CROSSOVER, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTSIDE);
+    add_exit(w, LOC_CROSSOVER, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LONGWEST);
+    add_exit(w, LOC_DEADEND7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_DEADEND7, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CROSSOVER);
+    add_exit(w, LOC_COMPLEX, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DUSTY);
+    add_exit(w, LOC_COMPLEX, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DUSTY);
+    add_exit(w, LOC_COMPLEX, VERB_MOT_59, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DUSTY);
+    add_exit(w, LOC_COMPLEX, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_COMPLEX, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_COMPLEX, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_COMPLEX, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_COMPLEX, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ANTEROOM);
+    add_exit(w, LOC_BEDQUILT, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COMPLEX);
+    add_exit(w, LOC_BEDQUILT, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWISSCHEESE);
+    add_exit(w, LOC_BEDQUILT, VERB_SOUTH, COND_PCT, 65, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_BEDQUILT, VERB_MOT_61, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLAB);
+    add_exit(w, LOC_BEDQUILT, VERB_UP, COND_PCT, 60, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_BEDQUILT, VERB_UP, COND_PCT, 70, 0, false, ACTION_GOTO, LOC_SECRET2);
+    add_exit(w, LOC_BEDQUILT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DUSTY);
+    add_exit(w, LOC_BEDQUILT, VERB_NORTH, COND_PCT, 50, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_BEDQUILT, VERB_NORTH, COND_PCT, 75, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_BEDQUILT, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_THREEJUNCTION);
+    add_exit(w, LOC_BEDQUILT, VERB_DOWN, COND_PCT, 65, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_BEDQUILT, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ANTEROOM);
+    add_exit(w, LOC_SWISSCHEESE, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_SWISSCHEESE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTEND);
+    add_exit(w, LOC_SWISSCHEESE, VERB_SOUTH, COND_PCT, 80, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_SWISSCHEESE, VERB_MOT_25, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TALL);
+    add_exit(w, LOC_SWISSCHEESE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SOFTROOM);
+    add_exit(w, LOC_SWISSCHEESE, VERB_NW, COND_PCT, 50, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_SWISSCHEESE, VERB_ORIENTAL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ORIENTAL);
+    add_exit(w, LOC_EASTEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWISSCHEESE);
+    add_exit(w, LOC_EASTEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTEND);
+    add_exit(w, LOC_EASTEND, VERB_MOT_42, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTEND);
+    add_exit(w, LOC_EASTEND, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTPIT);
+    add_exit(w, LOC_EASTEND, VERB_MOT_31, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_EASTPIT);
+    add_exit(w, LOC_SLAB, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTEND);
+    add_exit(w, LOC_SLAB, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET1);
+    add_exit(w, LOC_SLAB, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET1);
+    add_exit(w, LOC_SLAB, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_SECRET1, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLAB);
+    add_exit(w, LOC_SECRET1, VERB_MOT_61, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLAB);
+    add_exit(w, LOC_SECRET1, VERB_SOUTH, COND_NOT_STATE, OBJ_DRAGON, 0, false, ACTION_GOTO, LOC_SECRET5);
+    add_exit(w, LOC_SECRET1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET4);
+    add_exit(w, LOC_SECRET1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MIRRORCANYON);
+    add_exit(w, LOC_SECRET1, VERB_RESERVOIR, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESERVOIR);
+    add_exit(w, LOC_SECRET2, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_THREEJUNCTION);
+    add_exit(w, LOC_SECRET2, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_SECRET2, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_SECRET2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TOPSTALACTITE);
+    add_exit(w, LOC_THREEJUNCTION, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_THREEJUNCTION, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET2);
+    add_exit(w, LOC_THREEJUNCTION, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WINDOW2);
+    add_exit(w, LOC_LOWROOM, VERB_BEDQUILT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_LOWROOM, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WINDING);
+    add_exit(w, LOC_LOWROOM, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEADCRAWL);
+    add_exit(w, LOC_LOWROOM, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ORIENTAL);
+    add_exit(w, LOC_LOWROOM, VERB_ORIENTAL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ORIENTAL);
+    add_exit(w, LOC_DEADCRAWL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_DEADCRAWL, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_DEADCRAWL, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_SECRET3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_KINGHALL);
+    add_exit(w, LOC_SECRET3, VERB_WEST, COND_NOT_STATE, OBJ_DRAGON, 0, false, ACTION_GOTO, LOC_SECRET5);
+    add_exit(w, LOC_SECRET3, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET6);
+    add_exit(w, LOC_SECRET3, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WIDEPLACE);
+    add_exit(w, LOC_WIDEPLACE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TIGHTPLACE);
+    add_exit(w, LOC_WIDEPLACE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TALL);
+    add_exit(w, LOC_TIGHTPLACE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WIDEPLACE);
+    add_exit(w, LOC_TALL, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WIDEPLACE);
+    add_exit(w, LOC_TALL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BOULDERS1);
+    add_exit(w, LOC_TALL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWISSCHEESE);
+    add_exit(w, LOC_TALL, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWISSCHEESE);
+    add_exit(w, LOC_BOULDERS1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TALL);
+    add_exit(w, LOC_SEWER, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BUILDING);
+    add_exit(w, LOC_ALIKE11, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE1);
+    add_exit(w, LOC_ALIKE11, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE11);
+    add_exit(w, LOC_ALIKE11, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE11);
+    add_exit(w, LOC_ALIKE11, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND8);
+    add_exit(w, LOC_MAZEEND8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE11);
+    add_exit(w, LOC_MAZEEND8, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE11);
+    add_exit(w, LOC_MAZEEND9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE3);
+    add_exit(w, LOC_MAZEEND9, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE3);
+    add_exit(w, LOC_ALIKE12, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITBRINK);
+    add_exit(w, LOC_ALIKE12, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE13);
+    add_exit(w, LOC_ALIKE12, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND10);
+    add_exit(w, LOC_ALIKE13, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PITBRINK);
+    add_exit(w, LOC_ALIKE13, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE12);
+    add_exit(w, LOC_ALIKE13, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MAZEEND12);
+    add_exit(w, LOC_MAZEEND10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE12);
+    add_exit(w, LOC_MAZEEND10, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE12);
+    add_exit(w, LOC_MAZEEND11, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE8);
+    add_exit(w, LOC_MAZEEND11, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE8);
+    add_exit(w, LOC_ALIKE14, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_ALIKE14, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_NARROW, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTPIT);
+    add_exit(w, LOC_NARROW, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTPIT);
+    add_exit(w, LOC_NARROW, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTPIT);
+    add_exit(w, LOC_NARROW, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NECKBROKE);
+    add_exit(w, LOC_NARROW, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_NARROW, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_NOCLIMB, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTPIT);
+    add_exit(w, LOC_PLANTTOP, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WESTEND);
+    add_exit(w, LOC_INCLINE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WATERFALL);
+    add_exit(w, LOC_INCLINE, VERB_CAVERN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WATERFALL);
+    add_exit(w, LOC_INCLINE, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WATERFALL);
+    add_exit(w, LOC_INCLINE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_INCLINE, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_GIANTROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NARROW);
+    add_exit(w, LOC_GIANTROOM, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CAVEIN);
+    add_exit(w, LOC_GIANTROOM, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_IMMENSE);
+    add_exit(w, LOC_CAVEIN, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_CAVEIN, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_CAVEIN, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_IMMENSE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_IMMENSE, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_IMMENSE, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_IMMENSE, VERB_NORTH, COND_NOT_STATE, OBJ_DOOR, 0, false, ACTION_GOTO, LOC_WATERFALL);
+    add_exit(w, LOC_IMMENSE, VERB_ENTER, COND_NOT_STATE, OBJ_DOOR, 0, false, ACTION_GOTO, LOC_WATERFALL);
+    add_exit(w, LOC_IMMENSE, VERB_CAVERN, COND_NOT_STATE, OBJ_DOOR, 0, false, ACTION_GOTO, LOC_WATERFALL);
+    add_exit(w, LOC_IMMENSE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_RUSTY_DOOR);
+    add_exit(w, LOC_WATERFALL, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_IMMENSE);
+    add_exit(w, LOC_WATERFALL, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_IMMENSE);
+    add_exit(w, LOC_WATERFALL, VERB_MOT_27, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GIANTROOM);
+    add_exit(w, LOC_WATERFALL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_INCLINE);
+    add_exit(w, LOC_SOFTROOM, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWISSCHEESE);
+    add_exit(w, LOC_SOFTROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWISSCHEESE);
+    add_exit(w, LOC_ORIENTAL, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWISSCHEESE);
+    add_exit(w, LOC_ORIENTAL, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_ORIENTAL, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_ORIENTAL, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTY);
+    add_exit(w, LOC_ORIENTAL, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTY);
+    add_exit(w, LOC_ORIENTAL, VERB_CAVERN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTY);
+    add_exit(w, LOC_MISTY, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ORIENTAL);
+    add_exit(w, LOC_MISTY, VERB_ORIENTAL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ORIENTAL);
+    add_exit(w, LOC_MISTY, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALCOVE);
+    add_exit(w, LOC_ALCOVE, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTY);
+    add_exit(w, LOC_ALCOVE, VERB_CAVERN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MISTY);
+    add_exit(w, LOC_ALCOVE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
+    add_exit(w, LOC_ALCOVE, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
+    add_exit(w, LOC_ALCOVE, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PLOVER);
+    add_exit(w, LOC_PLOVER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
+    add_exit(w, LOC_PLOVER, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
+    add_exit(w, LOC_PLOVER, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_SPECIAL, 1);
+    add_exit(w, LOC_PLOVER, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALCOVE);
+    add_exit(w, LOC_PLOVER, VERB_PLOVER, COND_CARRY, OBJ_EMERALD, 0, false, ACTION_SPECIAL, 2);
+    add_exit(w, LOC_PLOVER, VERB_PLOVER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOOF6);
+    add_exit(w, LOC_PLOVER, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DARKROOM);
+    add_exit(w, LOC_PLOVER, VERB_MOT_22, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DARKROOM);
+    add_exit(w, LOC_DARKROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PLOVER);
+    add_exit(w, LOC_DARKROOM, VERB_PLOVER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PLOVER);
+    add_exit(w, LOC_DARKROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PLOVER);
+    add_exit(w, LOC_ARCHED, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_ARCHED, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_ARCHED, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_SHELLROOM, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ARCHED);
+    add_exit(w, LOC_SHELLROOM, VERB_MOT_38, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ARCHED);
+    add_exit(w, LOC_SHELLROOM, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLOPING1);
+    add_exit(w, LOC_SHELLROOM, VERB_SOUTH, COND_CARRY, OBJ_CLAM, 0, false, ACTION_SPEAK, MSG_CLAM_BLOCKER);
+    add_exit(w, LOC_SHELLROOM, VERB_SOUTH, COND_CARRY, OBJ_OYSTER, 0, false, ACTION_SPEAK, MSG_OYSTER_BLOCKER);
+    add_exit(w, LOC_SHELLROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COMPLEX);
+    add_exit(w, LOC_SLOPING1, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_SLOPING1, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_SLOPING1, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CULDESAC);
+    add_exit(w, LOC_CULDESAC, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLOPING1);
+    add_exit(w, LOC_CULDESAC, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLOPING1);
+    add_exit(w, LOC_CULDESAC, VERB_SHELLROOM, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SHELLROOM);
+    add_exit(w, LOC_ANTEROOM, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_COMPLEX);
+    add_exit(w, LOC_ANTEROOM, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BEDQUILT);
+    add_exit(w, LOC_ANTEROOM, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WITTSEND);
+    add_exit(w, LOC_DIFFERENT1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT1, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT1, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT1, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT1, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT1, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT1, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LONGWEST);
+    add_exit(w, LOC_WITTSEND, VERB_EAST, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_NORTH, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_SOUTH, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_NE, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_SE, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_SW, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_NW, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_UP, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_DOWN, COND_PCT, 95, 0, false, ACTION_SPEAK, MSG_FUTILE_CRAWL);
+    add_exit(w, LOC_WITTSEND, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ANTEROOM);
+    add_exit(w, LOC_WITTSEND, VERB_WEST, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_WAY_BLOCKED);
+    add_exit(w, LOC_MIRRORCANYON, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET1);
+    add_exit(w, LOC_MIRRORCANYON, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESERVOIR);
+    add_exit(w, LOC_MIRRORCANYON, VERB_RESERVOIR, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESERVOIR);
+    add_exit(w, LOC_WINDOW2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_THREEJUNCTION);
+    add_exit(w, LOC_WINDOW2, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NECKBROKE);
+    add_exit(w, LOC_TOPSTALACTITE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET2);
+    add_exit(w, LOC_TOPSTALACTITE, VERB_DOWN, COND_PCT, 40, 0, false, ACTION_GOTO, LOC_ALIKE6);
+    add_exit(w, LOC_TOPSTALACTITE, VERB_MOT_39, COND_PCT, 40, 0, false, ACTION_GOTO, LOC_ALIKE6);
+    add_exit(w, LOC_TOPSTALACTITE, VERB_MOT_56, COND_PCT, 40, 0, false, ACTION_GOTO, LOC_ALIKE6);
+    add_exit(w, LOC_TOPSTALACTITE, VERB_DOWN, COND_PCT, 50, 0, false, ACTION_GOTO, LOC_ALIKE9);
+    add_exit(w, LOC_TOPSTALACTITE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE4);
+    add_exit(w, LOC_DIFFERENT2, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT2, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT2, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT2, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT2, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT2, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT2, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEADEND13);
+    add_exit(w, LOC_RESERVOIR, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MIRRORCANYON);
+    add_exit(w, LOC_RESERVOIR, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_MIRRORCANYON);
+    add_exit(w, LOC_RESERVOIR, VERB_NORTH, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
+    add_exit(w, LOC_RESERVOIR, VERB_MOT_42, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
+    add_exit(w, LOC_RESERVOIR, VERB_CROSS, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
+    add_exit(w, LOC_RESERVOIR, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESBOTTOM);
+    add_exit(w, LOC_MAZEEND12, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ALIKE13);
+    add_exit(w, LOC_NE, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SW);
+    add_exit(w, LOC_SW, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NE);
+    add_exit(w, LOC_SW, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_GRATE_NOWAY);
+    add_exit(w, LOC_SWCHASM, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WINDING);
+    add_exit(w, LOC_SWCHASM, VERB_MOT_41, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_SWCHASM, VERB_MOT_42, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_SWCHASM, VERB_CROSS, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_SWCHASM, VERB_NE, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_SWCHASM, VERB_MOT_41, COND_NOT_STATE, OBJ_CHASM, 0, false, ACTION_SPEAK, MSG_BRIDGE_GONE);
+    add_exit(w, LOC_SWCHASM, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_SPECIAL, 3);
+    add_exit(w, LOC_SWCHASM, VERB_MOT_39, COND_NOT_STATE, OBJ_CHASM, 0, false, ACTION_GOTO, LOC_NOMAKE);
+    add_exit(w, LOC_SWCHASM, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
+    add_exit(w, LOC_WINDING, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LOWROOM);
+    add_exit(w, LOC_WINDING, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SWCHASM);
+    add_exit(w, LOC_SECRET4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET1);
+    add_exit(w, LOC_SECRET4, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET1);
+    add_exit(w, LOC_SECRET4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
+    add_exit(w, LOC_SECRET4, VERB_FORWARD, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
+    add_exit(w, LOC_SECRET5, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET1);
+    add_exit(w, LOC_SECRET5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET3);
+    add_exit(w, LOC_SECRET6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET3);
+    add_exit(w, LOC_SECRET6, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SECRET3);
+    add_exit(w, LOC_SECRET6, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
+    add_exit(w, LOC_SECRET6, VERB_FORWARD, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_NASTY_DRAGON);
+    add_exit(w, LOC_NECHASM, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CORRIDOR);
+    add_exit(w, LOC_NECHASM, VERB_MOT_41, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_NECHASM, VERB_MOT_42, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_NECHASM, VERB_CROSS, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_NECHASM, VERB_SW, COND_WITH, OBJ_TROLL, 0, false, ACTION_SPEAK, MSG_TROLL_BLOCKS);
+    add_exit(w, LOC_NECHASM, VERB_MOT_41, COND_NONE, 0, 0, false, ACTION_SPECIAL, 3);
+    add_exit(w, LOC_NECHASM, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_CROSS_BRIDGE);
+    add_exit(w, LOC_NECHASM, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_NECHASM, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_NECHASM, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_CORRIDOR, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NECHASM);
+    add_exit(w, LOC_CORRIDOR, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_CORRIDOR, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_CORRIDOR, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_CORRIDOR, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_FORK, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CORRIDOR);
+    add_exit(w, LOC_FORK, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_FORK, VERB_LEFT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_FORK, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LIMESTONE);
+    add_exit(w, LOC_FORK, VERB_RIGHT, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LIMESTONE);
+    add_exit(w, LOC_FORK, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LIMESTONE);
+    add_exit(w, LOC_FORK, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_FORK, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_WARMWALLS, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_WARMWALLS, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_WARMWALLS, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_WARMWALLS, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_WARMWALLS, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BOULDERS2);
+    add_exit(w, LOC_WARMWALLS, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BOULDERS2);
+    add_exit(w, LOC_BREATHTAKING, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_BREATHTAKING, VERB_MOT_23, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_BREATHTAKING, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_BREATHTAKING, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_BREATHTAKING, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_SPEAK, MSG_RIDICULOUS_ATTEMPT);
+    add_exit(w, LOC_BREATHTAKING, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRUESOME);
+    add_exit(w, LOC_BOULDERS2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_BOULDERS2, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_BOULDERS2, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_WARMWALLS);
+    add_exit(w, LOC_BOULDERS2, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_BOULDERS2, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_LIMESTONE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_LIMESTONE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_LIMESTONE, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_LIMESTONE, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_LIMESTONE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_LIMESTONE, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_LIMESTONE, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_BARRENFRONT, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LIMESTONE);
+    add_exit(w, LOC_BARRENFRONT, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LIMESTONE);
+    add_exit(w, LOC_BARRENFRONT, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_BARRENFRONT, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENROOM);
+    add_exit(w, LOC_BARRENFRONT, VERB_INSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENROOM);
+    add_exit(w, LOC_BARRENFRONT, VERB_MOT_40, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENROOM);
+    add_exit(w, LOC_BARRENFRONT, VERB_ENTER, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENROOM);
+    add_exit(w, LOC_BARRENFRONT, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_BARRENROOM, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_BARRENROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BARRENFRONT);
+    add_exit(w, LOC_BARRENROOM, VERB_MOT_15, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FORK);
+    add_exit(w, LOC_BARRENROOM, VERB_MOT_28, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BREATHTAKING);
+    add_exit(w, LOC_DIFFERENT3, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT3, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT3, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT3, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT3, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT3, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT3, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT3, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT3, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT4, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT4, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT4, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT4, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT4, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT4, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT4, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT5, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT5, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT5, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT5, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT5, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT5, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT5, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT5, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT5, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT6, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT6, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT6, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT6, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT6, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT6, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT6, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT6, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT6, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT7, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT7, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT7, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT7, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT7, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT7, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT7, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT7, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT7, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT8, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT8, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT8, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT8, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT8, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT8, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT8, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT8, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT8, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT9, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT9, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT9, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT9, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT9, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT9, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT9, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT9, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT9, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT10, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT10, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT10, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT10, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT10, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT10, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT10, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT10, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT11);
+    add_exit(w, LOC_DIFFERENT10, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DIFFERENT11, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT1);
+    add_exit(w, LOC_DIFFERENT11, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT3);
+    add_exit(w, LOC_DIFFERENT11, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT4);
+    add_exit(w, LOC_DIFFERENT11, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT5);
+    add_exit(w, LOC_DIFFERENT11, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT6);
+    add_exit(w, LOC_DIFFERENT11, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT7);
+    add_exit(w, LOC_DIFFERENT11, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT8);
+    add_exit(w, LOC_DIFFERENT11, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT9);
+    add_exit(w, LOC_DIFFERENT11, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT10);
+    add_exit(w, LOC_DIFFERENT11, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DEADEND13, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DEADEND13, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DIFFERENT2);
+    add_exit(w, LOC_DEADEND13, VERB_SOUTH, COND_NOT_STATE, OBJ_VEND, 0, false, ACTION_GOTO, LOC_ROUGHHEWN);
+    add_exit(w, LOC_DEADEND13, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BADDIRECTION);
+    add_exit(w, LOC_ROUGHHEWN, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEADEND13);
+    add_exit(w, LOC_ROUGHHEWN, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LARGE);
+    add_exit(w, LOC_BADDIRECTION, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEADEND13);
+    add_exit(w, LOC_LARGE, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ROUGHHEWN);
+    add_exit(w, LOC_LARGE, VERB_NORTH, COND_WITH, OBJ_OGRE, 0, false, ACTION_SPEAK, MSG_OGRE_SNARL);
+    add_exit(w, LOC_LARGE, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_STOREROOM);
+    add_exit(w, LOC_STOREROOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LARGE);
+    add_exit(w, LOC_STOREROOM, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_LARGE);
+    add_exit(w, LOC_FOREST1, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_START);
+    add_exit(w, LOC_FOREST1, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST13);
+    add_exit(w, LOC_FOREST1, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST2);
+    add_exit(w, LOC_FOREST1, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST3);
+    add_exit(w, LOC_FOREST2, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST1);
+    add_exit(w, LOC_FOREST2, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST19);
+    add_exit(w, LOC_FOREST2, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST3);
+    add_exit(w, LOC_FOREST2, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST18);
+    add_exit(w, LOC_FOREST3, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST4);
+    add_exit(w, LOC_FOREST3, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST4);
+    add_exit(w, LOC_FOREST3, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST2);
+    add_exit(w, LOC_FOREST3, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST1);
+    add_exit(w, LOC_FOREST4, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST3);
+    add_exit(w, LOC_FOREST4, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST3);
+    add_exit(w, LOC_FOREST4, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST5);
+    add_exit(w, LOC_FOREST4, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST5);
+    add_exit(w, LOC_FOREST5, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST4);
+    add_exit(w, LOC_FOREST5, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST4);
+    add_exit(w, LOC_FOREST5, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST7);
+    add_exit(w, LOC_FOREST5, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST6);
+    add_exit(w, LOC_FOREST6, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST5);
+    add_exit(w, LOC_FOREST6, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST7);
+    add_exit(w, LOC_FOREST6, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_FOREST6, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_FOREST7, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST5);
+    add_exit(w, LOC_FOREST7, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST6);
+    add_exit(w, LOC_FOREST7, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_FOREST7, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST8);
+    add_exit(w, LOC_FOREST8, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST9);
+    add_exit(w, LOC_FOREST8, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST11);
+    add_exit(w, LOC_FOREST8, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST22);
+    add_exit(w, LOC_FOREST8, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST7);
+    add_exit(w, LOC_FOREST9, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST11);
+    add_exit(w, LOC_FOREST9, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST8);
+    add_exit(w, LOC_FOREST9, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST10);
+    add_exit(w, LOC_FOREST9, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_FOREST10, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_SLIT);
+    add_exit(w, LOC_FOREST10, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST11);
+    add_exit(w, LOC_FOREST10, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST9);
+    add_exit(w, LOC_FOREST10, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_GRATE);
+    add_exit(w, LOC_FOREST11, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST10);
+    add_exit(w, LOC_FOREST11, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST8);
+    add_exit(w, LOC_FOREST11, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST22);
+    add_exit(w, LOC_FOREST11, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST9);
+    add_exit(w, LOC_FOREST12, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST13);
+    add_exit(w, LOC_FOREST12, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST14);
+    add_exit(w, LOC_FOREST12, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST22);
+    add_exit(w, LOC_FOREST12, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_VALLEY);
+    add_exit(w, LOC_FOREST13, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST1);
+    add_exit(w, LOC_FOREST13, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST12);
+    add_exit(w, LOC_FOREST13, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST20);
+    add_exit(w, LOC_FOREST13, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_FOREST14, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ROADEND);
+    add_exit(w, LOC_FOREST14, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST16);
+    add_exit(w, LOC_FOREST14, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST15);
+    add_exit(w, LOC_FOREST14, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST12);
+    add_exit(w, LOC_FOREST15, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST16);
+    add_exit(w, LOC_FOREST15, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST22);
+    add_exit(w, LOC_FOREST15, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ROADEND);
+    add_exit(w, LOC_FOREST15, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST14);
+    add_exit(w, LOC_FOREST16, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST17);
+    add_exit(w, LOC_FOREST16, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST17);
+    add_exit(w, LOC_FOREST16, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST14);
+    add_exit(w, LOC_FOREST16, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST15);
+    add_exit(w, LOC_FOREST17, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST18);
+    add_exit(w, LOC_FOREST17, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST16);
+    add_exit(w, LOC_FOREST17, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST16);
+    add_exit(w, LOC_FOREST17, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFF);
+    add_exit(w, LOC_FOREST18, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST19);
+    add_exit(w, LOC_FOREST18, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST17);
+    add_exit(w, LOC_FOREST18, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST2);
+    add_exit(w, LOC_FOREST18, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST21);
+    add_exit(w, LOC_FOREST19, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST2);
+    add_exit(w, LOC_FOREST19, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST18);
+    add_exit(w, LOC_FOREST19, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFF);
+    add_exit(w, LOC_FOREST19, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST20);
+    add_exit(w, LOC_FOREST20, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_HILL);
+    add_exit(w, LOC_FOREST20, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST21);
+    add_exit(w, LOC_FOREST20, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST19);
+    add_exit(w, LOC_FOREST20, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST13);
+    add_exit(w, LOC_FOREST21, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST20);
+    add_exit(w, LOC_FOREST21, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_ROADEND);
+    add_exit(w, LOC_FOREST21, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST18);
+    add_exit(w, LOC_FOREST21, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST21);
+    add_exit(w, LOC_FOREST22, VERB_EAST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST8);
+    add_exit(w, LOC_FOREST22, VERB_WEST, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST11);
+    add_exit(w, LOC_FOREST22, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST15);
+    add_exit(w, LOC_FOREST22, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOREST12);
+    add_exit(w, LOC_LEDGE, VERB_MOT_39, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NOMAKE);
+    add_exit(w, LOC_RESBOTTOM, VERB_NORTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESNORTH);
+    add_exit(w, LOC_RESBOTTOM, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESERVOIR);
+    add_exit(w, LOC_RESNORTH, VERB_SOUTH, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
+    add_exit(w, LOC_RESNORTH, VERB_MOT_42, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
+    add_exit(w, LOC_RESNORTH, VERB_CROSS, COND_NOT_STATE, OBJ_RESER, 1, false, ACTION_SPEAK, MSG_BAD_DIRECTION);
+    add_exit(w, LOC_RESNORTH, VERB_SOUTH, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESBOTTOM);
+    add_exit(w, LOC_RESNORTH, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TREACHEROUS);
+    add_exit(w, LOC_RESNORTH, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TREACHEROUS);
+    add_exit(w, LOC_RESNORTH, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TREACHEROUS);
+    add_exit(w, LOC_TREACHEROUS, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_STEEP);
+    add_exit(w, LOC_TREACHEROUS, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_STEEP);
+    add_exit(w, LOC_TREACHEROUS, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESNORTH);
+    add_exit(w, LOC_TREACHEROUS, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_RESNORTH);
+    add_exit(w, LOC_STEEP, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TREACHEROUS);
+    add_exit(w, LOC_STEEP, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_TREACHEROUS);
+    add_exit(w, LOC_STEEP, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFBASE);
+    add_exit(w, LOC_STEEP, VERB_NW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFBASE);
+    add_exit(w, LOC_CLIFFBASE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_STEEP);
+    add_exit(w, LOC_CLIFFBASE, VERB_SE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_STEEP);
+    add_exit(w, LOC_CLIFFBASE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFACE);
+    add_exit(w, LOC_CLIFFBASE, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFACE);
+    add_exit(w, LOC_CLIFFACE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFBASE);
+    add_exit(w, LOC_CLIFFACE, VERB_UP, COND_CARRY, OBJ_RABBITFOOT, 0, false, ACTION_GOTO, LOC_CLIFFTOP);
+    add_exit(w, LOC_CLIFFACE, VERB_UP, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_FOOTSLIP);
+    add_exit(w, LOC_FOOTSLIP, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NOWHERE);
+    add_exit(w, LOC_CLIFFTOP, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFLEDGE);
+    add_exit(w, LOC_CLIFFLEDGE, VERB_MOT_56, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFACE);
+    add_exit(w, LOC_CLIFFLEDGE, VERB_DOWN, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFACE);
+    add_exit(w, LOC_CLIFFLEDGE, VERB_NE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_REACHDEAD);
+    add_exit(w, LOC_CLIFFLEDGE, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_REACHDEAD);
+    add_exit(w, LOC_REACHDEAD, VERB_SW, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFLEDGE);
+    add_exit(w, LOC_REACHDEAD, VERB_OUTSIDE, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFLEDGE);
+    add_exit(w, LOC_REACHDEAD, VERB_CRAWL, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_CLIFFLEDGE);
+    add_exit(w, LOC_GRUESOME, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_NOWHERE);
+    add_exit(w, LOC_FOOF1, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_DEBRIS);
+    add_exit(w, LOC_FOOF2, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BUILDING);
+    add_exit(w, LOC_FOOF3, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
+    add_exit(w, LOC_FOOF4, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_BUILDING);
+    add_exit(w, LOC_FOOF5, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_PLOVER);
+    add_exit(w, LOC_FOOF6, VERB_FORCED, COND_NONE, 0, 0, false, ACTION_GOTO, LOC_Y2);
 }

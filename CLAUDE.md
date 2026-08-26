@@ -31,11 +31,15 @@ decisions, don't just produce code silently.
   specific data goes in a content loader (see `content.c`,
   `content_adventure.c`). Game-specific *logic* that can't be
   expressed as data goes in hook functions registered with the
-  engine — either `ActionHook` for a verb+object+room combination
-  (see `hook_unlock_grate` in `content.c`) or `SpecialHook` for a
-  travel rule that branches into hand-written movement logic (see
-  `ACTION_SPECIAL` / `engine_register_special` in `engine.h`) — keep
-  these to genuine special cases, not a dumping ground.
+  engine — `ActionHook` for a verb+object+room combination (see
+  `hook_unlock_grate` in `content.c`, or `hook_throw` in
+  `content_hooks_adventure.c`), `SpecialHook` for a travel rule that
+  branches into hand-written movement logic (`ACTION_SPECIAL` /
+  `engine_register_special` in `engine.h`), or `TurnHook` for
+  something that acts on a fixed per-turn cadence regardless of the
+  player's verb (`engine_register_turn_hook`; the dwarves/pirate are
+  the only user so far) — keep these to genuine special cases, not a
+  dumping ground.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
   Nothing in `engine.c`, `world.c`, or `content.c` should call
@@ -60,13 +64,20 @@ content.h / content.c     — small hand-written 4-room sample world
                             (kept for reference; not wired into main)
 content_adventure.h/.c    — full open-adventure world data. GENERATED —
                             see tools/port_adventure.py, do not hand-edit
+content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
+                            dwarves/pirate (TurnHook), plover passage,
+                            plover transport, troll bridge (SpecialHook),
+                            throwing the axe or a treasure (ActionHook).
+                            Never regenerated; freely references the
+                            LOC_/OBJ_/VERB_/MSG_ ids and object-state
+                            names content_adventure.h exposes.
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
                             content_adventure.* pair above. Not part of
                             the build; re-run by hand if the YAML changes
 third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
                             COPYING, from https://gitlab.com/esr/open-adventure
 main.c                    — wires io_init → engine_init → content load →
-                            turn loop; loads content_adventure by default
+                            hook registration → turn loop
 ```
 
 ## Current state
@@ -74,12 +85,19 @@ main.c                    — wires io_init → engine_init → content load →
 The engine loads a full mechanical port of open-adventure's world data
 (185 locations, 69 objects, all motion/action vocabulary) by default
 — see README.md's "Adventure content port" section for exactly what's
-ported vs. deferred. No puzzle-specific logic exists yet: dwarves,
-the maze, magic-word teleport, the pirate, and the endgame are all
-travel-rule data that currently no-ops until hooks are written for
-them (step 2 below). The original 4-room hand-built sample world
-still lives in `content.c` for reference. Builds clean with
-`-Wall -Wextra -std=c11`, no warnings.
+ported vs. deferred. The puzzle logic identified in step 2 is now
+implemented in `content_hooks_adventure.c`: dwarves and the pirate
+move, attack, and rob on their own per-turn cadence (a knife hit or
+the bear/bridge combo ends the game outright — no resurrection/lives,
+see that file's header comment for the full list of simplifications);
+the plover-alcove passage, plover-transport magic word, and troll
+bridge (pay him by throwing a treasure) all work. The maze needed no
+hook at all — it's plain rooms with deliberately similar descriptions,
+already fully covered by the ported travel data. Not implemented:
+scoring, hints, and the endgame (all previously out of scope). The
+original 4-room hand-built sample world still lives in `content.c`
+for reference. Builds clean with `-Wall -Wextra -std=c11`, no
+warnings.
 
 ## Open items / do not forget
 
@@ -90,27 +108,34 @@ still lives in `content.c` for reference. Builds clean with
   store name collision check. Resolve before any public launch or
   store listing — flag to Norm if this comes up in a launch-adjacent
   task and it's still unresolved.
-- The Adventure content port (step 1 below) deliberately left out
-  hints, scoring classes, turn-count thresholds, obituaries, object
-  `sounds`/`texts` flavor text, the `treasure` flag, and most of
-  open-adventure's per-room condition bits (only `LIT` was ported,
-  onto `Room.lit`, unused by the engine so far). Dual-room object
-  placement (e.g. the grate, visible from both sides) was simplified
-  to the first listed room. Revisit if/when hints or scoring get
-  implemented.
+- The Adventure content port deliberately left out hints, scoring
+  classes, turn-count thresholds, obituaries, object `sounds`/`texts`
+  flavor text, and the ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY
+  per-room condition bits (LIT/DEEP/NOARRR/NOBACK were ported and are
+  used by the dwarf/pirate hooks; the rest are grapher-only or not
+  yet needed). Dual-room object placement (e.g. the grate, visible
+  from both sides) was simplified to the first listed room. Revisit
+  if/when hints or scoring get implemented.
+- The dwarf/pirate/troll-bridge hooks (`content_hooks_adventure.c`)
+  simplify death to a single permanent game-over — no resurrection,
+  obituaries, or multiple lives, since none of that infrastructure
+  exists yet and it's tied to the still-out-of-scope scoring system.
+  The pirate's robbery also skips the tally-based "force the chest
+  out before your last treasure" nudge and the pyramid/plover-room
+  exception (both scoring-tied). See that file's header comment for
+  the full list.
 
 ## Next steps (in rough order)
 
 1. ~~Port open-adventure's YAML room/object/motion data into~~
    ~~`content.c`-style loader calls~~ — done via
    `tools/port_adventure.py` -> `content_adventure.c`.
-2. Identify and implement the handful of Adventure puzzles that need
-   real hook logic (dwarves' random attacks, the maze, plugh/xyzzy
-   teleport, the pirate) — keep hooks minimal and scoped. The travel
-   rules for these already exist as `ACTION_SPECIAL` exits carrying
-   open-adventure's original numeric codes; register a `SpecialHook`
-   per code with `engine_register_special()` rather than special-
-   casing them in the engine.
+2. ~~Identify and implement the handful of Adventure puzzles that~~
+   ~~need real hook logic~~ — done via `content_hooks_adventure.c`:
+   dwarves' movement/attacks, the pirate's robbery, the plover
+   passage/transport, and the troll bridge. The maze needed nothing
+   (plain data). Not done, and not part of this step: scoring/hints/
+   endgame, and the death simplifications noted in "Open items" above.
 3. Write `io_piper_vosk.c`: Piper subprocess or linked call for
    `io_speak()`, native Vosk C API for `io_listen()`. This replaces
    `io_stdio.c` in the Makefile; no other files should need changes.

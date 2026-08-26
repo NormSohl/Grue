@@ -39,6 +39,16 @@ typedef bool (*SpecialHook)(World *w, int code);
 #define MAX_SPECIALS 16
 void engine_register_special(int code, SpecialHook fn);
 
+/* Runs once at the end of every turn - movement, forced-room, or any
+ * other verb - regardless of what the player did. For roaming NPCs
+ * like open-adventure's dwarves, who act on a fixed per-turn cadence
+ * independent of the player's own command; not for anything that
+ * should only fire on a specific verb/object/room (use ActionHook)
+ * or travel rule (use SpecialHook) instead. */
+typedef void (*TurnHook)(World *w);
+#define MAX_TURN_HOOKS 8
+void engine_register_turn_hook(TurnHook fn);
+
 /* Runs one full turn: listen, parse, dispatch, speak result.
  * Returns false when the game should stop (quit, win, death). */
 bool engine_turn(World *w);

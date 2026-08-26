@@ -11,10 +11,14 @@ typedef struct { int code; SpecialHook fn; } SpecialEntry;
 static SpecialEntry specials[MAX_SPECIALS];
 static int n_specials = 0;
 
+static TurnHook turn_hooks[MAX_TURN_HOOKS];
+static int n_turn_hooks = 0;
+
 void engine_init(World *w) {
     (void)w;
     n_hooks = 0;
     n_specials = 0;
+    n_turn_hooks = 0;
 }
 
 void engine_register_hook(VerbId verb, ObjectId object, RoomId room, ActionHook fn) {
@@ -42,6 +46,15 @@ static bool try_special(World *w, int code) {
     for (int i = 0; i < n_specials; i++)
         if (specials[i].code == code) return specials[i].fn(w, code);
     return false;
+}
+
+void engine_register_turn_hook(TurnHook fn) {
+    if (n_turn_hooks >= MAX_TURN_HOOKS) return; /* silently drop; bump MAX_TURN_HOOKS if this fires */
+    turn_hooks[n_turn_hooks++] = fn;
+}
+
+static void run_turn_hooks(World *w) {
+    for (int i = 0; i < n_turn_hooks; i++) turn_hooks[i](w);
 }
 
 void engine_describe_room(World *w, RoomId id) {
@@ -121,28 +134,49 @@ static bool eval_condition(World *w, Exit *e) {
     return true;
 }
 
-static bool try_movement(World *w, VerbId verb) {
+/* Executes an exit whose verb+condition already matched. Always
+ * "succeeds" in the sense of consuming the command - what it does
+ * (move, speak, dispatch to a hook) is not the caller's concern. */
+static void fire_exit(World *w, Exit *e) {
+    switch (e->action) {
+    case ACTION_GOTO:
+        w->current_room = e->dest;
+        engine_describe_room(w, w->current_room);
+        return;
+    case ACTION_SPEAK:
+        io_speak(world_get_message(w, e->message));
+        return;
+    case ACTION_SPECIAL:
+        if (!try_special(w, e->special))
+            io_speak("Nothing happens.");
+        return;
+    }
+}
+
+/* Shared by try_movement (match == the parsed verb) and try_forced
+ * (match == VERB_FORCED, which fires unconditionally) - both are
+ * "walk this room's exits in order, run the first one whose verb
+ * matches and whose condition passes". */
+static bool try_exits(World *w, VerbId match) {
     Room *r = world_get_room(w, w->current_room);
     for (int i = 0; i < r->n_exits; i++) {
         Exit *e = &r->exits[i];
-        if (e->verb != verb) continue;
+        if (e->verb != match) continue;
         if (!eval_condition(w, e)) continue; /* try the next rule for this verb */
-
-        switch (e->action) {
-        case ACTION_GOTO:
-            w->current_room = e->dest;
-            engine_describe_room(w, w->current_room);
-            return true;
-        case ACTION_SPEAK:
-            io_speak(world_get_message(w, e->message));
-            return true;
-        case ACTION_SPECIAL:
-            if (!try_special(w, e->special))
-                io_speak("Nothing happens.");
-            return true;
-        }
+        fire_exit(w, e);
+        return true;
     }
     return false;
+}
+
+static bool try_movement(World *w, VerbId verb) {
+    return try_exits(w, verb);
+}
+
+/* A forced room (see Room.forced in world.h) has no real choice, so
+ * this is called instead of reading input at all - see engine_turn. */
+static bool try_forced(World *w) {
+    return try_exits(w, VERB_FORCED);
 }
 
 /* A generic verb's canonical `name` isn't necessarily the word the
@@ -165,6 +199,17 @@ static VerbId parse_verb(World *w, const char *word) {
 }
 
 bool engine_turn(World *w) {
+    /* A forced room (pit falls, magic-word landing spots, ...) offers
+     * no real choice, so - matching open-adventure - we don't even
+     * prompt for input here; whatever's typed next is for the room
+     * we land in. */
+    if (world_get_room(w, w->current_room)->forced) {
+        try_forced(w);
+        w->turn_count++;
+        run_turn_hooks(w);
+        return !w->game_over;
+    }
+
     char line[MAX_TEXT_LEN];
     if (!io_listen(line, sizeof line)) return false;
 
@@ -196,12 +241,14 @@ bool engine_turn(World *w) {
     /* special-case puzzle hooks get first refusal */
     if (try_hooks(w, verb, obj_id)) {
         w->turn_count++;
+        run_turn_hooks(w);
         return !w->game_over;
     }
 
     /* generic movement (direction verbs match room exits) */
     if (try_movement(w, verb)) {
         w->turn_count++;
+        run_turn_hooks(w);
         return !w->game_over;
     }
 
@@ -215,5 +262,6 @@ bool engine_turn(World *w) {
     else io_speak("Nothing happens.");
 
     w->turn_count++;
+    run_turn_hooks(w);
     return !w->game_over;
 }

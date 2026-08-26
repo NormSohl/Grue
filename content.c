@@ -36,6 +36,11 @@ static RoomId add_room(World *w, const char *name, const char *long_d, const cha
     strncpy(r->short_desc, short_d, MAX_TEXT_LEN - 1);
     r->n_exits = 0;
     r->visited = false;
+    r->lit = true;
+    r->forced = false;
+    r->deep = false;
+    r->noarrr = false;
+    r->noback = false;
     return w->n_rooms++;
 }
 
@@ -70,6 +75,7 @@ static ObjectId add_object(World *w, const char *name, const char *desc,
     o->location = location;
     o->takeable = takeable;
     o->scenery = scenery;
+    o->treasure = false;
     return w->n_objects++;
 }
 

@@ -26,6 +26,12 @@ typedef int RoomId;
 typedef int ObjectId;
 typedef int VerbId;
 
+/* Sentinel Exit.verb value: this rule fires no matter what the
+ * player types (or without prompting at all - see Room.forced).
+ * Ported from open-adventure's rooms with an empty travel-rule verb
+ * list: pit falls, magic-word landing spots, and the like. */
+#define VERB_FORCED  (-3)
+
 /* ---------------------------------------------------------------
  * Verb: a player-facing action word ("take", "go", "look", "xyzzy")
  * Synonyms let "get" and "take" resolve to the same VerbId.
@@ -99,6 +105,19 @@ typedef struct {
     /* Ported from open-adventure's LIT condition; not consulted by
      * the engine yet, reserved for a future darkness/grue hook. */
     bool   lit;
+    /* True if this room has no real choice: engine_turn executes its
+     * VERB_FORCED exit(s) without even prompting for input. Computed
+     * by the content loader from open-adventure's empty-verb travel
+     * rules, not typed by hand. */
+    bool   forced;
+    /* Ported open-adventure per-room conditions consulted by the
+     * dwarf/pirate movement hook (see content_dwarves.c): DEEP is
+     * "dwarves are active down here", NOARRR is "the pirate won't
+     * come here unless already following the player", NOBACK is
+     * "can't retreat with the BACK verb". */
+    bool   deep;
+    bool   noarrr;
+    bool   noback;
 } Room;
 
 /* ---------------------------------------------------------------
@@ -122,6 +141,10 @@ typedef struct {
     int      location;                /* RoomId, INVENTORY, or NOWHERE */
     bool     takeable;
     bool     scenery;                 /* mentioned in room desc, not a separate item */
+    /* Ported open-adventure 'treasure' flag: what the pirate steals
+     * and what (eventually) scoring counts. Not consulted outside
+     * the pirate hook yet. */
+    bool     treasure;
 } Object;
 
 /* ---------------------------------------------------------------

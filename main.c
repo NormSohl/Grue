@@ -4,6 +4,7 @@
 #include "engine.h"
 #include "content.h"
 #include "content_adventure.h"
+#include "content_hooks_adventure.h"
 #include "io.h"
 
 int main(void) {
@@ -12,6 +13,7 @@ int main(void) {
     io_init();
     engine_init(&w);
     world_load_adventure(&w);
+    register_adventure_hooks(&w);
 
     engine_describe_room(&w, w.current_room);
     while (engine_turn(&w)) { }
