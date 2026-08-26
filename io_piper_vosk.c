@@ -35,6 +35,16 @@
  * under `voices/`; a fetched `third_party/vosk/libvosk.dylib` and a
  * model under `models/`) and are overridable via PIPER_BIN,
  * PIPER_VOICE_MODEL, and VOSK_MODEL_PATH for anywhere else this runs.
+ * GRUE_VOLUME scales playback (default 1.0; passed straight to
+ * afplay's -v).
+ *
+ * While there's no real content-authoring story yet (see CLAUDE.md's
+ * next steps - a generalized config interface is future work), this
+ * prints two debug aids no config toggle exists for yet: a live mic
+ * level meter while listening, and what Vosk actually recognized
+ * each turn. Remove/gate them behind a flag once that config layer
+ * exists; for now they're the only window into whether the voice
+ * pipeline is working at all.
  * ------------------------------------------------------------- */
 
 #define DEFAULT_PIPER_BIN   ".venv/bin/piper"
@@ -48,6 +58,14 @@ static const char *piper_bin(void) {
 static const char *piper_model(void) {
     const char *v = getenv("PIPER_VOICE_MODEL");
     return v ? v : DEFAULT_PIPER_MODEL;
+}
+
+static float playback_volume(void) {
+    const char *v = getenv("GRUE_VOLUME");
+    if (!v) return 1.0f;
+    char *end;
+    float f = strtof(v, &end);
+    return (end != v && f > 0.0f) ? f : 1.0f;
 }
 
 /* Runs argv[0], feeding it `input` on stdin (if non-NULL) and
@@ -189,7 +207,24 @@ static bool key_pressed(void) {
 typedef struct {
     atomic_bool done;
     atomic_bool got_final;
+    atomic_int  level; /* 0-100 peak amplitude of the most recent buffer */
 } CaptureState;
+
+#define METER_WIDTH 20
+
+/* Debug aid: a live "is the mic hearing anything" bar, redrawn in
+ * place on the same terminal line each poll. No config toggle for
+ * this exists yet - see this file's header comment. */
+static void render_mic_meter(int level) {
+    if (level > 100) level = 100;
+    if (level < 0) level = 0;
+    int filled = level * METER_WIDTH / 100;
+    char bar[METER_WIDTH + 1];
+    for (int i = 0; i < METER_WIDTH; i++) bar[i] = i < filled ? '#' : '.';
+    bar[METER_WIDTH] = '\0';
+    printf("\r[mic %s]", bar);
+    fflush(stdout);
+}
 
 /* Runs on CoreAudio's own capture thread. Feeds each buffer straight
  * into the recognizer; once it reports an utterance boundary (or
@@ -203,7 +238,15 @@ static void capture_callback(void *user_data, AudioQueueRef queue, AudioQueueBuf
     if (atomic_load(&state->done)) return;
 
     int n_samples = (int)(buffer->mAudioDataByteSize / sizeof(int16_t));
-    int is_final = vosk_recognizer_accept_waveform_s(vosk_rec, (const int16_t *)buffer->mAudioData, n_samples);
+    const int16_t *samples = (const int16_t *)buffer->mAudioData;
+    int32_t peak = 0; /* widened past int16_t range to avoid overflow negating INT16_MIN */
+    for (int i = 0; i < n_samples; i++) {
+        int32_t v = samples[i] < 0 ? -(int32_t)samples[i] : samples[i];
+        if (v > peak) peak = v;
+    }
+    atomic_store(&state->level, (int)(peak * 100 / 32767));
+
+    int is_final = vosk_recognizer_accept_waveform_s(vosk_rec, samples, n_samples);
     if (is_final) {
         atomic_store(&state->got_final, true);
         atomic_store(&state->done, true);
@@ -235,6 +278,7 @@ static bool capture_once(char *buf, int bufsize, bool *timed_out) {
     CaptureState state;
     atomic_init(&state.done, false);
     atomic_init(&state.got_final, false);
+    atomic_init(&state.level, 0);
 
     AudioQueueRef queue;
     if (AudioQueueNewInput(&fmt, capture_callback, &state, NULL, NULL, 0, &queue) != noErr)
@@ -247,7 +291,7 @@ static bool capture_once(char *buf, int bufsize, bool *timed_out) {
             AudioQueueEnqueueBuffer(queue, aq_buf, 0, NULL);
     }
 
-    printf("> ");
+    printf("> \n");
     fflush(stdout);
     usleep(LISTEN_COOLDOWN_US); /* let the last of our own speech clear before we listen */
     if (AudioQueueStart(queue, NULL) != noErr) {
@@ -259,10 +303,12 @@ static bool capture_once(char *buf, int bufsize, bool *timed_out) {
     double waited = 0;
     while (!atomic_load(&state.done) && waited < MAX_LISTEN_SECONDS) {
         if (key_pressed()) waited = 0; /* any key: give it more time */
+        render_mic_meter(atomic_load(&state.level));
         usleep(50000);
         waited += 0.05;
     }
     restore_stdin();
+    printf("\n"); /* move past the meter line */
     *timed_out = !atomic_load(&state.done);
     /* Timed out (player never paused): tell the callback to back off
      * and force a stop so we can flush whatever it heard so far. */
@@ -275,6 +321,7 @@ static bool capture_once(char *buf, int bufsize, bool *timed_out) {
                             : vosk_recognizer_final_result(vosk_rec);
     extract_text_field(json, buf, bufsize);
     for (char *p = buf; *p; p++) *p = (char)tolower((unsigned char)*p);
+    printf("[heard: \"%s\"]\n", buf); /* debug aid, see this file's header comment */
     return true;
 }
 
@@ -333,7 +380,9 @@ void io_speak(const char *text) {
     bool synthesized = run(piper_argv, text);
 
     if (synthesized) {
-        char *play_argv[] = { "afplay", wav_path, NULL };
+        char vol_str[32];
+        snprintf(vol_str, sizeof vol_str, "%.2f", playback_volume());
+        char *play_argv[] = { "afplay", "-v", vol_str, wav_path, NULL };
         run(play_argv, NULL);
     } else {
         printf("%s\n", text); /* Piper missing/misconfigured: fall back to print */

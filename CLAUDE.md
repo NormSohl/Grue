@@ -212,6 +212,14 @@ have. Try it and see how the accuracy/latency feels.
 4. Once audio round-trip feels good locally, revisit distribution
    (web frontend on Norm's VPS vs. native builds) — deferred until
    the core loop is proven.
+5. A minimal configuration interface, if/when the engine needs to
+   generalize beyond this one hard-coded content module for other
+   authors to script their own games against it. Explicitly deferred
+   by Norm - not started, no design yet. Until it exists, the debug
+   mic meter / recognized-text echo in `io_piper_vosk.c` and the
+   `GRUE_VOLUME` env var are the only "configuration" this project
+   has; don't build more knobs than that without this step happening
+   first.
 
 ## Build & test
 

@@ -132,6 +132,16 @@ under System Settings → Privacy & Security → Microphone) — grant it,
 or `io_listen()` will just hear silence and fall through to "I didn't
 catch that."
 
+### Debug output and volume
+
+There's no real configuration story yet (a generalized one is future
+work — see CLAUDE.md), so two debug aids are just always on for now:
+a live mic level meter while listening, and a `[heard: "..."]` line
+showing exactly what Vosk recognized each turn — the fastest way to
+tell "is my mic even picking anything up" from "it's picking things
+up but mishearing me." Playback volume is a `GRUE_VOLUME` environment
+variable (default `1.0`, passed straight to `afplay -v`).
+
 ## Build
 
 ```sh
