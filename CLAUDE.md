@@ -20,7 +20,14 @@ decisions, don't just produce code silently.
   STT) runs locally.
 - **Compiled, not scripted.** C (C11). No Python/Node runtime for the
   engine itself. Rust is acceptable for a component if a library
-  strongly favors it, but the core engine is C.
+  strongly favors it, but the core engine is C. Note: Piper's only
+  actively maintained distribution is now a Python package (the old
+  standalone C++ binaries are abandoned/broken on macOS), so
+  `io_piper_vosk.c` forks a Python process for TTS — that's an
+  external tool the engine never touches, same category as forking
+  `afplay` to play the WAV, not a runtime the engine depends on. Worth
+  knowing about since it's a real shift from the original plan of a
+  native Piper binary; revisit if a native option resurfaces.
 - **Free and unrestricted.** BSD-2-Clause license, matching
   open-adventure's own license. No paywalling, no usage restrictions,
   ever — this is a hard constraint on any contribution or dependency
@@ -59,7 +66,11 @@ engine.h / engine.c       — turn loop, generic verb handling (movement,
                             take/drop/look/inventory), ActionHook and
                             SpecialHook dispatch
 io.h                      — io_speak() / io_listen() — the only I/O boundary
-io_stdio.c                — current stub implementation of io.h (printf/scanf)
+io_stdio.c                — plain stdio implementation of io.h (printf/scanf);
+                            builds the `advent-text` target for fast iteration
+io_piper_vosk.c           — real io_speak() via Piper (forked as a subprocess)
+                            + afplay; io_listen() is still stdin until Vosk/
+                            mic capture is built (see its TODO). Default build.
 content.h / content.c     — small hand-written 4-room sample world
                             (kept for reference; not wired into main)
 content_adventure.h/.c    — full open-adventure world data. GENERATED —
@@ -99,6 +110,15 @@ original 4-room hand-built sample world still lives in `content.c`
 for reference. Builds clean with `-Wall -Wextra -std=c11`, no
 warnings.
 
+Speech OUTPUT is real as of `io_piper_vosk.c`: `./advent` speaks its
+narration aloud through a locally-installed Piper (see README's Voice
+plan for setup — a project-local venv + a downloaded voice model,
+neither checked in). Speech INPUT isn't yet: `io_listen()` still reads
+typed commands from stdin, same as `io_stdio.c` did — that's the
+`advent-text` build target's whole implementation, and also what
+`io_piper_vosk.c` falls back to for input until Vosk/mic capture (step
+3's other half) is built.
+
 ## Open items / do not forget
 
 - App name "Grue" is a working name only. Preliminary web research
@@ -136,9 +156,14 @@ warnings.
    passage/transport, and the troll bridge. The maze needed nothing
    (plain data). Not done, and not part of this step: scoring/hints/
    endgame, and the death simplifications noted in "Open items" above.
-3. Write `io_piper_vosk.c`: Piper subprocess or linked call for
-   `io_speak()`, native Vosk C API for `io_listen()`. This replaces
-   `io_stdio.c` in the Makefile; no other files should need changes.
+3. Write `io_piper_vosk.c`: Piper subprocess for `io_speak()` (done -
+   see "Current state"), native Vosk C API + microphone capture for
+   `io_listen()` (not done - no recording CLI tool is available on
+   the dev Mac and no Homebrew either, so this needs native CoreAudio
+   AudioQueue capture written in C, not a shelled-out recorder).
+   `io_piper_vosk.c` replaces `io_stdio.c` as the default Makefile
+   target; `make advent-text` keeps the old stdio build around for
+   fast scripted smoke tests that don't want to pay for real audio.
 4. Once audio round-trip feels good locally, revisit distribution
    (web frontend on Norm's VPS vs. native builds) — deferred until
    the core loop is proven.
@@ -146,14 +171,17 @@ warnings.
 ## Build & test
 
 ```sh
-make          # builds ./advent
-./advent      # play via stdio (temporary, pre-audio)
+make              # builds ./advent (real Piper speech output; see README's Audio setup)
+make advent-text  # builds ./advent-text (plain stdio, no audio dependency)
 make clean
 ```
 
-No test suite yet. Smoke-test via scripted stdin, e.g.:
+No test suite yet. Use `advent-text` for scripted smoke tests —
+`advent` really synthesizes and plays each line, so a scripted run
+takes real wall-clock time (audio playback is synchronous) instead of
+running instantly:
 ```sh
-printf "look\nenter\ntake lamp\ntake keys\nwest\nsouth\nsouth\ninventory\nquit\n" | ./advent
+printf "look\nenter\ntake lamp\ntake keys\nwest\nsouth\nsouth\ninventory\nquit\n" | ./advent-text
 ```
 
 ## Style notes

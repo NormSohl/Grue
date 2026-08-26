@@ -1,2 +1,8 @@
 *.o
 advent
+advent-text
+
+# Piper TTS setup (see README's Voice plan) - fetched locally, not
+# vendored: a venv and a ~60MB voice model don't belong in git.
+.venv/
+voices/

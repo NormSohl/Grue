@@ -16,13 +16,17 @@ classic interactive fiction, modern local voice I/O on top.
 ## Status
 
 The engine now loads a full mechanical port of open-adventure's world
-data (185 locations, 69 objects, all motion/action vocabulary) and
-runs it over stdio — see `content_adventure.c` (generated; don't
-hand-edit, see `tools/port_adventure.py`) and "Adventure content
-port" below for what is and isn't covered yet. The original 4-room
-hand-written sample world is still in `content.c` for reference but
-isn't wired into `main` by default. No audio yet — see `io.h` /
-`io_stdio.c`.
+data (185 locations, 69 objects, all motion/action vocabulary) — see
+`content_adventure.c` (generated; don't hand-edit, see
+`tools/port_adventure.py`) and "Adventure content port" below for
+what is and isn't covered yet. The original 4-room hand-written
+sample world is still in `content.c` for reference but isn't wired
+into `main` by default.
+
+Speech output is real: `./advent` speaks its narration aloud through
+Piper (see "Voice plan" below for setup). Speech input isn't yet —
+`io_listen()` still reads typed commands from stdin while the Vosk/
+microphone side gets built; see `io_piper_vosk.c`'s TODO.
 
 ### Adventure content port
 
@@ -59,18 +63,48 @@ name check — do both before any public launch or store listing.
 
 ## Voice plan
 
-- **TTS**: [Piper](https://github.com/rhasspy/piper), UK English voice.
-- **STT**: [Vosk](https://alphacephei.com/vosk/), native C API.
+- **TTS**: [Piper](https://github.com/OHF-Voice/piper1-gpl), UK
+  English voice (`en_GB-alan-medium`). Piper's only actively
+  maintained distribution is a Python package now — the old
+  standalone C++ binary releases are abandoned and broken on macOS —
+  so `io_speak()` shells out to a `piper` installed in a project-local
+  venv, not a native binary. The engine itself still never touches
+  Python; this is an external tool `io_piper_vosk.c` forks, same as
+  it forks `afplay` to play the resulting WAV.
+- **STT**: [Vosk](https://alphacephei.com/vosk/), native C API - not
+  built yet. `io_listen()` reads stdin in the meantime.
 - Both swap in behind the `io_speak()` / `io_listen()` boundary in
-  `io.h` — nothing in the engine or content talks to stdio directly
-  by design, so `io_stdio.c` can be replaced by an
-  `io_piper_vosk.c` without touching engine or content code.
+  `io.h` — nothing in the engine or content talks to stdio or a
+  subprocess directly by design, so `io_stdio.c` could be replaced by
+  `io_piper_vosk.c` (now the default) without touching engine or
+  content code.
+
+### Audio setup
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install piper-tts
+
+mkdir -p voices
+curl -L -o voices/en_GB-alan-medium.onnx \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx
+curl -L -o voices/en_GB-alan-medium.onnx.json \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json
+```
+
+Neither is checked in (see `.gitignore`) — a venv and a ~60MB model
+don't belong in git. `io_piper_vosk.c` looks for them at
+`.venv/bin/piper` and `voices/en_GB-alan-medium.onnx` relative to the
+working directory by default; override with the `PIPER_BIN` and
+`PIPER_VOICE_MODEL` environment variables for any other layout. If
+Piper isn't found or fails, `io_speak()` falls back to printing the
+line instead of going silent.
 
 ## Build
 
 ```sh
-make
-./advent
+make            # ./advent   - real speech output via Piper (see Audio setup)
+make advent-text # ./advent-text - plain stdio, no audio dependency, for fast iteration
 ```
 
 Try: `look`, `enter`, `take lamp`, `take keys`, `west`, `south`,
