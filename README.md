@@ -152,10 +152,61 @@ make advent-text # ./advent-text - plain stdio, no audio dependency, for fast it
 Try: `look`, `enter`, `take lamp`, `take keys`, `west`, `south`,
 `south`, `inventory`, `quit`.
 
+## Web build
+
+The same C engine compiled to WebAssembly, with speech generated live
+in the browser by Kokoro-82M (voice `bm_george`). Everything is served
+from one origin: no CDN, no Hugging Face, no network needed once
+loaded.
+
+```sh
+# once: Emscripten (https://emscripten.org/docs/getting_started/), then
+(cd web && npm install --ignore-scripts && npm run bundle)
+tools/fetch_kokoro_model.sh          # ~160MB, pinned revision
+
+make web                             # -> build/web (static site)
+tools/serve_web.py                   # http://localhost:8000/
+```
+
+How it fits together:
+
+- `io_web.c` implements `io.h` by awaiting JavaScript promises.
+  Emscripten's Asyncify suspends the C stack while a line plays or the
+  player types, so `engine.c` keeps its blocking turn loop unchanged.
+- `web/app.js` owns playback (Web Audio) and input. Each line is split
+  into sentences: the first plays while later ones are generated.
+  Typing a command while the game talks silences the rest of that turn.
+- `web/tts-worker.js` runs Kokoro in a Web Worker. It uses a bundle of
+  kokoro-js + transformers.js built from source (`npm run bundle`) so
+  the ONNX runtime's thread count and local-only model loading can be
+  set.
+- The server must send `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Embedder-Policy: require-corp`, or the ONNX runtime
+  falls back to one thread (about 3x slower). `tools/serve_web.py`
+  does; the production server needs the same.
+
+Measured in headless Chromium on a 4-core cloud VM: about 1-4 s from a
+command to the first sound, median ~1.6 s, after a ~6 s model load.
+`?threads=N` and `?dtype=fp16|fp32|q8` on the page URL change the
+synthesis settings without a rebuild. The fp16 model is the default
+because the runtime is slow at int8 math: q8 was 2.5x slower.
+
 ## License
 
 BSD 2-Clause. See `LICENSE`. Free for anyone to use, modify, and
 redistribute, with no restrictions — that's the intent, not just
-the license default. Vosk (linked at build time) is Apache-2.0;
-Piper and its voice models are MIT-family/permissive — none of this
-project's own dependencies carry copyleft or usage restrictions.
+the license default.
+
+Third-party pieces, none of them vendored in this repo:
+
+- Vosk (linked by the Mac build) and Kokoro-82M's weights, kokoro-js,
+  transformers.js (the web build) are Apache-2.0; ONNX Runtime Web is
+  MIT.
+- **Copyleft:** the web build's speech bundle includes eSpeak NG
+  (GPL-3.0-or-later), compiled into the `phonemizer` package that
+  kokoro-js uses to turn words into phonemes. The package metadata says
+  Apache-2.0, but the code inside it is GPL. Piper, forked by the Mac
+  build, is GPL-3.0 as well (`piper1-gpl`). Neither restricts
+  anyone's use of the game, and Grue's own code stays BSD, but a
+  published web build has to offer the eSpeak NG source. Swapping in a
+  dictionary-based phonemizer would remove it; not done yet.

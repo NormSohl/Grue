@@ -1,0 +1,16 @@
+{
+  "name": "grue-web",
+  "private": true,
+  "description": "Browser front end for Grue. Only used to vendor pinned copies of the speech libraries into build/web; nothing here runs on a server.",
+  "license": "BSD-2-Clause",
+  "dependencies": {
+    "@huggingface/transformers": "3.5.1",
+    "kokoro-js": "1.2.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.4"
+  },
+  "scripts": {
+    "bundle": "esbuild src/tts-lib.js --bundle --format=esm --platform=browser --minify --outfile=vendor/tts-lib.js --alias:path=./src/empty --alias:fs/promises=./src/empty --external:onnxruntime-node --external:sharp --log-level=warning"
+  }
+}
