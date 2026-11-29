@@ -354,12 +354,16 @@ async function loadRecognizer() {
 // words back ("zazi" -> "xyzzy"), longest first. Articles are left for
 // the engine's parser, which skips them for typed input too.
 function commandFromSpeech(text) {
-  let t = text.split(/\s+/).filter((w) => w && w !== "[unk]").join(" ");
+  const fillers = new Set(vosk.grammar.fillers || []);
+  let t = text.split(/\s+/).filter((w) => w && w !== "[unk]" && !fillers.has(w)).join(" ");
   const aliases = Object.entries(vosk.grammar.aliases).sort((a, b) => b[0].length - a[0].length);
   for (const [spoken, cmd] of aliases) {
     t = t.replace(new RegExp(`\\b${spoken}\\b`, "g"), cmd);
   }
-  return t.trim();
+  t = t.trim();
+  // Whole-utterance aliases: a bare "lock" is a misheard "look" (you
+  // can't lock nothing), but "lock grate" means what it says.
+  return vosk.grammar.whole?.[t] ?? t;
 }
 
 function chime() {

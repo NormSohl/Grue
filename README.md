@@ -208,7 +208,9 @@ restriction is what makes single-word commands work at all: open
 dictation hears "enter" as "m too". Words outside the grammar come back
 as `[unk]` and are dropped; `web/speech-aliases.json` maps spoken
 stand-ins for Adventure's non-English words back ("zazi" -> xyzzy,
-"plug" -> plugh, "northeast" -> ne). The mic opens only after the game
+"plug" -> plugh, "northeast" -> ne), plus whole-utterance aliases (a
+bare "lock" is a misheard "look") and fillers dropped before the engine
+sees them ("look around", "north please"). The mic opens only after the game
 stops talking, with a rising chime as the "your turn" cue.
 `tools/test_speech.py` checks recognition without a microphone by
 speaking commands with the TTS voices: 30-34 of 35 with the grammar.

@@ -126,7 +126,8 @@ def main():
     words |= {"the", "a", "an"}
     # Front-end controls ("repeat", "sleep"): handled by web/app.js, not
     # the engine, but they still have to be hearable.
-    controls = json.load(open(os.path.join(ROOT, "web", "speech-aliases.json"))).get("controls", [])
+    extra = json.load(open(os.path.join(ROOT, "web", "speech-aliases.json")))
+    controls = extra.get("controls", []) + extra.get("fillers", [])
     for w in controls:
         if w not in lexicon:
             sys.exit(f"control word {w!r} is not in the model's vocabulary")
@@ -144,7 +145,9 @@ def main():
 
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
-        json.dump({"words": sorted(words) + ["[unk]"], "aliases": aliases}, f, indent=0)
+        whole = json.load(open(os.path.join(ROOT, "web", "speech-aliases.json"))).get("whole", {})
+        json.dump({"words": sorted(words) + ["[unk]"], "aliases": aliases, "whole": whole,
+                   "fillers": extra.get("fillers", [])}, f, indent=0)
     print(f"{len(words)} words, {len(aliases)} aliases -> {out}")
 
 

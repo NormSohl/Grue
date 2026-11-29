@@ -230,9 +230,11 @@ static void split_command(const char *line, char *verb_word, char *noun_word) {
 /* "go north", "walk south": a verb that moved nobody, followed by a
  * word that would. Tried only after hooks and the verb's own exits, so
  * content can still give "go" (or anything) a meaning of its own, and
- * never for the built-in take/drop, so "take north" stays nonsense. */
+ * never for the engine's built-in verbs: "take north" stays nonsense,
+ * and "look road" (a misheard "look around") must not walk anywhere. */
 static bool try_verb_then_direction(World *w, Verb *v, const char *noun_word) {
-    if (!noun_word[0] || verb_is(v, "take") || verb_is(v, "drop")) return false;
+    if (!noun_word[0] || verb_is(v, "take") || verb_is(v, "drop") ||
+        verb_is(v, "look") || verb_is(v, "inventory")) return false;
     VerbId dir = parse_verb(w, noun_word);
     return dir != -1 && try_movement(w, dir);
 }
