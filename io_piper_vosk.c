@@ -366,6 +366,11 @@ void io_shutdown(void) {
     if (vosk_model) vosk_model_free(vosk_model);
 }
 
+/* Saving between runs isn't wired up on the Mac build yet (the web
+ * build is the one people play); every run starts afresh. */
+void io_save_state(const char *text) { (void)text; }
+bool io_load_state(char *buf, int bufsize) { (void)buf; (void)bufsize; return false; }
+
 /* No suggestion list on the Mac build: it has no screen to show one. */
 void io_suggest(const char *const *items, int n) { (void)items; (void)n; }
 

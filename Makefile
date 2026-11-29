@@ -15,7 +15,7 @@ SCRIPTS_C = build/content_scripts.c
 LUA_SRCS = $(wildcard third_party/lua/*.c)
 LDLIBS = -lm   # Lua's math library (implicit on macOS, needed on Linux)
 
-ENGINE_SRCS = engine.c world.c script.c $(LUA_SRCS)
+ENGINE_SRCS = engine.c world.c script.c save.c $(LUA_SRCS)
 CORE_SRCS = main.c $(ENGINE_SRCS) content.c content_adventure.c content_hooks_adventure.c \
             content_intro_adventure.c $(SCRIPTS_C)
 

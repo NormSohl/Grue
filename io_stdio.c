@@ -14,6 +14,11 @@ void io_speak(const char *text) {
     printf("%s\n", text);
 }
 
+/* Nothing saved between runs: scripted smoke tests rely on every run
+ * starting from the beginning. */
+void io_save_state(const char *text) { (void)text; }
+bool io_load_state(char *buf, int bufsize) { (void)buf; (void)bufsize; return false; }
+
 /* No suggestion list in a terminal: the transcript is the interface. */
 void io_suggest(const char *const *items, int n) { (void)items; (void)n; }
 

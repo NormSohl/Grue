@@ -57,4 +57,15 @@ bool engine_turn(World *w);
  * whether it's been visited) and any non-scenery objects in it. */
 void engine_describe_room(World *w, RoomId id);
 
+/* ---- saving a game in progress (save.c) ----
+ * engine_save() writes the parts of the World that change in play as
+ * short text; engine_restore() reads it back, or returns false and
+ * leaves the World untouched if it doesn't fit this content. State a
+ * content module keeps outside the World (static arrays in a hook
+ * file) is registered once so it travels with the save. Lua scripts
+ * should keep anything that must survive in object states and flags. */
+void engine_register_saved(const char *name, void *data, size_t size);
+bool engine_save(const World *w, char *buf, size_t cap);
+bool engine_restore(World *w, const char *text);
+
 #endif /* ENGINE_H */

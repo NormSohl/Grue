@@ -314,6 +314,9 @@ static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
 }
 
 void register_adventure_hooks(World *w) {
+    /* The dwarves' positions live here rather than in the World, so
+     * they're registered to travel with a saved game (save.c). */
+    engine_register_saved("dwarves", dwarf, sizeof dwarf);
     for (int i = 0; i < N_DWARVES; i++) {
         dwarf[i].loc = dwarf_start[i];
         dwarf[i].oldloc = dwarf_start[i];

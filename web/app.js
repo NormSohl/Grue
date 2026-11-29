@@ -901,6 +901,34 @@ function micUnavailable(why) {
   setDialog(true);
 }
 
+// ---- saved game -------------------------------------------------------------
+// The engine saves at the start of every turn (io_save_state in io.h);
+// it lives in this browser's storage, so closing the page, a locked
+// phone or a call loses at most the command being spoken. Best effort:
+// in a private window storage may be unavailable, and then every visit
+// starts afresh.
+const SAVE_KEY = "grue.save.adventure";
+function saveState(text) {
+  try { if (text) localStorage.setItem(SAVE_KEY, text); else localStorage.removeItem(SAVE_KEY); } catch {}
+}
+function loadState() {
+  try { return localStorage.getItem(SAVE_KEY); } catch { return null; }
+}
+
+// "Start over" asks for a second tap rather than a dialog (the page
+// can't rely on one), then forgets the saved game and reloads.
+const startOver = $("start-over");
+let startOverArmed = null;
+startOver.addEventListener("click", () => {
+  if (!startOverArmed) {
+    startOver.textContent = "Tap again to start over";
+    startOverArmed = setTimeout(() => { startOver.textContent = "Start over"; startOverArmed = null; }, 4000);
+    return;
+  }
+  saveState("");
+  location.reload();
+});
+
 // ---- transcript (the dialog) ---------------------------------------------
 // Always recorded, shown only with "Show dialog" on.
 function line(text, kind) {
@@ -945,6 +973,8 @@ $("begin").addEventListener("click", async () => {
       speak,
       listen,
       suggest,
+      saveState,
+      loadState,
       ended: () => {
         note("The game has ended. Reload to play again.");
         form.hidden = true;

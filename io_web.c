@@ -49,6 +49,19 @@ EM_JS(void, web_suggest, (const char *const *items, int n), {
     Module.grue.suggest(list);
 });
 
+/* The saved game lives in the browser's localStorage, via web/app.js. */
+EM_JS(void, web_save_state, (const char *text), {
+    Module.grue.saveState(UTF8ToString(text));
+});
+EM_JS(int, web_load_state, (char *buf, int bufsize), {
+    const s = Module.grue.loadState();
+    if (!s) return 0;
+    stringToUTF8(s, buf, bufsize);
+    return 1;
+});
+void io_save_state(const char *text) { web_save_state(text); }
+bool io_load_state(char *buf, int bufsize) { return web_load_state(buf, bufsize); }
+
 void io_init(void) { /* JS side is set up before main() runs */ }
 void io_suggest(const char *const *items, int n) { web_suggest(items, n); }
 void io_shutdown(void) { web_ended(); }

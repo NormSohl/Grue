@@ -340,6 +340,15 @@ static void offer_suggestions(World *w) {
     io_suggest(items, n);
 }
 
+/* Save at the start of every turn, so closing the page (or a locked
+ * phone, a call) loses at most the command being spoken. Not while a
+ * script waits on an answer: a paused coroutine can't be saved, so the
+ * save from the turn before stands. */
+static void autosave(World *w) {
+    static char buf[32768];
+    if (!script_waiting() && engine_save(w, buf, sizeof buf)) io_save_state(buf);
+}
+
 bool engine_turn(World *w) {
     /* A forced room (pit falls, magic-word landing spots, ...) offers
      * no real choice, so - matching open-adventure - we don't even
@@ -353,6 +362,7 @@ bool engine_turn(World *w) {
     }
 
     offer_suggestions(w);
+    autosave(w);
     char line[MAX_TEXT_LEN];
     if (!io_listen(line, sizeof line)) return false;
 

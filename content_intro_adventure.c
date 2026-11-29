@@ -36,6 +36,11 @@ void adventure_intro(void) {
     io_speak("Good luck. And mind the dwarves.");
 }
 
+void adventure_welcome_back(void) {
+    io_speak("Welcome back to Grue. You are where you left off.");
+    io_speak("Say help to hear how to play again.");
+}
+
 void adventure_instructions(void) {
     io_speak("Here is how to play.");
     io_speak("I will tell you where you are and what you can see. When I "

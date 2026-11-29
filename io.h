@@ -42,4 +42,13 @@ bool io_listen(char *buf, int bufsize);
  * Backends that show no such list implement this as a no-op. */
 void io_suggest(const char *const *items, int n);
 
+/* Optional: keep a saved game (engine_save()'s text) somewhere that
+ * outlives this run - the browser's storage, a file - and give it back
+ * next time. The engine saves at the start of every turn; an empty
+ * text means "no game in progress" (it ended). io_load_state() returns
+ * false if there's nothing saved. Backends with nowhere to keep it
+ * implement both as no-ops. */
+void io_save_state(const char *text);
+bool io_load_state(char *buf, int bufsize);
+
 #endif /* IO_H */
