@@ -6,8 +6,9 @@ CFLAGS += -Ibuild -I.
 # Game logic in Lua (script.h): the engine side is script.c, the
 # scripts are content, compiled into the binary as C strings so every
 # build (native, web, a future iOS app) loads them the same way. Order
-# matters: the generated names first, then the actions that use them.
-SCRIPTS = content_adventure_names.lua content_adventure.lua
+# matters: the generated names first, then the world itself (rooms,
+# objects, exits - script_world.c), then the actions that play on it.
+SCRIPTS = content_adventure_names.lua content_adventure_world.lua content_adventure.lua
 SCRIPTS_C = build/content_scripts.c
 
 # Lua 5.4 itself (third_party/lua, MIT): core + the safe libraries only.
@@ -15,8 +16,8 @@ SCRIPTS_C = build/content_scripts.c
 LUA_SRCS = $(wildcard third_party/lua/*.c)
 LDLIBS = -lm   # Lua's math library (implicit on macOS, needed on Linux)
 
-ENGINE_SRCS = engine.c world.c script.c save.c $(LUA_SRCS)
-CORE_SRCS = main.c $(ENGINE_SRCS) content.c content_adventure.c content_hooks_adventure.c \
+ENGINE_SRCS = engine.c world.c script.c script_world.c save.c $(LUA_SRCS)
+CORE_SRCS = main.c $(ENGINE_SRCS) content.c content_hooks_adventure.c \
             content_intro_adventure.c $(SCRIPTS_C)
 
 $(SCRIPTS_C): $(SCRIPTS) tools/embed_scripts.py
@@ -25,7 +26,7 @@ $(SCRIPTS_C): $(SCRIPTS) tools/embed_scripts.py
 # The speech/vocabulary dumper the narration and grammar tools run
 # (tools/render_narration.py, tools/make_grammar.py): it loads the real
 # World and its scripts, so it's built like the game.
-build/dump_speech: tools/dump_speech.c $(ENGINE_SRCS) content_adventure.c $(SCRIPTS_C) io_stdio.c
+build/dump_speech: tools/dump_speech.c $(ENGINE_SRCS) $(SCRIPTS_C) io_stdio.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
 # Default build: real audio I/O - Piper (a subprocess) for speech

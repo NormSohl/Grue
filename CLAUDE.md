@@ -55,8 +55,9 @@ decisions, don't just produce code silently.
 - **Engine/content separation is load-bearing.** The engine
   (`engine.c`, `world.c`, `engine.h`, `world.h`) must not contain
   anything specific to Adventure or any other single game. Game-
-  specific data goes in a content loader (see `content.c`,
-  `content_adventure.c`). Game-specific *logic* that can't be
+  specific data goes in a world file (`content_adventure_world.lua`,
+  Lua table constructors read by the game-agnostic `script_world.c`;
+  `content.c` is the old hand-built C equivalent). Game-specific *logic* that can't be
   expressed as data goes in hook functions registered with the
   engine — `ActionHook` for a verb+object+room combination (see
   `hook_unlock_grate` in `content.c`, or `hook_throw` in
@@ -114,8 +115,14 @@ content_intro_adventure.h/.c — spoken welcome, credits (Crowther, Woods,
                             Raymond's open-adventure), Norm's dedication,
                             and how-to-play; "help" replays the how-to via
                             hook_help, then the original game's advice
-content_adventure.h/.c    — full open-adventure world data. GENERATED —
-                            see tools/port_adventure.py, do not hand-edit
+content_adventure_world.lua — the world as data (since 2026-11-29): every
+                            Verb, Room, Object (+ states), Message and Travel
+                            rule, as Lua table constructors. GENERATED from
+                            adventure.yaml by tools/port_adventure.py; the
+                            format is what a hand-written game would use
+content_adventure.h       — GENERATED: LOC_/OBJ_/VERB_/MSG_ enums + state
+                            labels for the C hooks; the world file checks
+                            every id against these as it loads
 content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
                             dwarves/pirate (TurnHook), plover passage,
                             plover transport, troll bridge (SpecialHook),
@@ -126,8 +133,9 @@ content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
                             LOC_/OBJ_/VERB_/MSG_ ids and object-state
                             names content_adventure.h exposes.
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
-                            content_adventure.* pair above. Not part of
-                            the build; re-run by hand if the YAML changes
+                            world file, content_adventure.h and
+                            content_adventure_names.lua. Not part of the
+                            build; re-run by hand if the YAML changes
 tools/dump_speech.c, render_narration.py — pre-rendered clip bank
                             (every line io_speak() can say, keyed by FNV-1a
                             64 of the exact string; web/app.js hashes the
@@ -151,17 +159,24 @@ script.h / script.c       — engine side of Lua scripting (game-agnostic): the
                             world API scripts get (say/ask, here/carrying,
                             state/set_state, move/travel, on(verb, obj, fn)),
                             coroutine-based ask() for two-turn exchanges,
-                            only safe Lua libs (no io/os/package/debug)
+                            only safe Lua libs (no io/os/package/debug);
+                            undefined ALL_CAPS names are errors (typos)
+script_world.h / .c       — the world-definition constructors (Verb, Room,
+                            Object, Message, Travel, Start), game-agnostic,
+                            over world.c's world_add_*(); errors give
+                            file:line, and a load failure stops the game
+                            (and the web build, via dump_speech)
 content_adventure.lua     — Adventure's puzzle actions in Lua: grate, lamp,
                             bird/snake, rod/fissure bridge, bottle/plant/
                             door, dragon (ask "bare hands?")
-content_adventure_names.lua — GENERATED with content_adventure.* by
+content_adventure_names.lua — GENERATED with the world file by
                             port_adventure.py: the same LOC_/OBJ_/VERB_/MSG_
                             ids and state labels for Lua, + LIQUID rooms
 tools/embed_scripts.py    — compiles the .lua files into build/content_scripts.c
 third_party/lua           — vendored Lua 5.4.7 core + safe libs (MIT)
-main.c                    — wires io_init → engine_init → content load →
-                            hook registration → script_init → turn loop
+main.c                    — wires io_init → engine_init → script_init (loads
+                            names, world, actions) → hook registration →
+                            restore or intro → turn loop
 ```
 
 ## Current state
@@ -275,7 +290,9 @@ have. Try it and see how the accuracy/latency feels.
 
 1. ~~Port open-adventure's YAML room/object/motion data into~~
    ~~`content.c`-style loader calls~~ — done via
-   `tools/port_adventure.py` -> `content_adventure.c`.
+   `tools/port_adventure.py` -> `content_adventure.c` (since
+   2026-11-29, `content_adventure_world.lua`: the world is a data
+   file; regression-checked byte-identical in everything it says).
 2. ~~Identify and implement the handful of Adventure puzzles that~~
    ~~need real hook logic~~ — done via `content_hooks_adventure.c`:
    dwarves' movement/attacks, the pirate's robbery, the plover

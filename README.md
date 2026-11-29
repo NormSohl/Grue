@@ -17,8 +17,8 @@ classic interactive fiction, modern local voice I/O on top.
 
 The engine now loads a full mechanical port of open-adventure's world
 data (185 locations, 69 objects, all motion/action vocabulary) — see
-`content_adventure.c` (generated; don't hand-edit, see
-`tools/port_adventure.py`) and "Adventure content port" below for
+`content_adventure_world.lua` (the world as a data file - rooms,
+objects, exits; generated, see `tools/port_adventure.py`) and "Adventure content port" below for
 what is and isn't covered yet. The original 4-room hand-written
 sample world is still in `content.c` for reference but isn't wired
 into `main` by default.
@@ -33,10 +33,32 @@ model isn't set up.
 
 `tools/port_adventure.py` reads `third_party/open-adventure/adventure.yaml`
 (vendored from [open-adventure](https://gitlab.com/esr/open-adventure),
-BSD-2-Clause) and generates `content_adventure.c`/`.h`. Re-run it if
-that YAML is ever updated; its output is checked in and read/edited
-like any other source file otherwise (in practice: don't hand-edit,
-regenerate instead).
+BSD-2-Clause) and generates `content_adventure_world.lua` (the world),
+`content_adventure_names.lua` and `content_adventure.h` (the same ids
+for Lua and C). Re-run it if that YAML is ever updated; its output is
+checked in (in practice: don't hand-edit, regenerate instead).
+
+The world file is plain Lua table constructors, loaded at startup by
+`script_world.c` and compiled into the binary like the other scripts:
+
+```lua
+Room { "LOC_START", long = [[You are standing at the end of a road ...]],
+  short = "You're in front of building.", lit = true }
+Object { "OBJ_LAMP", words = { "lamp", "lante" }, at = LOC_BUILDING,
+  states = {
+    { "LAMP_DARK", desc = "There is a shiny brass lamp nearby.", change = "Your lamp is now off." },
+    { "LAMP_BRIGHT", desc = "There is a lamp shining nearby.", change = "Your lamp is now on." },
+  } }
+Travel { LOC_START,
+  { VERB_MOT_2, VERB_WEST, VERB_UP, go = LOC_HILL },
+  { VERB_ENTER, VERB_MOT_12, VERB_INSIDE, VERB_EAST, go = LOC_BUILDING },
+}
+```
+
+A rule's condition is one of `pct = 35`, `carry = OBJ_X`, `with = OBJ_X`,
+`unless = { OBJ_X, STATE }` (plus `nodwarves = true`); its action one of
+`go = LOC_X`, `say = MSG_X`, `special = n` (a C SpecialHook). A rule with
+no verbs fires whatever is said, and makes the room forced.
 
 Ported: room descriptions, the LIT/DEEP/NOARRR/NOBACK flags, full
 travel rules (including open-adventure's `pct`/`carry`/`with`/

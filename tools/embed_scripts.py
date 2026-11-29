@@ -15,7 +15,7 @@ import os, sys
 def c_string(text):
     out = []
     for line in text.splitlines(keepends=True):
-        esc = line.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
+        esc = line.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t").replace("?", "\\?")
         out.append(f'    "{esc}"')
     return "\n".join(out) or '    ""'
 

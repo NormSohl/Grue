@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "script.h"
+#include "script_world.h"
 #include "engine.h"
 #include "io.h"
 #include "third_party/lua/lua.h"
@@ -174,7 +175,15 @@ static int l_on(lua_State *s) {
  * every action as a coroutine, parks it when it yields, and resumes it
  * with the player's next line. */
 static const char *PRELUDE =
-    "function ask(question) say(question) return coroutine.yield() end\n";
+    "function ask(question) say(question) return coroutine.yield() end\n"
+    /* Names in capitals (LOC_HILL, OBJ_LAMP, LAMP_DARK) are ids. Reading
+     * one that was never defined is a typo, so say so - otherwise it's
+     * a silent nil and the error surfaces somewhere confusing. */
+    "setmetatable(_G, { __index = function(_, k)\n"
+    "  if type(k) == 'string' and k:match('^%u[%u%d_]*$') then\n"
+    "    error('unknown name ' .. k, 2)\n"
+    "  end\n"
+    "end })\n";
 
 static const luaL_Reg API[] = {
     { "say", l_say }, { "carrying", l_carrying }, { "at", l_at }, { "here", l_here },
@@ -203,13 +212,14 @@ static void open_safe_libs(lua_State *s) {
     lua_pushnil(s); lua_setglobal(s, "loadfile");
 }
 
-static void report(const char *what) {
-    fprintf(stderr, "script error (%s): %s\n", what, lua_tostring(L, -1));
+static void report(void) {
+    fprintf(stderr, "script error: %s\n", lua_tostring(L, -1));
     lua_pop(L, 1);
 }
 
-void script_init(World *w, const char *const *names, const char *const *sources, int n) {
+bool script_init(World *w, const char *const *names, const char *const *sources, int n) {
     world = w;
+    world_reset(w);
     L = luaL_newstate();
     open_safe_libs(L);
     lua_newtable(L);
@@ -219,11 +229,20 @@ void script_init(World *w, const char *const *names, const char *const *sources,
     lua_pushglobaltable(L);
     luaL_setfuncs(L, API, 0);
     lua_pop(L, 1);
-    if (luaL_dostring(L, PRELUDE) != LUA_OK) report("prelude");
-    for (int i = 0; i < n; i++)
-        if (luaL_loadbuffer(L, sources[i], strlen(sources[i]), names[i]) != LUA_OK ||
-            lua_pcall(L, 0, 0, 0) != LUA_OK)
-            report(names[i]);
+    script_world_open(L, w);
+    bool ok = luaL_dostring(L, PRELUDE) == LUA_OK;
+    if (!ok) report();
+    /* Stop at the first script that fails: the ones after it build on
+     * it (the actions need the world), so carrying on only buries the
+     * real error under consequences of it. */
+    for (int i = 0; i < n && ok; i++) {
+        char chunk[128];
+        snprintf(chunk, sizeof chunk, "@%s", names[i]);  /* "@": errors say file:line */
+        ok = luaL_loadbuffer(L, sources[i], strlen(sources[i]), chunk) == LUA_OK &&
+             lua_pcall(L, 0, 0, 0) == LUA_OK;
+        if (!ok) report();
+    }
+    return ok;
 }
 
 /* Resume co with nargs values on its stack. A yield parks it for

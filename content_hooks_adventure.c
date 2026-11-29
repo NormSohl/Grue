@@ -9,7 +9,7 @@
 
 /* ---------------------------------------------------------------
  * Hand-written puzzle logic for the open-adventure content ported
- * by tools/port_adventure.py. Unlike content_adventure.c, this file
+ * by tools/port_adventure.py. Unlike the generated files, this file
  * is never regenerated - it's ordinary source, free to reference
  * the generated location, object, verb, and message ids (and
  * object state names) from content_adventure.h directly.

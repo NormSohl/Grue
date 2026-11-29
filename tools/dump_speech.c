@@ -122,8 +122,10 @@ static void emit_commands(World *w) {
 int main(int argc, char **argv) {
     static World w;  /* ~2MB: keep it off the stack */
     engine_init(&w);
-    world_load_adventure(&w);
-    script_init(&w, content_script_names, content_scripts, content_script_count);
+    /* Failing here fails the build (make web runs this), so a broken
+     * world or script is caught before it is ever deployed. */
+    if (!script_init(&w, content_script_names, content_scripts, content_script_count))
+        return 1;
 
     if (argc > 1 && strcmp(argv[1], "--vocab") == 0) {
         emit_vocab(&w);

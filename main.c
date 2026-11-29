@@ -1,9 +1,9 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include "world.h"
 #include "engine.h"
 #include "content.h"
-#include "content_adventure.h"
 #include "content_hooks_adventure.h"
 #include "content_intro_adventure.h"
 #include "content_scripts.h"
@@ -15,9 +15,13 @@ int main(void) {
     srand((unsigned)time(NULL)); /* travel rules can roll percentage chances */
     io_init();
     engine_init(&w);
-    world_load_adventure(&w);
+    /* The world is data (content_adventure_world.lua): loading the
+     * scripts builds it, then the C hooks attach to it. */
+    if (!script_init(&w, content_script_names, content_scripts, content_script_count)) {
+        fprintf(stderr, "advent: the game's scripts failed to load (see above)\n");
+        return 1;
+    }
     register_adventure_hooks(&w);
-    script_init(&w, content_script_names, content_scripts, content_script_count);
 
     /* A game in progress (io_load_state: the browser keeps one, saved at
      * the start of every turn) picks up where it was, with a short

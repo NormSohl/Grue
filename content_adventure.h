@@ -11,10 +11,8 @@
  * hook file (e.g. content_hooks_adventure.c) uses to refer to
  * specific rooms/objects/verbs/messages/states by their
  * original open-adventure name instead of a magic number -
- * exactly the id->name mapping content_adventure.c itself
- * uses when it calls add_room()/add_object()/etc. */
-
-void world_load_adventure(World *w);
+ * exactly the numbering content_adventure_world.lua defines
+ * them in (it checks each one as it loads). */
 
 enum {
     LOC_NOWHERE,

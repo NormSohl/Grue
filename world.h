@@ -194,4 +194,19 @@ const char *world_object_desc(Object *o);
 /* Message pool lookup for ACTION_SPEAK exits; "" if id is out of range. */
 const char *world_get_message(World *w, int id);
 
+/* ---- building a world (content loaders call these; see world.c) ----
+ * world_reset empties it; then add verbs, rooms, objects (and their
+ * description or states), messages, and finally exits. Room flags
+ * (lit, deep, ...) are set directly on the Room afterwards. */
+void     world_reset(World *w);
+VerbId   world_add_verb(World *w, const char *name, const char *const *syns, int n_syn,
+                        const char *default_msg);
+RoomId   world_add_room(World *w, const char *name, const char *long_d, const char *short_d);
+ObjectId world_add_object(World *w, const char *name, const char *const *syns, int n_syn,
+                          int location, bool takeable, bool treasure);
+void     world_set_object_desc(Object *o, const char *desc);
+int      world_add_object_state(Object *o, const char *desc, const char *change_msg);
+int      world_add_message(World *w, const char *text);
+bool     world_add_exit(World *w, RoomId from, Exit e);
+
 #endif /* WORLD_H */

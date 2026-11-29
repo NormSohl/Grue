@@ -29,10 +29,12 @@
  * the same way.
  * ------------------------------------------------------------- */
 
-/* Start Lua and load each script in order; a script that fails to load
- * is reported on stderr and skipped (it's a content bug, not a player
- * problem). Call after the world is loaded. */
-void script_init(World *w, const char *const *names, const char *const *sources, int n);
+/* Start Lua and load each script in order. The world starts empty and
+ * the scripts build it: first the world file (rooms, objects, exits -
+ * see script_world.c), then the actions that play on it. A script that
+ * fails to load is reported on stderr (file and line) and loading
+ * stops there; false means the game can't be played, so don't. */
+bool script_init(World *w, const char *const *names, const char *const *sources, int n);
 
 /* Run the action registered for verb+object (or verb + any object), if
  * any. True if a script handled the command. */
