@@ -9,47 +9,47 @@
 -- the C hooks, the Lua actions and this file always agree.
 
 -- ---- verbs: motions first, then actions (with a default reply) ----
-Verb { "VERB_MOT_2", words = { "road", "hill" } }
+Verb { "VERB_ROAD", words = { "road", "hill" } }
 Verb { "VERB_ENTER", words = { "enter" } }
-Verb { "VERB_MOT_4", words = { "upstr" } }
-Verb { "VERB_MOT_5", words = { "downs" } }
-Verb { "VERB_MOT_6", words = { "fores" } }
+Verb { "VERB_UPSTREAM", words = { "upstr" } }
+Verb { "VERB_DOWNSTREAM", words = { "downs" } }
+Verb { "VERB_FOREST", words = { "fores" } }
 Verb { "VERB_FORWARD", words = { "forwa", "conti", "onwar" } }
 Verb { "VERB_BACK", words = { "back", "retur", "retre" } }
-Verb { "VERB_MOT_9", words = { "valle" } }
-Verb { "VERB_MOT_10", words = { "stair" } }
+Verb { "VERB_VALLEY", words = { "valle" } }
+Verb { "VERB_STAIRS", words = { "stair" } }
 Verb { "VERB_OUTSIDE", words = { "out", "outsi", "exit", "leave" } }
-Verb { "VERB_MOT_12", words = { "build", "house" } }
-Verb { "VERB_MOT_13", words = { "gully" } }
+Verb { "VERB_BUILDING", words = { "build", "house" } }
+Verb { "VERB_GULLY", words = { "gully" } }
 Verb { "VERB_STREAM", words = { "strea" } }
-Verb { "VERB_MOT_15", words = { "fork" } }
-Verb { "VERB_MOT_16", words = { "bed" } }
+Verb { "VERB_FORK", words = { "fork" } }
+Verb { "VERB_BED", words = { "bed" } }
 Verb { "VERB_CRAWL", words = { "crawl" } }
-Verb { "VERB_MOT_18", words = { "cobbl" } }
+Verb { "VERB_COBBLE", words = { "cobbl" } }
 Verb { "VERB_INSIDE", words = { "inwar", "insid", "in" } }
-Verb { "VERB_MOT_20", words = { "surfa" } }
+Verb { "VERB_SURFACE", words = { "surfa" } }
 Verb { "VERB_NUL", words = { "null", "nowhe" } }
-Verb { "VERB_MOT_22", words = { "dark" } }
-Verb { "VERB_MOT_23", words = { "passa", "tunne" } }
-Verb { "VERB_MOT_24", words = { "low" } }
-Verb { "VERB_MOT_25", words = { "canyo" } }
-Verb { "VERB_MOT_26", words = { "awkwa" } }
-Verb { "VERB_MOT_27", words = { "giant" } }
-Verb { "VERB_MOT_28", words = { "view" } }
+Verb { "VERB_DARK", words = { "dark" } }
+Verb { "VERB_PASSAGE", words = { "passa", "tunne" } }
+Verb { "VERB_LOW", words = { "low" } }
+Verb { "VERB_CANYON", words = { "canyo" } }
+Verb { "VERB_AWKWARD", words = { "awkwa" } }
+Verb { "VERB_GIANT", words = { "giant" } }
+Verb { "VERB_VIEW", words = { "view" } }
 Verb { "VERB_UP", words = { "upwar", "up", "u", "above", "ascen" } }
 Verb { "VERB_DOWN", words = { "d", "downw", "down", "desce" } }
-Verb { "VERB_MOT_31", words = { "pit" } }
-Verb { "VERB_MOT_32", words = { "outdo" } }
-Verb { "VERB_MOT_33", words = { "crack" } }
-Verb { "VERB_MOT_34", words = { "steps" } }
-Verb { "VERB_MOT_35", words = { "dome" } }
+Verb { "VERB_PIT", words = { "pit" } }
+Verb { "VERB_OUTDOORS", words = { "outdo" } }
+Verb { "VERB_CRACK", words = { "crack" } }
+Verb { "VERB_STEPS", words = { "steps" } }
+Verb { "VERB_DOME", words = { "dome" } }
 Verb { "VERB_LEFT", words = { "left" } }
 Verb { "VERB_RIGHT", words = { "right" } }
-Verb { "VERB_MOT_38", words = { "hall" } }
-Verb { "VERB_MOT_39", words = { "jump" } }
-Verb { "VERB_MOT_40", words = { "barre" } }
-Verb { "VERB_MOT_41", words = { "over" } }
-Verb { "VERB_MOT_42", words = { "acros" } }
+Verb { "VERB_HALL", words = { "hall" } }
+Verb { "VERB_JUMP", words = { "jump" } }
+Verb { "VERB_BARREN", words = { "barre" } }
+Verb { "VERB_OVER", words = { "over" } }
+Verb { "VERB_ACROSS", words = { "acros" } }
 Verb { "VERB_EAST", words = { "east", "e" } }
 Verb { "VERB_WEST", words = { "west", "w" } }
 Verb { "VERB_NORTH", words = { "north", "n" } }
@@ -58,22 +58,22 @@ Verb { "VERB_NE", words = { "ne" } }
 Verb { "VERB_SE", words = { "se" } }
 Verb { "VERB_SW", words = { "sw" } }
 Verb { "VERB_NW", words = { "nw" } }
-Verb { "VERB_MOT_51", words = { "debri" } }
-Verb { "VERB_MOT_52", words = { "hole" } }
-Verb { "VERB_MOT_53", words = { "wall" } }
-Verb { "VERB_MOT_54", words = { "broke" } }
-Verb { "VERB_MOT_55", words = { "y2" } }
-Verb { "VERB_MOT_56", words = { "climb" } }
+Verb { "VERB_DEBRIS", words = { "debri" } }
+Verb { "VERB_HOLE", words = { "hole" } }
+Verb { "VERB_WALL", words = { "wall" } }
+Verb { "VERB_BROKEN", words = { "broke" } }
+Verb { "VERB_Y2", words = { "y2" } }
+Verb { "VERB_CLIMB", words = { "climb" } }
 Verb { "VERB_LOOK", words = { "l", "x", "look", "exami", "touch", "descr" } }
-Verb { "VERB_MOT_58", words = { "floor" } }
-Verb { "VERB_MOT_59", words = { "room" } }
-Verb { "VERB_MOT_60", words = { "slit" } }
-Verb { "VERB_MOT_61", words = { "slab", "slabr" } }
+Verb { "VERB_FLOOR", words = { "floor" } }
+Verb { "VERB_ROOM", words = { "room" } }
+Verb { "VERB_SLIT", words = { "slit" } }
+Verb { "VERB_SLAB", words = { "slab", "slabr" } }
 Verb { "VERB_XYZZY", words = { "xyzzy" } }
 Verb { "VERB_DEPRESSION", words = { "depre" } }
 Verb { "VERB_ENTRANCE", words = { "entra" } }
 Verb { "VERB_PLUGH", words = { "plugh" } }
-Verb { "VERB_MOT_66", words = { "secre" } }
+Verb { "VERB_SECRET", words = { "secre" } }
 Verb { "VERB_CAVE", words = { "cave" } }
 Verb { "VERB_CROSS", words = { "cross" } }
 Verb { "VERB_BEDQUILT", words = { "bedqu" } }
@@ -1797,135 +1797,135 @@ Message { "MSG_NUMERIC_REQUIRED", "This command requires a numeric argument." }
 
 -- ---- travel: tried in order, first match wins; no verbs = forced ----
 Travel { LOC_START,
-  { VERB_MOT_2, VERB_WEST, VERB_UP, go = LOC_HILL },
-  { VERB_ENTER, VERB_MOT_12, VERB_INSIDE, VERB_EAST, go = LOC_BUILDING },
-  { VERB_MOT_5, VERB_MOT_13, VERB_STREAM, VERB_SOUTH, VERB_DOWN, go = LOC_VALLEY },
-  { VERB_MOT_6, VERB_NORTH, go = LOC_FOREST1 },
+  { VERB_ROAD, VERB_WEST, VERB_UP, go = LOC_HILL },
+  { VERB_ENTER, VERB_BUILDING, VERB_INSIDE, VERB_EAST, go = LOC_BUILDING },
+  { VERB_DOWNSTREAM, VERB_GULLY, VERB_STREAM, VERB_SOUTH, VERB_DOWN, go = LOC_VALLEY },
+  { VERB_FOREST, VERB_NORTH, go = LOC_FOREST1 },
   { VERB_DEPRESSION, go = LOC_GRATE },
 }
 Travel { LOC_HILL,
-  { VERB_MOT_12, VERB_EAST, go = LOC_START },
+  { VERB_BUILDING, VERB_EAST, go = LOC_START },
   { VERB_WEST, go = LOC_ROADEND },
   { VERB_NORTH, go = LOC_FOREST20 },
-  { VERB_SOUTH, VERB_MOT_6, go = LOC_FOREST13 },
+  { VERB_SOUTH, VERB_FOREST, go = LOC_FOREST13 },
   { VERB_DOWN, say = MSG_WHICH_WAY },
 }
 Travel { LOC_BUILDING,
-  { VERB_OUTSIDE, VERB_MOT_32, VERB_WEST, go = LOC_START },
+  { VERB_OUTSIDE, VERB_OUTDOORS, VERB_WEST, go = LOC_START },
   { VERB_XYZZY, go = LOC_FOOF1 },
   { VERB_PLUGH, go = LOC_FOOF3 },
-  { VERB_MOT_5, VERB_STREAM, go = LOC_SEWER },
+  { VERB_DOWNSTREAM, VERB_STREAM, go = LOC_SEWER },
 }
 Travel { LOC_VALLEY,
-  { VERB_MOT_4, VERB_MOT_12, VERB_NORTH, go = LOC_START },
-  { VERB_EAST, VERB_MOT_6, go = LOC_FOREST6 },
+  { VERB_UPSTREAM, VERB_BUILDING, VERB_NORTH, go = LOC_START },
+  { VERB_EAST, VERB_FOREST, go = LOC_FOREST6 },
   { VERB_WEST, go = LOC_FOREST12 },
-  { VERB_MOT_5, VERB_SOUTH, VERB_DOWN, go = LOC_SLIT },
+  { VERB_DOWNSTREAM, VERB_SOUTH, VERB_DOWN, go = LOC_SLIT },
   { VERB_DEPRESSION, go = LOC_GRATE },
   { VERB_STREAM, say = MSG_UPSTREAM_DOWNSTREAM },
 }
 Travel { LOC_ROADEND,
-  { VERB_MOT_2, VERB_EAST, VERB_UP, go = LOC_HILL },
-  { VERB_MOT_12, go = LOC_START },
-  { VERB_SOUTH, VERB_MOT_6, go = LOC_FOREST14 },
+  { VERB_ROAD, VERB_EAST, VERB_UP, go = LOC_HILL },
+  { VERB_BUILDING, go = LOC_START },
+  { VERB_SOUTH, VERB_FOREST, go = LOC_FOREST14 },
   { VERB_WEST, go = LOC_FOREST15 },
   { VERB_NORTH, go = LOC_FOREST21 },
 }
 Travel { LOC_CLIFF,
-  { VERB_SOUTH, VERB_MOT_6, go = LOC_FOREST17 },
+  { VERB_SOUTH, VERB_FOREST, go = LOC_FOREST17 },
   { VERB_EAST, go = LOC_FOREST19 },
-  { VERB_MOT_39, go = LOC_NOMAKE },
+  { VERB_JUMP, go = LOC_NOMAKE },
 }
 Travel { LOC_SLIT,
-  { VERB_MOT_12, go = LOC_START },
-  { VERB_MOT_4, VERB_NORTH, go = LOC_VALLEY },
-  { VERB_EAST, VERB_MOT_6, go = LOC_FOREST6 },
+  { VERB_BUILDING, go = LOC_START },
+  { VERB_UPSTREAM, VERB_NORTH, go = LOC_VALLEY },
+  { VERB_EAST, VERB_FOREST, go = LOC_FOREST6 },
   { VERB_WEST, go = LOC_FOREST10 },
-  { VERB_MOT_5, VERB_MOT_16, VERB_SOUTH, VERB_DEPRESSION, go = LOC_GRATE },
-  { VERB_MOT_60, VERB_STREAM, VERB_DOWN, VERB_INSIDE, VERB_ENTER, say = MSG_DONT_FIT },
+  { VERB_DOWNSTREAM, VERB_BED, VERB_SOUTH, VERB_DEPRESSION, go = LOC_GRATE },
+  { VERB_SLIT, VERB_STREAM, VERB_DOWN, VERB_INSIDE, VERB_ENTER, say = MSG_DONT_FIT },
 }
 Travel { LOC_GRATE,
-  { VERB_EAST, VERB_MOT_6, go = LOC_FOREST7 },
+  { VERB_EAST, VERB_FOREST, go = LOC_FOREST7 },
   { VERB_SOUTH, go = LOC_FOREST10 },
   { VERB_WEST, go = LOC_FOREST9 },
-  { VERB_MOT_12, go = LOC_START },
-  { VERB_MOT_4, VERB_MOT_13, VERB_NORTH, go = LOC_SLIT },
+  { VERB_BUILDING, go = LOC_START },
+  { VERB_UPSTREAM, VERB_GULLY, VERB_NORTH, go = LOC_SLIT },
   { VERB_ENTER, VERB_INSIDE, VERB_DOWN, go = LOC_BELOWGRATE, unless = { OBJ_GRATE, GRATE_CLOSED } },
   { VERB_ENTER, say = MSG_GRATE_NOWAY },
 }
 Travel { LOC_BELOWGRATE,
   { VERB_OUTSIDE, VERB_UP, go = LOC_GRATE, unless = { OBJ_GRATE, GRATE_CLOSED } },
   { VERB_OUTSIDE, say = MSG_GRATE_NOWAY },
-  { VERB_CRAWL, VERB_MOT_18, VERB_INSIDE, VERB_WEST, go = LOC_COBBLE },
-  { VERB_MOT_31, go = LOC_PITTOP },
-  { VERB_MOT_51, go = LOC_DEBRIS },
+  { VERB_CRAWL, VERB_COBBLE, VERB_INSIDE, VERB_WEST, go = LOC_COBBLE },
+  { VERB_PIT, go = LOC_PITTOP },
+  { VERB_DEBRIS, go = LOC_DEBRIS },
 }
 Travel { LOC_COBBLE,
-  { VERB_OUTSIDE, VERB_MOT_20, VERB_EAST, go = LOC_BELOWGRATE },
-  { VERB_INSIDE, VERB_MOT_22, VERB_WEST, VERB_MOT_51, go = LOC_DEBRIS },
-  { VERB_MOT_31, go = LOC_PITTOP },
+  { VERB_OUTSIDE, VERB_SURFACE, VERB_EAST, go = LOC_BELOWGRATE },
+  { VERB_INSIDE, VERB_DARK, VERB_WEST, VERB_DEBRIS, go = LOC_DEBRIS },
+  { VERB_PIT, go = LOC_PITTOP },
 }
 Travel { LOC_DEBRIS,
   { VERB_DEPRESSION, go = LOC_GRATE, unless = { OBJ_GRATE, GRATE_CLOSED } },
   { VERB_ENTRANCE, go = LOC_BELOWGRATE },
-  { VERB_CRAWL, VERB_MOT_18, VERB_MOT_23, VERB_MOT_24, VERB_EAST, go = LOC_COBBLE },
-  { VERB_MOT_25, VERB_INSIDE, VERB_UP, VERB_WEST, go = LOC_AWKWARD },
+  { VERB_CRAWL, VERB_COBBLE, VERB_PASSAGE, VERB_LOW, VERB_EAST, go = LOC_COBBLE },
+  { VERB_CANYON, VERB_INSIDE, VERB_UP, VERB_WEST, go = LOC_AWKWARD },
   { VERB_XYZZY, go = LOC_FOOF2 },
-  { VERB_MOT_31, go = LOC_PITTOP },
+  { VERB_PIT, go = LOC_PITTOP },
 }
 Travel { LOC_AWKWARD,
   { VERB_DEPRESSION, go = LOC_GRATE, unless = { OBJ_GRATE, GRATE_CLOSED } },
   { VERB_ENTRANCE, go = LOC_BELOWGRATE },
-  { VERB_DOWN, VERB_EAST, VERB_MOT_51, go = LOC_DEBRIS },
+  { VERB_DOWN, VERB_EAST, VERB_DEBRIS, go = LOC_DEBRIS },
   { VERB_INSIDE, VERB_UP, VERB_WEST, go = LOC_BIRDCHAMBER },
-  { VERB_MOT_31, go = LOC_PITTOP },
+  { VERB_PIT, go = LOC_PITTOP },
 }
 Travel { LOC_BIRDCHAMBER,
   { VERB_DEPRESSION, go = LOC_GRATE, unless = { OBJ_GRATE, GRATE_CLOSED } },
   { VERB_ENTRANCE, go = LOC_BELOWGRATE },
-  { VERB_MOT_51, go = LOC_DEBRIS },
-  { VERB_MOT_25, VERB_EAST, go = LOC_AWKWARD },
-  { VERB_MOT_23, VERB_MOT_31, VERB_WEST, go = LOC_PITTOP },
+  { VERB_DEBRIS, go = LOC_DEBRIS },
+  { VERB_CANYON, VERB_EAST, go = LOC_AWKWARD },
+  { VERB_PASSAGE, VERB_PIT, VERB_WEST, go = LOC_PITTOP },
 }
 Travel { LOC_PITTOP,
   { VERB_DEPRESSION, go = LOC_GRATE, unless = { OBJ_GRATE, GRATE_CLOSED } },
   { VERB_ENTRANCE, go = LOC_BELOWGRATE },
-  { VERB_MOT_51, go = LOC_DEBRIS },
-  { VERB_MOT_23, VERB_EAST, go = LOC_BIRDCHAMBER },
-  { VERB_DOWN, VERB_MOT_31, VERB_MOT_34, go = LOC_NECKBROKE, carry = OBJ_NUGGET },
+  { VERB_DEBRIS, go = LOC_DEBRIS },
+  { VERB_PASSAGE, VERB_EAST, go = LOC_BIRDCHAMBER },
+  { VERB_DOWN, VERB_PIT, VERB_STEPS, go = LOC_NECKBROKE, carry = OBJ_NUGGET },
   { VERB_DOWN, go = LOC_MISTHALL },
-  { VERB_MOT_33, VERB_WEST, go = LOC_CRACK },
+  { VERB_CRACK, VERB_WEST, go = LOC_CRACK },
 }
 Travel { LOC_MISTHALL,
   { VERB_LEFT, VERB_SOUTH, go = LOC_NUGGET },
-  { VERB_FORWARD, VERB_MOT_38, VERB_WEST, go = LOC_EASTBANK },
-  { VERB_MOT_10, VERB_DOWN, VERB_NORTH, go = LOC_KINGHALL },
-  { VERB_UP, VERB_MOT_31, VERB_MOT_34, VERB_MOT_35, VERB_MOT_23, VERB_EAST, go = LOC_DOME, carry = OBJ_NUGGET },
+  { VERB_FORWARD, VERB_HALL, VERB_WEST, go = LOC_EASTBANK },
+  { VERB_STAIRS, VERB_DOWN, VERB_NORTH, go = LOC_KINGHALL },
+  { VERB_UP, VERB_PIT, VERB_STEPS, VERB_DOME, VERB_PASSAGE, VERB_EAST, go = LOC_DOME, carry = OBJ_NUGGET },
   { VERB_UP, go = LOC_PITTOP },
-  { VERB_MOT_55, go = LOC_JUMBLE },
+  { VERB_Y2, go = LOC_JUMBLE },
 }
 Travel { LOC_CRACK,
   { go = LOC_PITTOP },
 }
 Travel { LOC_EASTBANK,
-  { VERB_MOT_38, VERB_EAST, go = LOC_MISTHALL },
-  { VERB_MOT_39, say = MSG_CROSS_BRIDGE, unless = { OBJ_FISSURE, UNBRIDGED } },
+  { VERB_HALL, VERB_EAST, go = LOC_MISTHALL },
+  { VERB_JUMP, say = MSG_CROSS_BRIDGE, unless = { OBJ_FISSURE, UNBRIDGED } },
   { VERB_FORWARD, go = LOC_NOMAKE, unless = { OBJ_FISSURE, BRIDGED } },
-  { VERB_MOT_41, VERB_MOT_42, VERB_WEST, VERB_CROSS, say = MSG_NO_CROSS, unless = { OBJ_FISSURE, BRIDGED } },
-  { VERB_MOT_41, go = LOC_WESTBANK },
+  { VERB_OVER, VERB_ACROSS, VERB_WEST, VERB_CROSS, say = MSG_NO_CROSS, unless = { OBJ_FISSURE, BRIDGED } },
+  { VERB_OVER, go = LOC_WESTBANK },
 }
 Travel { LOC_NUGGET,
-  { VERB_MOT_38, VERB_OUTSIDE, VERB_NORTH, go = LOC_MISTHALL },
+  { VERB_HALL, VERB_OUTSIDE, VERB_NORTH, go = LOC_MISTHALL },
 }
 Travel { LOC_KINGHALL,
-  { VERB_MOT_10, VERB_UP, VERB_EAST, go = LOC_MISTHALL },
+  { VERB_STAIRS, VERB_UP, VERB_EAST, go = LOC_MISTHALL },
   { VERB_NORTH, VERB_RIGHT, go = LOC_FLOORHOLE, unless = { OBJ_SNAKE, SNAKE_BLOCKS } },
   { VERB_SOUTH, VERB_LEFT, go = LOC_SOUTHSIDE, unless = { OBJ_SNAKE, SNAKE_BLOCKS } },
   { VERB_WEST, VERB_FORWARD, go = LOC_WESTSIDE, unless = { OBJ_SNAKE, SNAKE_BLOCKS } },
   { VERB_NORTH, go = LOC_SNAKEBLOCK },
   { VERB_SW, go = LOC_SECRET3, pct = 35 },
   { VERB_SW, go = LOC_SNAKEBLOCK, with = OBJ_SNAKE },
-  { VERB_MOT_66, go = LOC_SECRET3 },
+  { VERB_SECRET, go = LOC_SECRET3 },
 }
 Travel { LOC_NECKBROKE,
   { go = LOC_NOWHERE },
@@ -1937,40 +1937,40 @@ Travel { LOC_DOME,
   { go = LOC_MISTHALL },
 }
 Travel { LOC_WESTEND,
-  { VERB_EAST, VERB_MOT_42, go = LOC_EASTEND },
-  { VERB_WEST, VERB_MOT_61, go = LOC_SLAB },
-  { VERB_DOWN, VERB_MOT_31, go = LOC_WESTPIT },
-  { VERB_MOT_52, say = MSG_TOO_FAR },
+  { VERB_EAST, VERB_ACROSS, go = LOC_EASTEND },
+  { VERB_WEST, VERB_SLAB, go = LOC_SLAB },
+  { VERB_DOWN, VERB_PIT, go = LOC_WESTPIT },
+  { VERB_HOLE, say = MSG_TOO_FAR },
 }
 Travel { LOC_EASTPIT,
   { VERB_UP, VERB_OUTSIDE, go = LOC_EASTEND },
 }
 Travel { LOC_WESTPIT,
   { VERB_UP, VERB_OUTSIDE, go = LOC_WESTEND },
-  { VERB_MOT_56, go = LOC_BUILDING1, unless = { OBJ_PLANT, PLANT_GROWN } },
-  { VERB_MOT_56, go = LOC_CLIMBSTALK },
+  { VERB_CLIMB, go = LOC_BUILDING1, unless = { OBJ_PLANT, PLANT_GROWN } },
+  { VERB_CLIMB, go = LOC_CLIMBSTALK },
 }
 Travel { LOC_CLIMBSTALK,
   { go = LOC_NARROW },
 }
 Travel { LOC_WESTBANK,
-  { VERB_MOT_39, say = MSG_CROSS_BRIDGE, unless = { OBJ_FISSURE, UNBRIDGED } },
+  { VERB_JUMP, say = MSG_CROSS_BRIDGE, unless = { OBJ_FISSURE, UNBRIDGED } },
   { VERB_FORWARD, go = LOC_NOMAKE, unless = { OBJ_FISSURE, BRIDGED } },
-  { VERB_MOT_41, VERB_MOT_42, VERB_EAST, VERB_CROSS, say = MSG_NO_CROSS, unless = { OBJ_FISSURE, BRIDGED } },
-  { VERB_MOT_41, go = LOC_EASTBANK },
+  { VERB_OVER, VERB_ACROSS, VERB_EAST, VERB_CROSS, say = MSG_NO_CROSS, unless = { OBJ_FISSURE, BRIDGED } },
+  { VERB_OVER, go = LOC_EASTBANK },
   { VERB_NORTH, go = LOC_PARALLEL1 },
   { VERB_WEST, go = LOC_MISTWEST },
 }
 Travel { LOC_FLOORHOLE,
-  { VERB_MOT_38, VERB_OUTSIDE, VERB_SOUTH, go = LOC_KINGHALL },
-  { VERB_NORTH, VERB_MOT_55, go = LOC_Y2 },
-  { VERB_DOWN, VERB_MOT_52, go = LOC_BROKEN },
+  { VERB_HALL, VERB_OUTSIDE, VERB_SOUTH, go = LOC_KINGHALL },
+  { VERB_NORTH, VERB_Y2, go = LOC_Y2 },
+  { VERB_DOWN, VERB_HOLE, go = LOC_BROKEN },
 }
 Travel { LOC_SOUTHSIDE,
-  { VERB_MOT_38, VERB_OUTSIDE, VERB_NORTH, go = LOC_KINGHALL },
+  { VERB_HALL, VERB_OUTSIDE, VERB_NORTH, go = LOC_KINGHALL },
 }
 Travel { LOC_WESTSIDE,
-  { VERB_MOT_38, VERB_OUTSIDE, VERB_EAST, go = LOC_KINGHALL },
+  { VERB_HALL, VERB_OUTSIDE, VERB_EAST, go = LOC_KINGHALL },
   { VERB_WEST, VERB_UP, go = LOC_CROSSOVER },
 }
 Travel { LOC_BUILDING1,
@@ -1983,43 +1983,43 @@ Travel { LOC_SNAKEBLOCK,
 Travel { LOC_Y2,
   { VERB_PLUGH, go = LOC_FOOF4 },
   { VERB_SOUTH, go = LOC_FLOORHOLE },
-  { VERB_EAST, VERB_MOT_53, VERB_MOT_54, go = LOC_JUMBLE },
+  { VERB_EAST, VERB_WALL, VERB_BROKEN, go = LOC_JUMBLE },
   { VERB_WEST, go = LOC_WINDOW1 },
   { VERB_PLOVER, special = 2, carry = OBJ_EMERALD },
   { VERB_PLOVER, go = LOC_FOOF5 },
 }
 Travel { LOC_JUMBLE,
-  { VERB_DOWN, VERB_MOT_55, go = LOC_Y2 },
+  { VERB_DOWN, VERB_Y2, go = LOC_Y2 },
   { VERB_UP, go = LOC_MISTHALL },
 }
 Travel { LOC_WINDOW1,
-  { VERB_EAST, VERB_MOT_55, go = LOC_Y2 },
-  { VERB_MOT_39, go = LOC_NECKBROKE },
+  { VERB_EAST, VERB_Y2, go = LOC_Y2 },
+  { VERB_JUMP, go = LOC_NECKBROKE },
 }
 Travel { LOC_BROKEN,
   { VERB_EAST, VERB_CRAWL, go = LOC_SMALLPITBRINK },
-  { VERB_UP, VERB_MOT_52, go = LOC_FLOORHOLE },
+  { VERB_UP, VERB_HOLE, go = LOC_FLOORHOLE },
   { VERB_WEST, go = LOC_DUSTY },
   { VERB_BEDQUILT, go = LOC_BEDQUILT },
 }
 Travel { LOC_SMALLPITBRINK,
   { VERB_WEST, VERB_CRAWL, go = LOC_BROKEN },
-  { VERB_DOWN, VERB_MOT_31, VERB_MOT_56, go = LOC_SMALLPIT },
+  { VERB_DOWN, VERB_PIT, VERB_CLIMB, go = LOC_SMALLPIT },
 }
 Travel { LOC_SMALLPIT,
-  { VERB_MOT_56, VERB_UP, VERB_OUTSIDE, go = LOC_SMALLPITBRINK },
-  { VERB_MOT_60, VERB_STREAM, VERB_DOWN, VERB_MOT_4, VERB_MOT_5, VERB_ENTER, VERB_INSIDE, say = MSG_DONT_FIT },
+  { VERB_CLIMB, VERB_UP, VERB_OUTSIDE, go = LOC_SMALLPITBRINK },
+  { VERB_SLIT, VERB_STREAM, VERB_DOWN, VERB_UPSTREAM, VERB_DOWNSTREAM, VERB_ENTER, VERB_INSIDE, say = MSG_DONT_FIT },
 }
 Travel { LOC_DUSTY,
-  { VERB_EAST, VERB_MOT_23, go = LOC_BROKEN },
-  { VERB_DOWN, VERB_MOT_52, VERB_MOT_58, go = LOC_COMPLEX },
+  { VERB_EAST, VERB_PASSAGE, go = LOC_BROKEN },
+  { VERB_DOWN, VERB_HOLE, VERB_FLOOR, go = LOC_COMPLEX },
   { VERB_BEDQUILT, go = LOC_BEDQUILT },
 }
 Travel { LOC_PARALLEL1,
   { go = LOC_MISTWEST },
 }
 Travel { LOC_MISTWEST,
-  { VERB_SOUTH, VERB_UP, VERB_MOT_23, VERB_MOT_56, go = LOC_ALIKE1 },
+  { VERB_SOUTH, VERB_UP, VERB_PASSAGE, VERB_CLIMB, go = LOC_ALIKE1 },
   { VERB_EAST, go = LOC_WESTBANK },
   { VERB_NORTH, go = LOC_PARALLEL2 },
   { VERB_WEST, VERB_CRAWL, go = LOC_LONGEAST },
@@ -2100,7 +2100,7 @@ Travel { LOC_MAZEEND5,
   { VERB_UP, VERB_OUTSIDE, go = LOC_ALIKE10 },
 }
 Travel { LOC_PITBRINK,
-  { VERB_DOWN, VERB_MOT_56, go = LOC_BIRDCHAMBER },
+  { VERB_DOWN, VERB_CLIMB, go = LOC_BIRDCHAMBER },
   { VERB_WEST, go = LOC_ALIKE10 },
   { VERB_SOUTH, go = LOC_MAZEEND6 },
   { VERB_NORTH, go = LOC_ALIKE12 },
@@ -2115,7 +2115,7 @@ Travel { LOC_PARALLEL2,
 Travel { LOC_LONGEAST,
   { VERB_EAST, VERB_UP, VERB_CRAWL, go = LOC_MISTWEST },
   { VERB_WEST, go = LOC_LONGWEST },
-  { VERB_NORTH, VERB_DOWN, VERB_MOT_52, go = LOC_CROSSOVER },
+  { VERB_NORTH, VERB_DOWN, VERB_HOLE, go = LOC_CROSSOVER },
 }
 Travel { LOC_LONGWEST,
   { VERB_EAST, go = LOC_LONGEAST },
@@ -2132,7 +2132,7 @@ Travel { LOC_DEADEND7,
   { VERB_SOUTH, VERB_OUTSIDE, go = LOC_CROSSOVER },
 }
 Travel { LOC_COMPLEX,
-  { VERB_UP, VERB_MOT_56, VERB_MOT_59, go = LOC_DUSTY },
+  { VERB_UP, VERB_CLIMB, VERB_ROOM, go = LOC_DUSTY },
   { VERB_WEST, VERB_BEDQUILT, go = LOC_BEDQUILT },
   { VERB_NORTH, VERB_SHELLROOM, go = LOC_SHELLROOM },
   { VERB_EAST, go = LOC_ANTEROOM },
@@ -2141,7 +2141,7 @@ Travel { LOC_BEDQUILT,
   { VERB_EAST, go = LOC_COMPLEX },
   { VERB_WEST, go = LOC_SWISSCHEESE },
   { VERB_SOUTH, say = MSG_FUTILE_CRAWL, pct = 65 },
-  { VERB_MOT_61, go = LOC_SLAB },
+  { VERB_SLAB, go = LOC_SLAB },
   { VERB_UP, say = MSG_FUTILE_CRAWL, pct = 60 },
   { VERB_UP, go = LOC_SECRET2, pct = 70 },
   { VERB_UP, go = LOC_DUSTY },
@@ -2155,23 +2155,23 @@ Travel { LOC_SWISSCHEESE,
   { VERB_NE, go = LOC_BEDQUILT },
   { VERB_WEST, go = LOC_EASTEND },
   { VERB_SOUTH, say = MSG_FUTILE_CRAWL, pct = 80 },
-  { VERB_MOT_25, go = LOC_TALL },
+  { VERB_CANYON, go = LOC_TALL },
   { VERB_EAST, go = LOC_SOFTROOM },
   { VERB_NW, say = MSG_FUTILE_CRAWL, pct = 50 },
   { VERB_ORIENTAL, go = LOC_ORIENTAL },
 }
 Travel { LOC_EASTEND,
   { VERB_EAST, go = LOC_SWISSCHEESE },
-  { VERB_WEST, VERB_MOT_42, go = LOC_WESTEND },
-  { VERB_DOWN, VERB_MOT_31, go = LOC_EASTPIT },
+  { VERB_WEST, VERB_ACROSS, go = LOC_WESTEND },
+  { VERB_DOWN, VERB_PIT, go = LOC_EASTPIT },
 }
 Travel { LOC_SLAB,
   { VERB_SOUTH, go = LOC_WESTEND },
-  { VERB_UP, VERB_MOT_56, go = LOC_SECRET1 },
+  { VERB_UP, VERB_CLIMB, go = LOC_SECRET1 },
   { VERB_NORTH, go = LOC_BEDQUILT },
 }
 Travel { LOC_SECRET1,
-  { VERB_DOWN, VERB_MOT_61, go = LOC_SLAB },
+  { VERB_DOWN, VERB_SLAB, go = LOC_SLAB },
   { VERB_SOUTH, go = LOC_SECRET5, unless = { OBJ_DRAGON, DRAGON_BARS } },
   { VERB_SOUTH, go = LOC_SECRET4 },
   { VERB_NORTH, go = LOC_MIRRORCANYON },
@@ -2179,7 +2179,7 @@ Travel { LOC_SECRET1,
 }
 Travel { LOC_SECRET2,
   { VERB_NORTH, go = LOC_THREEJUNCTION },
-  { VERB_DOWN, VERB_MOT_23, go = LOC_BEDQUILT },
+  { VERB_DOWN, VERB_PASSAGE, go = LOC_BEDQUILT },
   { VERB_SOUTH, go = LOC_TOPSTALACTITE },
 }
 Travel { LOC_THREEJUNCTION,
@@ -2252,9 +2252,9 @@ Travel { LOC_ALIKE14,
   { VERB_UP, VERB_DOWN, go = LOC_ALIKE4 },
 }
 Travel { LOC_NARROW,
-  { VERB_DOWN, VERB_MOT_56, VERB_EAST, go = LOC_WESTPIT },
-  { VERB_MOT_39, go = LOC_NECKBROKE },
-  { VERB_WEST, VERB_MOT_27, go = LOC_GIANTROOM },
+  { VERB_DOWN, VERB_CLIMB, VERB_EAST, go = LOC_WESTPIT },
+  { VERB_JUMP, go = LOC_NECKBROKE },
+  { VERB_WEST, VERB_GIANT, go = LOC_GIANTROOM },
 }
 Travel { LOC_NOCLIMB,
   { go = LOC_WESTPIT },
@@ -2263,8 +2263,8 @@ Travel { LOC_PLANTTOP,
   { go = LOC_WESTEND },
 }
 Travel { LOC_INCLINE,
-  { VERB_NORTH, VERB_CAVERN, VERB_MOT_23, go = LOC_WATERFALL },
-  { VERB_DOWN, VERB_MOT_56, go = LOC_LOWROOM },
+  { VERB_NORTH, VERB_CAVERN, VERB_PASSAGE, go = LOC_WATERFALL },
+  { VERB_DOWN, VERB_CLIMB, go = LOC_LOWROOM },
 }
 Travel { LOC_GIANTROOM,
   { VERB_SOUTH, go = LOC_NARROW },
@@ -2272,16 +2272,16 @@ Travel { LOC_GIANTROOM,
   { VERB_NORTH, go = LOC_IMMENSE },
 }
 Travel { LOC_CAVEIN,
-  { VERB_SOUTH, VERB_MOT_27, VERB_OUTSIDE, go = LOC_GIANTROOM },
+  { VERB_SOUTH, VERB_GIANT, VERB_OUTSIDE, go = LOC_GIANTROOM },
 }
 Travel { LOC_IMMENSE,
-  { VERB_SOUTH, VERB_MOT_27, VERB_MOT_23, go = LOC_GIANTROOM },
+  { VERB_SOUTH, VERB_GIANT, VERB_PASSAGE, go = LOC_GIANTROOM },
   { VERB_NORTH, VERB_ENTER, VERB_CAVERN, go = LOC_WATERFALL, unless = { OBJ_DOOR, DOOR_RUSTED } },
   { VERB_NORTH, say = MSG_RUSTY_DOOR },
 }
 Travel { LOC_WATERFALL,
   { VERB_SOUTH, VERB_OUTSIDE, go = LOC_IMMENSE },
-  { VERB_MOT_27, go = LOC_GIANTROOM },
+  { VERB_GIANT, go = LOC_GIANTROOM },
   { VERB_WEST, go = LOC_INCLINE },
 }
 Travel { LOC_SOFTROOM,
@@ -2298,15 +2298,15 @@ Travel { LOC_MISTY,
 }
 Travel { LOC_ALCOVE,
   { VERB_NW, VERB_CAVERN, go = LOC_MISTY },
-  { VERB_EAST, VERB_MOT_23, special = 1 },
+  { VERB_EAST, VERB_PASSAGE, special = 1 },
   { VERB_EAST, go = LOC_PLOVER },
 }
 Travel { LOC_PLOVER,
-  { VERB_WEST, VERB_MOT_23, VERB_OUTSIDE, special = 1 },
+  { VERB_WEST, VERB_PASSAGE, VERB_OUTSIDE, special = 1 },
   { VERB_WEST, go = LOC_ALCOVE },
   { VERB_PLOVER, special = 2, carry = OBJ_EMERALD },
   { VERB_PLOVER, go = LOC_FOOF6 },
-  { VERB_NE, VERB_MOT_22, go = LOC_DARKROOM },
+  { VERB_NE, VERB_DARK, go = LOC_DARKROOM },
 }
 Travel { LOC_DARKROOM,
   { VERB_SOUTH, VERB_PLOVER, VERB_OUTSIDE, go = LOC_PLOVER },
@@ -2315,7 +2315,7 @@ Travel { LOC_ARCHED,
   { VERB_DOWN, VERB_SHELLROOM, VERB_OUTSIDE, go = LOC_SHELLROOM },
 }
 Travel { LOC_SHELLROOM,
-  { VERB_UP, VERB_MOT_38, go = LOC_ARCHED },
+  { VERB_UP, VERB_HALL, go = LOC_ARCHED },
   { VERB_DOWN, go = LOC_SLOPING1 },
   { VERB_SOUTH, say = MSG_CLAM_BLOCKER, carry = OBJ_CLAM },
   { VERB_SOUTH, say = MSG_OYSTER_BLOCKER, carry = OBJ_OYSTER },
@@ -2357,11 +2357,11 @@ Travel { LOC_MIRRORCANYON,
 }
 Travel { LOC_WINDOW2,
   { VERB_WEST, go = LOC_THREEJUNCTION },
-  { VERB_MOT_39, go = LOC_NECKBROKE },
+  { VERB_JUMP, go = LOC_NECKBROKE },
 }
 Travel { LOC_TOPSTALACTITE,
   { VERB_NORTH, go = LOC_SECRET2 },
-  { VERB_DOWN, VERB_MOT_39, VERB_MOT_56, go = LOC_ALIKE6, pct = 40 },
+  { VERB_DOWN, VERB_JUMP, VERB_CLIMB, go = LOC_ALIKE6, pct = 40 },
   { VERB_DOWN, go = LOC_ALIKE9, pct = 50 },
   { VERB_DOWN, go = LOC_ALIKE4 },
 }
@@ -2379,7 +2379,7 @@ Travel { LOC_DIFFERENT2,
 }
 Travel { LOC_RESERVOIR,
   { VERB_SOUTH, VERB_OUTSIDE, go = LOC_MIRRORCANYON },
-  { VERB_NORTH, VERB_MOT_42, VERB_CROSS, say = MSG_BAD_DIRECTION, unless = { OBJ_RESER, WATERS_PARTED } },
+  { VERB_NORTH, VERB_ACROSS, VERB_CROSS, say = MSG_BAD_DIRECTION, unless = { OBJ_RESER, WATERS_PARTED } },
   { VERB_NORTH, go = LOC_RESBOTTOM },
 }
 Travel { LOC_MAZEEND12,
@@ -2394,11 +2394,11 @@ Travel { LOC_SW,
 }
 Travel { LOC_SWCHASM,
   { VERB_SW, go = LOC_WINDING },
-  { VERB_MOT_41, VERB_MOT_42, VERB_CROSS, VERB_NE, say = MSG_TROLL_BLOCKS, with = OBJ_TROLL },
-  { VERB_MOT_41, say = MSG_BRIDGE_GONE, unless = { OBJ_CHASM, TROLL_BRIDGE } },
-  { VERB_MOT_41, special = 3 },
-  { VERB_MOT_39, go = LOC_NOMAKE, unless = { OBJ_CHASM, TROLL_BRIDGE } },
-  { VERB_MOT_39, say = MSG_CROSS_BRIDGE },
+  { VERB_OVER, VERB_ACROSS, VERB_CROSS, VERB_NE, say = MSG_TROLL_BLOCKS, with = OBJ_TROLL },
+  { VERB_OVER, say = MSG_BRIDGE_GONE, unless = { OBJ_CHASM, TROLL_BRIDGE } },
+  { VERB_OVER, special = 3 },
+  { VERB_JUMP, go = LOC_NOMAKE, unless = { OBJ_CHASM, TROLL_BRIDGE } },
+  { VERB_JUMP, say = MSG_CROSS_BRIDGE },
 }
 Travel { LOC_WINDING,
   { VERB_DOWN, go = LOC_LOWROOM },
@@ -2418,57 +2418,57 @@ Travel { LOC_SECRET6,
 }
 Travel { LOC_NECHASM,
   { VERB_NE, go = LOC_CORRIDOR },
-  { VERB_MOT_41, VERB_MOT_42, VERB_CROSS, VERB_SW, say = MSG_TROLL_BLOCKS, with = OBJ_TROLL },
-  { VERB_MOT_41, special = 3 },
-  { VERB_MOT_39, say = MSG_CROSS_BRIDGE },
-  { VERB_MOT_15, go = LOC_FORK },
-  { VERB_MOT_28, go = LOC_BREATHTAKING },
-  { VERB_MOT_40, go = LOC_BARRENFRONT },
+  { VERB_OVER, VERB_ACROSS, VERB_CROSS, VERB_SW, say = MSG_TROLL_BLOCKS, with = OBJ_TROLL },
+  { VERB_OVER, special = 3 },
+  { VERB_JUMP, say = MSG_CROSS_BRIDGE },
+  { VERB_FORK, go = LOC_FORK },
+  { VERB_VIEW, go = LOC_BREATHTAKING },
+  { VERB_BARREN, go = LOC_BARRENFRONT },
 }
 Travel { LOC_CORRIDOR,
   { VERB_WEST, go = LOC_NECHASM },
-  { VERB_EAST, VERB_MOT_15, go = LOC_FORK },
-  { VERB_MOT_28, go = LOC_BREATHTAKING },
-  { VERB_MOT_40, go = LOC_BARRENFRONT },
+  { VERB_EAST, VERB_FORK, go = LOC_FORK },
+  { VERB_VIEW, go = LOC_BREATHTAKING },
+  { VERB_BARREN, go = LOC_BARRENFRONT },
 }
 Travel { LOC_FORK,
   { VERB_WEST, go = LOC_CORRIDOR },
   { VERB_NE, VERB_LEFT, go = LOC_WARMWALLS },
   { VERB_SE, VERB_RIGHT, VERB_DOWN, go = LOC_LIMESTONE },
-  { VERB_MOT_28, go = LOC_BREATHTAKING },
-  { VERB_MOT_40, go = LOC_BARRENFRONT },
+  { VERB_VIEW, go = LOC_BREATHTAKING },
+  { VERB_BARREN, go = LOC_BARRENFRONT },
 }
 Travel { LOC_WARMWALLS,
-  { VERB_SOUTH, VERB_MOT_15, go = LOC_FORK },
-  { VERB_NORTH, VERB_MOT_28, go = LOC_BREATHTAKING },
+  { VERB_SOUTH, VERB_FORK, go = LOC_FORK },
+  { VERB_NORTH, VERB_VIEW, go = LOC_BREATHTAKING },
   { VERB_EAST, VERB_CRAWL, go = LOC_BOULDERS2 },
 }
 Travel { LOC_BREATHTAKING,
-  { VERB_SOUTH, VERB_MOT_23, VERB_OUTSIDE, go = LOC_WARMWALLS },
-  { VERB_MOT_15, go = LOC_FORK },
+  { VERB_SOUTH, VERB_PASSAGE, VERB_OUTSIDE, go = LOC_WARMWALLS },
+  { VERB_FORK, go = LOC_FORK },
   { VERB_DOWN, say = MSG_RIDICULOUS_ATTEMPT },
-  { VERB_MOT_39, go = LOC_GRUESOME },
+  { VERB_JUMP, go = LOC_GRUESOME },
 }
 Travel { LOC_BOULDERS2,
   { VERB_WEST, VERB_OUTSIDE, VERB_CRAWL, go = LOC_WARMWALLS },
-  { VERB_MOT_15, go = LOC_FORK },
-  { VERB_MOT_28, go = LOC_BREATHTAKING },
+  { VERB_FORK, go = LOC_FORK },
+  { VERB_VIEW, go = LOC_BREATHTAKING },
 }
 Travel { LOC_LIMESTONE,
-  { VERB_NORTH, VERB_UP, VERB_MOT_15, go = LOC_FORK },
-  { VERB_SOUTH, VERB_DOWN, VERB_MOT_40, go = LOC_BARRENFRONT },
-  { VERB_MOT_28, go = LOC_BREATHTAKING },
+  { VERB_NORTH, VERB_UP, VERB_FORK, go = LOC_FORK },
+  { VERB_SOUTH, VERB_DOWN, VERB_BARREN, go = LOC_BARRENFRONT },
+  { VERB_VIEW, go = LOC_BREATHTAKING },
 }
 Travel { LOC_BARRENFRONT,
   { VERB_WEST, VERB_UP, go = LOC_LIMESTONE },
-  { VERB_MOT_15, go = LOC_FORK },
-  { VERB_EAST, VERB_INSIDE, VERB_MOT_40, VERB_ENTER, go = LOC_BARRENROOM },
-  { VERB_MOT_28, go = LOC_BREATHTAKING },
+  { VERB_FORK, go = LOC_FORK },
+  { VERB_EAST, VERB_INSIDE, VERB_BARREN, VERB_ENTER, go = LOC_BARRENROOM },
+  { VERB_VIEW, go = LOC_BREATHTAKING },
 }
 Travel { LOC_BARRENROOM,
   { VERB_WEST, VERB_OUTSIDE, go = LOC_BARRENFRONT },
-  { VERB_MOT_15, go = LOC_FORK },
-  { VERB_MOT_28, go = LOC_BREATHTAKING },
+  { VERB_FORK, go = LOC_FORK },
+  { VERB_VIEW, go = LOC_BREATHTAKING },
 }
 Travel { LOC_DIFFERENT3,
   { VERB_WEST, go = LOC_DIFFERENT1 },
@@ -2725,14 +2725,14 @@ Travel { LOC_FOREST22,
   { VERB_SOUTH, go = LOC_FOREST12 },
 }
 Travel { LOC_LEDGE,
-  { VERB_MOT_39, go = LOC_NOMAKE },
+  { VERB_JUMP, go = LOC_NOMAKE },
 }
 Travel { LOC_RESBOTTOM,
   { VERB_NORTH, go = LOC_RESNORTH },
   { VERB_SOUTH, go = LOC_RESERVOIR },
 }
 Travel { LOC_RESNORTH,
-  { VERB_SOUTH, VERB_MOT_42, VERB_CROSS, say = MSG_BAD_DIRECTION, unless = { OBJ_RESER, WATERS_PARTED } },
+  { VERB_SOUTH, VERB_ACROSS, VERB_CROSS, say = MSG_BAD_DIRECTION, unless = { OBJ_RESER, WATERS_PARTED } },
   { VERB_SOUTH, go = LOC_RESBOTTOM },
   { VERB_NW, VERB_UP, VERB_OUTSIDE, go = LOC_TREACHEROUS },
 }
@@ -2746,7 +2746,7 @@ Travel { LOC_STEEP,
 }
 Travel { LOC_CLIFFBASE,
   { VERB_DOWN, VERB_SE, go = LOC_STEEP },
-  { VERB_UP, VERB_MOT_56, go = LOC_CLIFFACE },
+  { VERB_UP, VERB_CLIMB, go = LOC_CLIFFACE },
 }
 Travel { LOC_CLIFFACE,
   { VERB_DOWN, go = LOC_CLIFFBASE },
@@ -2760,7 +2760,7 @@ Travel { LOC_CLIFFTOP,
   { go = LOC_CLIFFLEDGE },
 }
 Travel { LOC_CLIFFLEDGE,
-  { VERB_MOT_56, VERB_DOWN, go = LOC_CLIFFACE },
+  { VERB_CLIMB, VERB_DOWN, go = LOC_CLIFFACE },
   { VERB_NE, VERB_CRAWL, go = LOC_REACHDEAD },
 }
 Travel { LOC_REACHDEAD,

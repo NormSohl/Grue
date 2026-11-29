@@ -44,6 +44,25 @@ OUT_LUA = "content_adventure_names.lua"
 
 MAX_NAME_LEN = 32
 
+# open-adventure names only the motions its C code refers to (FORWARD,
+# BACK, ENTER, ...); the rest keep a placeholder, MOT_<n>, from the
+# original FORTRAN's motion-word number. Here they're named after
+# their first word, written out in full (the stored words are cut to
+# five letters: "upstr", "cobbl"), so travel rules read
+# { VERB_ROAD, VERB_WEST, VERB_UP, go = LOC_HILL }.
+MOTION_NAMES = {
+    "MOT_2": "ROAD", "MOT_4": "UPSTREAM", "MOT_5": "DOWNSTREAM", "MOT_6": "FOREST",
+    "MOT_9": "VALLEY", "MOT_10": "STAIRS", "MOT_12": "BUILDING", "MOT_13": "GULLY",
+    "MOT_15": "FORK", "MOT_16": "BED", "MOT_18": "COBBLE", "MOT_20": "SURFACE",
+    "MOT_22": "DARK", "MOT_23": "PASSAGE", "MOT_24": "LOW", "MOT_25": "CANYON",
+    "MOT_26": "AWKWARD", "MOT_27": "GIANT", "MOT_28": "VIEW", "MOT_31": "PIT",
+    "MOT_32": "OUTDOORS", "MOT_33": "CRACK", "MOT_34": "STEPS", "MOT_35": "DOME",
+    "MOT_38": "HALL", "MOT_39": "JUMP", "MOT_40": "BARREN", "MOT_41": "OVER",
+    "MOT_42": "ACROSS", "MOT_51": "DEBRIS", "MOT_52": "HOLE", "MOT_53": "WALL",
+    "MOT_54": "BROKEN", "MOT_55": "Y2", "MOT_56": "CLIMB", "MOT_58": "FLOOR",
+    "MOT_59": "ROOM", "MOT_60": "SLIT", "MOT_61": "SLAB", "MOT_66": "SECRET",
+}
+
 
 def lua_str(s):
     """A Lua string literal whose value is exactly the text the engine
@@ -86,7 +105,7 @@ def main():
 
     locations = [(n, b) for n, b in db["locations"]]
     objects = [(n, b) for n, b in db["objects"] if n != "NO_OBJECT"]
-    motions = [(n, b) for n, b in db["motions"] if (b or {}).get("words")]
+    motions = [(MOTION_NAMES.get(n, n), b) for n, b in db["motions"] if (b or {}).get("words")]
     actions = [(n if n is not False else "NO", b) for n, b in db["actions"]
                if (b or {}).get("words")]
     messages = [(n, t) for n, t in db["arbitrary_messages"]]
@@ -107,6 +126,9 @@ def main():
             word_to_verb.setdefault(w, name)
 
     verb_names = [name for name, _ in motions] + [name for name, _ in actions]
+    assert len(set(verb_names)) == len(verb_names), "a motion name collides with another verb"
+    left = [n for n, _ in motions if n.startswith("MOT_")]
+    assert not left, f"unnamed motions (add to MOTION_NAMES): {left}"
     verb_enum = {name: i for i, name in enumerate(verb_names)}
 
     for names, label in ((loc_enum, "location"), (obj_enum, "object"), (verb_enum, "verb")):

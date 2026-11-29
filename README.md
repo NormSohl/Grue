@@ -50,8 +50,8 @@ Object { "OBJ_LAMP", words = { "lamp", "lante" }, at = LOC_BUILDING,
     { "LAMP_BRIGHT", desc = "There is a lamp shining nearby.", change = "Your lamp is now on." },
   } }
 Travel { LOC_START,
-  { VERB_MOT_2, VERB_WEST, VERB_UP, go = LOC_HILL },
-  { VERB_ENTER, VERB_MOT_12, VERB_INSIDE, VERB_EAST, go = LOC_BUILDING },
+  { VERB_ROAD, VERB_WEST, VERB_UP, go = LOC_HILL },
+  { VERB_ENTER, VERB_BUILDING, VERB_INSIDE, VERB_EAST, go = LOC_BUILDING },
 }
 ```
 
