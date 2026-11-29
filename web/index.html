@@ -93,6 +93,20 @@
   input[type=text] { flex: 1; min-width: 0; font: 17px var(--mono); color: var(--fg);
     background: var(--panel); border: 1px solid var(--faint); border-radius: 10px; padding: 12px; }
 
+  /* ---- lamp only: nothing on screen but the glow ----
+     Press and hold anywhere for about a second to bring the controls
+     back; a plain tap still means "skip ahead". */
+  body.lamp-only.playing header, body.lamp-only.playing #say,
+  body.lamp-only.playing #say-bar, body.lamp-only.playing #dialog,
+  body.lamp-only.playing #menu { display: none !important; }
+  body.lamp-only.playing #stage { flex: 1; }
+  body.lamp-only.playing #lamp { width: 120px; height: 120px; }
+  body.lamp-only.playing { cursor: none; }
+  #hint { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 32px);
+    text-align: center; color: var(--dim); font-size: 15px; pointer-events: none;
+    opacity: 0; transition: opacity .8s; }
+  #hint.on { opacity: 1; }
+
   /* ---- before the game starts ---- */
   #begin-wrap { flex: 1; display: grid; place-content: center; gap: 18px; text-align: center; }
   #begin-wrap h1 { margin: 0; font-weight: 600; letter-spacing: .3em; color: var(--lamp); font-size: 28px; }
@@ -113,6 +127,7 @@
     <label>Microphone <input type="checkbox" id="mic"></label>
     <label>Show dialog <input type="checkbox" id="opt-dialog"></label>
     <label>Show timing <input type="checkbox" id="opt-stats"></label>
+    <label>Lamp only <input type="checkbox" id="opt-lamp"></label>
   </div>
 
   <div id="begin-wrap">
@@ -125,6 +140,8 @@
 
   <div id="say" aria-label="Things you can say" role="group"></div>
   <div id="say-bar"><button id="say-btn" type="button" aria-expanded="false" aria-controls="say">What can I say?</button></div>
+
+  <div id="hint" aria-live="polite"></div>
 
   <section id="dialog" aria-label="Dialog">
     <div id="log" aria-live="polite"></div>

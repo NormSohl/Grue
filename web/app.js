@@ -65,6 +65,7 @@ const settings = {
   voice: store.get("voice", true),
   dialog: params.get("log") === "1" || store.get("dialog", false),
   stats: store.get("stats", false),
+  lampOnly: params.get("lamp") === "1" || store.get("lampOnly", false),
 };
 let bank = new Set();
 const bankLoaded = !useBank ? Promise.resolve() :
@@ -538,8 +539,45 @@ function setStats(on) {
   document.body.classList.toggle("show-stats", on);
   $("opt-stats").checked = on;
 }
+// Lamp only: nothing on screen but the glow. With no controls left to
+// tap, pressing and holding anywhere (~1 s) brings them back; a plain
+// tap keeps meaning "skip ahead".
+let hintTimer = null;
+function hint(text) {
+  const el = $("hint");
+  el.textContent = text;
+  el.classList.add("on");
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => el.classList.remove("on"), 3500);
+}
+function setLampOnly(on) {
+  settings.lampOnly = on;
+  document.body.classList.toggle("lamp-only", on);
+  $("opt-lamp").checked = on;
+  store.set("lampOnly", on);
+  if (on) { menu.hidden = true; hint("Press and hold anywhere to bring the controls back."); }
+}
+$("opt-lamp").addEventListener("change", (e) => setLampOnly(e.target.checked));
+
+let holdTimer = null, holdStart = null;
+document.addEventListener("pointerdown", (e) => {
+  if (!settings.lampOnly) return;
+  holdStart = { x: e.clientX, y: e.clientY };
+  holdTimer = setTimeout(() => { holdTimer = null; setLampOnly(false); }, 900);
+});
+const cancelHold = () => { clearTimeout(holdTimer); holdTimer = null; };
+document.addEventListener("pointerup", cancelHold);
+document.addEventListener("pointercancel", cancelHold);
+document.addEventListener("pointermove", (e) => {
+  if (holdTimer && Math.hypot(e.clientX - holdStart.x, e.clientY - holdStart.y) > 20) cancelHold();
+});
+// iOS shows a callout / selection on long press; nothing here needs it.
+document.addEventListener("contextmenu", (e) => { if (settings.lampOnly) e.preventDefault(); });
+
 setDialog(settings.dialog);
 setStats(settings.stats);
+document.body.classList.toggle("lamp-only", settings.lampOnly);
+$("opt-lamp").checked = settings.lampOnly;
 $("voice").checked = voiceOn;
 micEl.checked = micOn;
 
