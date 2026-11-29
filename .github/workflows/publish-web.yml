@@ -79,7 +79,10 @@ jobs:
       - name: Render narration
         if: steps.narration.outputs.missing != '0'
         run: |
-          sudo apt-get install -y -q espeak-ng ffmpeg
+          # update first: the runner image's package index goes stale and
+          # then points at .debs the mirrors no longer have (404s).
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends espeak-ng ffmpeg
           python -m pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -q -r tools/narration-requirements.txt
           python tools/render_narration.py --out web/narration
