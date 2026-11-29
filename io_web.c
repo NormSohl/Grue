@@ -41,7 +41,16 @@ EM_JS(void, web_ended, (void), {
     Module.grue.ended();
 });
 
+/* Hand the engine's candidate commands to web/app.js, which decides
+ * which of them the player may see (see io.h). */
+EM_JS(void, web_suggest, (const char *const *items, int n), {
+    const list = [];
+    for (let i = 0; i < n; i++) list.push(UTF8ToString(HEAPU32[(items >> 2) + i]));
+    Module.grue.suggest(list);
+});
+
 void io_init(void) { /* JS side is set up before main() runs */ }
+void io_suggest(const char *const *items, int n) { web_suggest(items, n); }
 void io_shutdown(void) { web_ended(); }
 
 void io_speak(const char *text) { web_speak(text); }

@@ -163,6 +163,7 @@ loaded.
 # once: Emscripten (https://emscripten.org/docs/getting_started/), then
 (cd web && npm install --ignore-scripts && npm run bundle)
 tools/fetch_kokoro_model.sh          # ~160MB, pinned revision
+tools/fetch_vosk_model.sh            # ~40MB, pinned checksum
 
 make web                             # -> build/web (static site)
 tools/serve_web.py                   # http://localhost:8000/
@@ -185,11 +186,52 @@ How it fits together:
   falls back to one thread (about 3x slower). `tools/serve_web.py`
   does; the production server needs the same.
 
-Measured in headless Chromium on a 4-core cloud VM: about 1-4 s from a
-command to the first sound, median ~1.6 s, after a ~6 s model load.
-`?threads=N` and `?dtype=fp16|fp32|q8` on the page URL change the
-synthesis settings without a rebuild. The fp16 model is the default
-because the runtime is slow at int8 math: q8 was 2.5x slower.
+Live synthesis, measured: median ~1.6 s from a command to the first
+sound in headless Chromium on a 4-core cloud VM, ~2 s on an iPad. The
+fp16 model is the default because the runtime is slow at int8 math: q8
+was 2.5x slower.
+
+**Pre-rendered narration** sits in front of live synthesis. Every line
+the game can speak is rendered once, offline, in the same voice
+(`tools/render_narration.py --out web/narration`) and served as
+`narration/<key>.mp3`, keyed by the FNV-1a 64 hash of the exact string
+`io_speak()` receives. A line with a clip plays as soon as it downloads
+(median ~15 ms locally), and the game starts talking before the speech
+model has even loaded; anything without a clip is synthesized live.
+CI keeps the clips in its cache and renders only new lines.
+
+**Voice commands** use Vosk compiled to wasm (`vosk-browser`, the same
+recognizer as the Mac build, Apache-2.0) with `vosk-model-small-en-us`
+(~40MB, `tools/fetch_vosk_model.sh`), restricted to the game's own
+vocabulary by `speech/grammar.json` from `tools/make_grammar.py`. The
+restriction is what makes single-word commands work at all: open
+dictation hears "enter" as "m too". Words outside the grammar come back
+as `[unk]` and are dropped; `web/speech-aliases.json` maps spoken
+stand-ins for Adventure's non-English words back ("zazi" -> xyzzy,
+"plug" -> plugh, "northeast" -> ne). The mic opens only after the game
+stops talking, with a rising chime as the "your turn" cue.
+`tools/test_speech.py` checks recognition without a microphone by
+speaking commands with the TTS voices: 30-34 of 35 with the grammar.
+
+**The screen is dark.** A single lamp shows whose turn it is: warm and
+breathing while the game speaks, bright with a ring while it listens.
+"What can I say?" lists commands that make sense right now, built from
+`io_suggest()` (the engine offers everything possible: objects here,
+things carried, one entry per reachable place) and filtered by one
+rule: never show a word the game hasn't spoken to the player. The lamp
+appears once it has been described; xyzzy only after it's been read out,
+and only where it works. Tapping a suggestion issues it. The transcript
+and a command box ("Show dialog"), the latency readout, voice and mic
+are under the menu; the dialog turns itself on if there's no mic.
+"Lamp only" hides everything but the glow; press and hold anywhere
+(~1 s) to bring the controls back, since a plain tap means "skip
+ahead". Settings are remembered on the device.
+
+Page URL options, for testing on a device without a rebuild:
+`?bank=0` (live synthesis only), `?threads=N`, `?device=webgpu`
+(falls back to wasm, with a note on screen, if the browser can't run
+the fp16 model on its GPU), `?log=1` (show the dialog), `?lamp=1` (lamp only), `?mic=0` (typing only) and `?mic=hold`
+(keep the mic open between turns instead of releasing it).
 
 ## License
 

@@ -16,7 +16,12 @@
 // tools/fetch_kokoro_model.sh fetches the model once).
 //
 // Tuning knobs for trying things on a real device without a rebuild,
-// passed through from the page URL: ?threads=N and ?dtype=fp16|fp32|q8.
+// passed through from the page URL:
+//   ?threads=N        wasm threads (default: cores, max 4)
+//   ?device=webgpu    run on the GPU instead; falls back to wasm, with a
+//                     note, if the browser or the model can't
+//   ?dtype=fp16       the only model variant the server ships; others
+//                     need tools/fetch_kokoro_model.sh changed first
 //
 // Why fp16 by default: measured in headless Chromium on 4 cores, the
 // ONNX runtime's wasm backend is slow at int8 math, so the 92MB q8
@@ -28,6 +33,7 @@ const params = new URL(import.meta.url).searchParams;
 const THREADS = Number(params.get("threads")) ||
   Math.min(4, navigator.hardwareConcurrency || 1);
 const DTYPE = params.get("dtype") || "fp16";
+const DEVICE = params.get("device") === "webgpu" ? "webgpu" : "wasm";
 const VOICE = "bm_george";
 
 env.allowRemoteModels = false;
@@ -52,14 +58,31 @@ globalThis.fetch = (input, init) => {
     : realFetch(input, init);
 };
 
+async function load(device) {
+  const tts = await KokoroTTS.from_pretrained("kokoro", { dtype: DTYPE, device });
+  await tts.generate("Ready.", { voice: VOICE }); // warm-up: first run is slow
+  return tts;
+}
+
+// WebGPU is opt-in and experimental (Kokoro is reported to misbehave on
+// some GPU backends), so any failure to start falls back to wasm rather
+// than leaving the game without a voice.
 const t0 = performance.now();
-const ttsPromise = KokoroTTS.from_pretrained("kokoro", { dtype: DTYPE, device: "wasm" })
-  .then(async (tts) => {
-    await tts.generate("Ready.", { voice: VOICE }); // warm-up: first run is slow
-    postMessage({ type: "ready", ms: Math.round(performance.now() - t0),
-                  threads: env.backends.onnx.wasm.numThreads, dtype: DTYPE });
-    return tts;
-  });
+const ttsPromise = (async () => {
+  let device = DEVICE, fallback = null, tts;
+  try {
+    if (device === "webgpu" && !navigator.gpu) throw new Error("no WebGPU in this browser");
+    tts = await load(device);
+  } catch (e) {
+    if (device === "wasm") throw e;
+    fallback = `WebGPU failed (${e.message ?? e}), using wasm`;
+    device = "wasm";
+    tts = await load(device);
+  }
+  postMessage({ type: "ready", ms: Math.round(performance.now() - t0), device, fallback,
+                threads: env.backends.onnx.wasm.numThreads, dtype: DTYPE });
+  return tts;
+})();
 ttsPromise.catch((e) => postMessage({ type: "error", id: null, message: String(e) }));
 
 // Requests are handled strictly in arrival order: the main thread

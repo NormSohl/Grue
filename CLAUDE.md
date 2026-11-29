@@ -51,6 +51,10 @@ decisions, don't just produce code silently.
   dumping ground.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
+  `io_suggest()` is the one addition: once per turn the engine hands
+  the front end every command possible right now, with no notion of
+  spoilers; the web build shows only words the player has already
+  heard spoken. Keep the engine side spoiler-agnostic.
   Nothing in `engine.c`, `world.c`, or `content.c` should call
   printf/scanf or any audio library directly. This is what makes the
   stdio prototype (`io_stdio.c`) swappable for a real audio backend
@@ -67,7 +71,11 @@ world.h / world.c        — data structures: Room, Object, Verb, Exit,
 engine.h / engine.c       — turn loop, generic verb handling (movement,
                             take/drop/look/inventory), ActionHook and
                             SpecialHook dispatch
-io.h                      — io_speak() / io_listen() — the only I/O boundary
+io.h                      — io_speak() / io_listen() — the only I/O boundary;
+                            plus optional io_suggest() (engine offers every
+                            command possible this turn; front ends that
+                            show a list decide what's revealed, the rest
+                            no-op)
 io_stdio.c                — plain stdio implementation of io.h (printf/scanf);
                             builds the `advent-text` target for fast iteration
 io_piper_vosk.c           — real io_speak() via Piper (forked as a subprocess)
@@ -84,6 +92,10 @@ web/                      — browser front end: app.js (playback, input),
                             and models/ are generated/fetched, gitignored)
 content.h / content.c     — small hand-written 4-room sample world
                             (kept for reference; not wired into main)
+content_intro_adventure.h/.c — spoken welcome, credits (Crowther, Woods,
+                            Raymond's open-adventure), Norm's dedication,
+                            and how-to-play; "help" replays the how-to via
+                            hook_help, then the original game's advice
 content_adventure.h/.c    — full open-adventure world data. GENERATED —
                             see tools/port_adventure.py, do not hand-edit
 content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
@@ -96,12 +108,19 @@ content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
                             content_adventure.* pair above. Not part of
                             the build; re-run by hand if the YAML changes
-tools/dump_speech.c, render_narration.py — optional pre-rendered clip
-                            bank (every line io_speak() can say, keyed by
-                            FNV-1a 64 of the exact string). Not wired into
-                            the web build yet: live synthesis comes first
-tools/fetch_kokoro_model.sh, serve_web.py — fetch the pinned TTS model;
+tools/dump_speech.c, render_narration.py — pre-rendered clip bank
+                            (every line io_speak() can say, keyed by FNV-1a
+                            64 of the exact string; web/app.js hashes the
+                            same way). Plays instead of live synthesis when
+                            a clip exists; CI renders only new lines
+tools/fetch_kokoro_model.sh, fetch_vosk_model.sh, serve_web.py — fetch
+                            the pinned TTS / speech-recognition models;
                             serve build/web with the COOP/COEP headers
+tools/make_grammar.py     — Vosk grammar for the web build: the parser's
+                            words (dump_speech --vocab) expanded to whole
+                            English words, + web/speech-aliases.json
+tools/test_speech.py      — recognition check without a mic (TTS voices
+                            speak commands into the same Vosk model)
 third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
                             COPYING, from https://gitlab.com/esr/open-adventure
 third_party/vosk          — fetched (NOT vendored/committed - see .gitignore),
@@ -126,7 +145,10 @@ hook at all — it's plain rooms with deliberately similar descriptions,
 already fully covered by the ported travel data. Not implemented:
 scoring, hints, and the endgame (all previously out of scope). The
 original 4-room hand-built sample world still lives in `content.c`
-for reference. Builds clean with `-Wall -Wextra -std=c11`, no
+for reference. The parser (`engine.c`) reads the first two words of a
+command, skipping articles ("take the lamp"), and a verb that doesn't
+move you followed by a direction moves you ("go north", "walk south") -
+both generic, added for spoken input but they help typed input too. Builds clean with `-Wall -Wextra -std=c11`, no
 warnings.
 
 Speech is real in both directions as of `io_piper_vosk.c`: `./advent`
@@ -230,8 +252,16 @@ have. Try it and see how the accuracy/latency feels.
    synthesis is the general path; a self-filling on-device cache,
    prefetching adjacent rooms while the player thinks, and the
    optional pre-rendered bank (tools/render_narration.py) layer on top
-   once latency is measured on a real iPad. Still to do: microphone
-   input (Vosk in WASM), deployment, and real-iPad numbers.
+   once latency is measured on a real iPad. Deployed at
+   https://grue.sohl.com (sohl-server scripts/08-grue.sh). iPad live
+   synthesis measured at ~2 s to first sound, so the pre-rendered bank
+   is now wired in front of it. Voice input: Vosk in wasm with a
+   grammar of the game's vocabulary, chime-then-listen turn-taking,
+   tested end to end in Chromium with a fake mic fed TTS audio; not yet
+   on a real iPad or a real voice. Still to do: iPad verification of the
+   mic path (iOS audio routing while the mic is open is the known
+   risk - see `?mic=hold`), the self-filling on-device cache +
+   adjacent-room prefetch for lines not in the bank.
 5. A minimal configuration interface, if/when the engine needs to
    generalize beyond this one hard-coded content module for other
    authors to script their own games against it. Explicitly deferred
@@ -254,7 +284,8 @@ The web build is tested by driving build/web in headless Chromium
 with Playwright (served by `tools/serve_web.py`): click Begin, type
 commands, read the transcript and the first-sound latency readout.
 
-No test suite yet. Use `advent-text` for scripted smoke tests —
+No test suite yet. Use `advent-text` for scripted smoke tests (its
+output starts with the spoken intro, then the first room) —
 `advent` really synthesizes and plays each line (real wall-clock time,
 audio playback is synchronous) and, once a Vosk model is present,
 listens to the *microphone* rather than stdin, so piping commands

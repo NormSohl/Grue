@@ -1,0 +1,13 @@
+# Python environment for tools/render_narration.py, pinned to what the
+# current clips were rendered with, so a re-render in CI sounds the same.
+# Install torch first from the CPU-only index (the default PyPI wheel
+# drags in ~3GB of CUDA libraries nothing here uses):
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r tools/narration-requirements.txt
+# Also needs espeak-ng and ffmpeg on PATH (apt).
+kokoro==0.9.4
+misaki==0.9.4
+numpy==1.26.4
+soundfile==0.14.0
+spacy==3.8.18
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

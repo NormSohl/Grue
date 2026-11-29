@@ -5,6 +5,7 @@
 #include "io.h"
 #include "content_adventure.h"
 #include "content_hooks_adventure.h"
+#include "content_intro_adventure.h"
 
 /* ---------------------------------------------------------------
  * Hand-written puzzle logic for the open-adventure content ported
@@ -271,6 +272,18 @@ static void hook_dwarves_turn(World *w) {
  * to Y" grammar; it really is thrown). Anything else falls through
  * to generic verb handling (an empty-handed throw, or nothing to
  * throw it at). */
+/* "help": Grue's how-to-play (the spoken controls) first, then the
+ * original game's own advice on exploring, which is the help verb's
+ * canned reply. Both matter to a new player; the original alone says
+ * nothing about chimes or speaking. */
+static bool hook_help(World *w, VerbId verb, ObjectId obj) {
+    (void)obj;
+    adventure_instructions();
+    io_speak("And here is the original game's advice on exploring.");
+    io_speak(w->verbs[verb].default_message);
+    return true;
+}
+
 static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
     (void)verb;
     Object *o = world_get_object(w, obj);
@@ -314,4 +327,5 @@ void register_adventure_hooks(World *w) {
     engine_register_special(3, hook_troll_bridge);
     engine_register_turn_hook(hook_dwarves_turn);
     engine_register_hook(VERB_THROW, -1, -1, hook_throw);
+    engine_register_hook(VERB_HELP, -1, -1, hook_help);
 }

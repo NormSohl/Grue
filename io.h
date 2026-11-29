@@ -29,4 +29,17 @@ void io_speak(const char *text);
  * size bufsize). Returns false on EOF/quit signal. */
 bool io_listen(char *buf, int bufsize);
 
+/* Optional: what the player could say right now, for front ends that
+ * offer a "what can I say?" list. The engine calls it once per turn,
+ * just before io_listen(). Each item is "kind:word|word|...":
+ *   "say:look"          a complete command
+ *   "take:lamp|lante"   take the object known by any of these words
+ *   "drop:keys"         drop a carried object
+ *   "go:north|n"        move; any of these words is the direction
+ * The engine offers everything possible here and knows nothing about
+ * spoilers. Deciding what to reveal - the web build shows only words
+ * the player has already heard spoken - is the front end's job.
+ * Backends that show no such list implement this as a no-op. */
+void io_suggest(const char *const *items, int n);
+
 #endif /* IO_H */

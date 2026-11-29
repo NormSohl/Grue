@@ -1,0 +1,53 @@
+#include "content_intro_adventure.h"
+#include "io.h"
+
+/* ---------------------------------------------------------------
+ * The spoken introduction to Grue's Adventure.
+ *
+ * Content, not engine: it credits this particular game, so it lives
+ * beside the other Adventure content and is called from main.c, the
+ * same way the content loader and hooks are.
+ *
+ * Written for the ear rather than the page. Each io_speak() call is
+ * one breath-sized line: the web build pre-renders every string
+ * literal passed to io_speak() (tools/render_narration.py scrapes
+ * them), so these play instantly, and a listener can skip ahead
+ * between lines. Dates are spelled out ("nineteen seventies") so the
+ * voice doesn't have to guess how to read them.
+ *
+ * The how-to-play lines describe the web build's controls (the chime,
+ * tapping to skip), which is the version people play; the Mac build
+ * has no chime and listens straight after speaking.
+ * ------------------------------------------------------------- */
+
+void adventure_intro(void) {
+    io_speak("Welcome to Grue, an audio only video game.");
+    io_speak("It is based on Colossal Cave Adventure, the first adventure "
+             "game, written by Will Crowther and Don Woods in the nineteen "
+             "seventies, and kept alive today as Open Adventure by Eric "
+             "Raymond.");
+    io_speak("It is best played in a darkened, quiet room, with a "
+             "reasonable supply of tea, or your drink of choice.");
+    io_speak("It is dedicated to my mother, Dorothy Sohl, who loved radio "
+             "plays, and to my grandmother, Marion Jansen, who was blind, "
+             "and who listened to books on records with me when I was a "
+             "child.");
+    adventure_instructions();
+    io_speak("Good luck. And mind the dwarves.");
+}
+
+void adventure_instructions(void) {
+    io_speak("Here is how to play.");
+    io_speak("I will tell you where you are and what you can see. When I "
+             "have finished, you will hear a short chime. That is your "
+             "turn: say what you want to do, or type it.");
+    io_speak("Keep commands short, one or two words, such as: take lamp, "
+             "open grate, or go north.");
+    io_speak("To move, say a direction: north, south, east, west, up, or "
+             "down. You can also try enter, out, and the names of places "
+             "you have heard of.");
+    io_speak("Say look to hear where you are again, and inventory to hear "
+             "what you are carrying.");
+    io_speak("If I am talking and you want to skip ahead, tap the screen.");
+    io_speak("Say help at any time to hear these instructions again.");
+}

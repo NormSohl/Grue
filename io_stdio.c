@@ -14,6 +14,9 @@ void io_speak(const char *text) {
     printf("%s\n", text);
 }
 
+/* No suggestion list in a terminal: the transcript is the interface. */
+void io_suggest(const char *const *items, int n) { (void)items; (void)n; }
+
 bool io_listen(char *buf, int bufsize) {
     /* TODO(audio): replace with a call into Vosk, e.g.
      *   vosk_recognizer_accept_waveform(...) streamed from mic
