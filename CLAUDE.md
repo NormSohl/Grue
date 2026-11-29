@@ -31,8 +31,13 @@ decisions, don't just produce code silently.
 - **Fully offline.** No cloud APIs, no paid services, no network
   dependency for gameplay. Voice processing (Piper for TTS, Vosk for
   STT) runs locally.
-- **Compiled, not scripted.** C (C11). No Python/Node runtime for the
-  engine itself. Rust is acceptable for a component if a library
+- **Compiled, not scripted - except content actions, in Lua.** C (C11).
+  No Python/Node runtime for the engine itself. Since 2026-11-29 (Norm's
+  call) puzzle actions are written in Lua 5.4, embedded: Lua is plain C
+  (vendored in third_party/lua, MIT, compiled with the same flags, no
+  warnings), the engine side is `script.c`, and the scripts are compiled
+  into the binary as strings, so every target (native, web, a future
+  iOS app) is still one self-contained program. Rust is acceptable for a component if a library
   strongly favors it, but the core engine is C. Note: Piper's only
   actively maintained distribution is now a Python package (the old
   standalone C++ binaries are abandoned/broken on macOS), so
@@ -142,8 +147,21 @@ third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
                             COPYING, from https://gitlab.com/esr/open-adventure
 third_party/vosk          — fetched (NOT vendored/committed - see .gitignore),
                             libvosk.dylib + vosk_api.h; see README's Audio setup
+script.h / script.c       — engine side of Lua scripting (game-agnostic): the
+                            world API scripts get (say/ask, here/carrying,
+                            state/set_state, move/travel, on(verb, obj, fn)),
+                            coroutine-based ask() for two-turn exchanges,
+                            only safe Lua libs (no io/os/package/debug)
+content_adventure.lua     — Adventure's puzzle actions in Lua: grate, lamp,
+                            bird/snake, rod/fissure bridge, bottle/plant/
+                            door, dragon (ask "bare hands?")
+content_adventure_names.lua — GENERATED with content_adventure.* by
+                            port_adventure.py: the same LOC_/OBJ_/VERB_/MSG_
+                            ids and state labels for Lua, + LIQUID rooms
+tools/embed_scripts.py    — compiles the .lua files into build/content_scripts.c
+third_party/lua           — vendored Lua 5.4.7 core + safe libs (MIT)
 main.c                    — wires io_init → engine_init → content load →
-                            hook registration → turn loop
+                            hook registration → script_init → turn loop
 ```
 
 ## Current state
@@ -199,11 +217,14 @@ have. Try it and see how the accuracy/latency feels.
   is playable unlit. A darkness hook (open-adventure's "It is now pitch
   dark. If you proceed you will likely fall into a pit.") is the
   natural next puzzle hook - and the game is called Grue.
-- Other open-adventure actions that change object state through its
-  generic action code (rather than travel data) may be missing the
-  same way the grate was until 2026-11-29 (found in play: "unlock grate"
-  did nothing, so the whole cave was unreachable). Worth an audit of
-  which objects have states that no hook ever changes.
+- Audit 2026-11-29: of 26 stateful objects only lamp, grate, axe and bear
+  were ever changed; five gated passages were sealed. Fixed in Lua
+  (content_adventure.lua): snake (bird), fissure (rod), plant (water),
+  rusty door (oil), dragon (bare hands). Still missing from the original's
+  action code: taming the bear / unlocking its chain, clam and oyster
+  (trident), "fee fie foe foo" (eggs), breakables (vase, mirror), the
+  vending machine, reservoir/urn/amber/cavity, reading texts. Port them
+  to content_adventure.lua the same way.
 - The Adventure content port deliberately left out hints, scoring
   classes, turn-count thresholds, obituaries, object `sounds`/`texts`
   flavor text, and the ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY
@@ -310,6 +331,10 @@ make clean
 The web build is tested by driving build/web in headless Chromium
 with Playwright (served by `tools/serve_web.py`): click Begin, type
 commands, read the transcript and the first-sound latency readout.
+
+Play-through tests of puzzles: pipe commands into `advent-text` with
+`LD_PRELOAD` of a tiny shared object whose `rand()` returns a constant,
+so random passages and dwarves don't derail the route (no game knob).
 
 No test suite yet. Use `advent-text` for scripted smoke tests (its
 output starts with the spoken intro, then the first room) —

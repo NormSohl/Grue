@@ -32,6 +32,8 @@
 #include "world.h"
 #include "engine.h"
 #include "content_adventure.h"
+#include "content_scripts.h"
+#include "script.h"
 
 static void emit(const char *s) {
     if (s[0]) fwrite(s, 1, strlen(s) + 1, stdout);
@@ -97,12 +99,31 @@ static void emit_commands(World *w) {
     for (int i = 0; i < w->n_objects; i++)
         if (w->objects[i].takeable)
             emit_words("obj", w->objects[i].name, w->objects[i].synonyms, w->objects[i].n_synonyms);
+
+    /* Scripted actions on an object ("wave rod"): "use:verb|syn;object|syn",
+     * the same shape io_suggest() offers them in. */
+    int n;
+    const ScriptAction *acts = script_actions(&n);
+    for (int i = 0; i < n; i++) {
+        if (acts[i].object < 0) continue;
+        Verb *v = &w->verbs[acts[i].verb];
+        Object *o = &w->objects[acts[i].object];
+        char buf[MAX_TEXT_LEN];
+        int len = snprintf(buf, sizeof buf, "use:%s", v->name);
+        for (int k = 0; k < v->n_synonyms && len < (int)sizeof buf; k++)
+            len += snprintf(buf + len, sizeof buf - len, "|%s", v->synonyms[k]);
+        len += snprintf(buf + len, sizeof buf - len, ";%s", o->name);
+        for (int k = 0; k < o->n_synonyms && len < (int)sizeof buf; k++)
+            len += snprintf(buf + len, sizeof buf - len, "|%s", o->synonyms[k]);
+        emit(buf);
+    }
 }
 
 int main(int argc, char **argv) {
     static World w;  /* ~2MB: keep it off the stack */
     engine_init(&w);
     world_load_adventure(&w);
+    script_init(&w, content_script_names, content_scripts, content_script_count);
 
     if (argc > 1 && strcmp(argv[1], "--vocab") == 0) {
         emit_vocab(&w);

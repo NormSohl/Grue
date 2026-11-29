@@ -1,0 +1,290 @@
+#include <stdio.h>
+#include <string.h>
+#include "script.h"
+#include "engine.h"
+#include "io.h"
+#include "third_party/lua/lua.h"
+#include "third_party/lua/lauxlib.h"
+#include "third_party/lua/lualib.h"
+
+/* One Lua state for the whole game; scripts are content for one World. */
+static lua_State *L = NULL;
+static World *world = NULL;
+
+#define MAX_SCRIPT_ACTIONS 128
+static ScriptAction actions[MAX_SCRIPT_ACTIONS];
+static int n_actions = 0;
+
+/* A coroutine parked in ask(), waiting for the player's answer
+ * (a registry reference, or LUA_NOREF). */
+static int waiting_ref = LUA_NOREF;
+
+/* ---- argument helpers ---- */
+
+static ObjectId arg_object(lua_State *s, int i) {
+    lua_Integer o = luaL_checkinteger(s, i);
+    luaL_argcheck(s, o >= 0 && o < world->n_objects, i, "no such object");
+    return (ObjectId)o;
+}
+
+static RoomId arg_room(lua_State *s, int i) {
+    lua_Integer r = luaL_checkinteger(s, i);
+    luaL_argcheck(s, r == INVENTORY || r == NOWHERE || (r >= 0 && r < world->n_rooms),
+                  i, "no such room");
+    return (RoomId)r;
+}
+
+/* ---- the API scripts see ---- */
+
+/* say(text) or say(message_id) */
+static int l_say(lua_State *s) {
+    if (lua_type(s, 1) == LUA_TNUMBER)
+        io_speak(world_get_message(world, (int)luaL_checkinteger(s, 1)));
+    else
+        io_speak(luaL_checkstring(s, 1));
+    return 0;
+}
+
+static int l_carrying(lua_State *s) {
+    lua_pushboolean(s, world->objects[arg_object(s, 1)].location == INVENTORY);
+    return 1;
+}
+
+/* at(obj): lying in the current room. here(obj): at, or carried -
+ * open-adventure's HERE(), what most puzzles mean by "is it here". */
+static int l_at(lua_State *s) {
+    lua_pushboolean(s, world->objects[arg_object(s, 1)].location == world->current_room);
+    return 1;
+}
+
+static int l_here(lua_State *s) {
+    int loc = world->objects[arg_object(s, 1)].location;
+    lua_pushboolean(s, loc == world->current_room || loc == INVENTORY);
+    return 1;
+}
+
+static int l_location(lua_State *s) {
+    lua_pushinteger(s, world->objects[arg_object(s, 1)].location);
+    return 1;
+}
+
+/* move(obj, room) - room may be INVENTORY (carried) or NOWHERE (gone). */
+static int l_move(lua_State *s) {
+    world->objects[arg_object(s, 1)].location = arg_room(s, 2);
+    return 0;
+}
+
+static int l_state(lua_State *s) {
+    lua_pushinteger(s, world->objects[arg_object(s, 1)].current_state);
+    return 1;
+}
+
+/* set_state(obj, n) changes it silently; state_line(obj, n) is the line
+ * the data gives for changing to it ("The grate is now unlocked."), for
+ * say(). Kept apart because many puzzles say something else instead. */
+static int l_set_state(lua_State *s) {
+    Object *o = &world->objects[arg_object(s, 1)];
+    lua_Integer n = luaL_checkinteger(s, 2);
+    luaL_argcheck(s, n >= 0 && (n < o->n_states || (o->n_states == 0 && n == 0)), 2, "no such state");
+    o->current_state = (int)n;
+    return 0;
+}
+
+static int l_state_line(lua_State *s) {
+    Object *o = &world->objects[arg_object(s, 1)];
+    lua_Integer n = luaL_checkinteger(s, 2);
+    luaL_argcheck(s, n >= 0 && n < o->n_states, 2, "no such state");
+    lua_pushstring(s, o->state_change_msg[n]);
+    return 1;
+}
+
+/* travel(room): put the player there and describe it, as moving does. */
+static int l_travel(lua_State *s) {
+    RoomId r = arg_room(s, 1);
+    luaL_argcheck(s, r >= 0, 1, "can't travel there");
+    world->current_room = r;
+    engine_describe_room(world, r);
+    return 0;
+}
+
+/* Whether take can pick it up, and whether the room description
+ * mentions it on its own line (scenery is part of the room's own text):
+ * both can change in play, e.g. a treasure something was guarding. */
+static int l_set_takeable(lua_State *s) {
+    world->objects[arg_object(s, 1)].takeable = lua_toboolean(s, 2);
+    return 0;
+}
+
+static int l_set_scenery(lua_State *s) {
+    world->objects[arg_object(s, 1)].scenery = lua_toboolean(s, 2);
+    return 0;
+}
+
+static int l_room(lua_State *s) {
+    lua_pushinteger(s, world->current_room);
+    return 1;
+}
+
+static int l_flag(lua_State *s) {
+    lua_Integer i = luaL_checkinteger(s, 1);
+    luaL_argcheck(s, i >= 0 && i < (lua_Integer)(sizeof world->flags / sizeof world->flags[0]), 1, "no such flag");
+    lua_pushinteger(s, world->flags[i]);
+    return 1;
+}
+
+static int l_set_flag(lua_State *s) {
+    lua_Integer i = luaL_checkinteger(s, 1);
+    luaL_argcheck(s, i >= 0 && i < (lua_Integer)(sizeof world->flags / sizeof world->flags[0]), 1, "no such flag");
+    world->flags[i] = (int)luaL_checkinteger(s, 2);
+    return 0;
+}
+
+/* on(verb, object_or_nil, fn): run fn(verb, object) when the player
+ * uses verb on object (nil: on anything or nothing). fn returning false
+ * means "not mine after all" and the engine carries on as if no script
+ * existed. Several verbs may share one fn: on({VERB_A, VERB_B}, ...). */
+static void register_one(lua_State *s, lua_Integer verb, lua_Integer obj) {
+    luaL_argcheck(s, verb >= 0 && verb < world->n_verbs, 1, "no such verb");
+    luaL_argcheck(s, n_actions < MAX_SCRIPT_ACTIONS, 1, "too many scripted actions");
+    actions[n_actions++] = (ScriptAction){ (VerbId)verb, (ObjectId)obj };
+    lua_getfield(s, LUA_REGISTRYINDEX, "grue_actions");
+    lua_pushfstring(s, "%d:%d", (int)verb, (int)obj);
+    lua_pushvalue(s, 3);
+    lua_settable(s, -3);
+    lua_pop(s, 1);
+}
+
+static int l_on(lua_State *s) {
+    lua_Integer obj = lua_isnil(s, 2) ? -1 : arg_object(s, 2);
+    luaL_checktype(s, 3, LUA_TFUNCTION);
+    if (lua_istable(s, 1)) {
+        for (lua_Integer i = 1, n = (lua_Integer)luaL_len(s, 1); i <= n; i++) {
+            lua_geti(s, 1, i);
+            lua_Integer v = luaL_checkinteger(s, -1);
+            lua_pop(s, 1);
+            register_one(s, v, obj);
+        }
+    } else {
+        register_one(s, luaL_checkinteger(s, 1), obj);
+    }
+    return 0;
+}
+
+/* Written in Lua because it's just a yield: the dispatcher below runs
+ * every action as a coroutine, parks it when it yields, and resumes it
+ * with the player's next line. */
+static const char *PRELUDE =
+    "function ask(question) say(question) return coroutine.yield() end\n";
+
+static const luaL_Reg API[] = {
+    { "say", l_say }, { "carrying", l_carrying }, { "at", l_at }, { "here", l_here },
+    { "location", l_location }, { "move", l_move }, { "state", l_state },
+    { "set_state", l_set_state }, { "state_line", l_state_line }, { "room", l_room },
+    { "flag", l_flag }, { "set_flag", l_set_flag }, { "on", l_on }, { "travel", l_travel },
+    { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery }, { NULL, NULL },
+};
+
+/* Only these libraries: no io, os, package or debug, so a script can't
+ * reach files, the OS or other code. (They aren't even compiled in -
+ * see third_party/lua/README.) dofile/loadfile would read files, so
+ * they go too. */
+static void open_safe_libs(lua_State *s) {
+    static const luaL_Reg libs[] = {
+        { LUA_GNAME, luaopen_base }, { LUA_COLIBNAME, luaopen_coroutine },
+        { LUA_STRLIBNAME, luaopen_string }, { LUA_TABLIBNAME, luaopen_table },
+        { LUA_MATHLIBNAME, luaopen_math }, { LUA_UTF8LIBNAME, luaopen_utf8 },
+        { NULL, NULL },
+    };
+    for (const luaL_Reg *lib = libs; lib->func; lib++) {
+        luaL_requiref(s, lib->name, lib->func, 1);
+        lua_pop(s, 1);
+    }
+    lua_pushnil(s); lua_setglobal(s, "dofile");
+    lua_pushnil(s); lua_setglobal(s, "loadfile");
+}
+
+static void report(const char *what) {
+    fprintf(stderr, "script error (%s): %s\n", what, lua_tostring(L, -1));
+    lua_pop(L, 1);
+}
+
+void script_init(World *w, const char *const *names, const char *const *sources, int n) {
+    world = w;
+    L = luaL_newstate();
+    open_safe_libs(L);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, "grue_actions");
+    lua_pushinteger(L, INVENTORY); lua_setglobal(L, "INVENTORY");
+    lua_pushinteger(L, NOWHERE);   lua_setglobal(L, "NOWHERE");
+    lua_pushglobaltable(L);
+    luaL_setfuncs(L, API, 0);
+    lua_pop(L, 1);
+    if (luaL_dostring(L, PRELUDE) != LUA_OK) report("prelude");
+    for (int i = 0; i < n; i++)
+        if (luaL_loadbuffer(L, sources[i], strlen(sources[i]), names[i]) != LUA_OK ||
+            lua_pcall(L, 0, 0, 0) != LUA_OK)
+            report(names[i]);
+}
+
+/* Resume co with nargs values on its stack. A yield parks it for
+ * script_answer(); an error is reported. Returns what the action said
+ * about handling the command: false only for an explicit `return false`. */
+static bool run(lua_State *co, int nargs) {
+    int nres = 0;
+    int status = lua_resume(co, L, nargs, &nres);
+    if (status == LUA_YIELD) {
+        lua_pop(co, nres);
+        lua_pushthread(co);
+        lua_xmove(co, L, 1);
+        waiting_ref = luaL_ref(L, LUA_REGISTRYINDEX);
+        return true;
+    }
+    if (status != LUA_OK) {
+        fprintf(stderr, "script error: %s\n", lua_tostring(co, -1));
+        return true; /* swallowed: a broken script shouldn't also run the default */
+    }
+    bool handled = !(nres > 0 && lua_isboolean(co, -nres) && !lua_toboolean(co, -nres));
+    lua_pop(co, nres);
+    return handled;
+}
+
+bool script_try_action(World *w, VerbId verb, ObjectId obj) {
+    if (!L) return false;
+    world = w;
+    lua_getfield(L, LUA_REGISTRYINDEX, "grue_actions");
+    lua_pushfstring(L, "%d:%d", (int)verb, (int)obj);
+    lua_gettable(L, -2);
+    if (lua_isnil(L, -1) && obj != -1) {          /* fall back to verb + any object */
+        lua_pop(L, 1);
+        lua_pushfstring(L, "%d:%d", (int)verb, -1);
+        lua_gettable(L, -2);
+    }
+    if (!lua_isfunction(L, -1)) { lua_pop(L, 2); return false; }
+
+    lua_State *co = lua_newthread(L);   /* keep the thread alive while it runs */
+    lua_pushvalue(L, -2);               /* the function */
+    lua_xmove(L, co, 1);
+    lua_pushinteger(co, verb);
+    if (obj == -1) lua_pushnil(co); else lua_pushinteger(co, obj);
+    bool handled = run(co, 2);
+    lua_pop(L, 3);                      /* thread, function, actions table */
+    return handled;
+}
+
+bool script_waiting(void) { return waiting_ref != LUA_NOREF; }
+
+void script_answer(World *w, const char *line) {
+    world = w;
+    lua_rawgeti(L, LUA_REGISTRYINDEX, waiting_ref);
+    lua_State *co = lua_tothread(L, -1);
+    luaL_unref(L, LUA_REGISTRYINDEX, waiting_ref);
+    waiting_ref = LUA_NOREF;
+    lua_pushstring(co, line);
+    run(co, 1);
+    lua_pop(L, 1);
+}
+
+const ScriptAction *script_actions(int *count) {
+    *count = n_actions;
+    return actions;
+}

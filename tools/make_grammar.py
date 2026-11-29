@@ -64,14 +64,8 @@ def model_words(model_dir):
 
 
 def parser_words():
-    import subprocess, tempfile
-    exe = os.path.join(tempfile.mkdtemp(), "dump_speech")
-    subprocess.run(["cc", "-std=c11", "-I.", "-o", exe, "tools/dump_speech.c",
-                    "engine.c", "world.c", "content_adventure.c", "io_stdio.c"],
-                   cwd=ROOT, check=True)
-    out = subprocess.run([exe, "--vocab"], cwd=ROOT, check=True,
-                         capture_output=True).stdout
-    return {w.decode().lower() for w in out.split(b"\0") if w}
+    from render_narration import dump_speech
+    return {w.lower() for w in dump_speech("--vocab")}
 
 
 def game_text_words():

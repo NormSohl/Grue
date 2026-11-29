@@ -272,58 +272,6 @@ static void hook_dwarves_turn(World *w) {
  * to Y" grammar; it really is thrown). Anything else falls through
  * to generic verb handling (an empty-handed throw, or nothing to
  * throw it at). */
-/* ---- the grate and the lamp ----
- * open-adventure does these in its generic lock/light actions, which
- * this port doesn't have; the data (states, messages, exits gated on
- * the grate's state) was all ported, only the code that changes the
- * state was missing - so the whole cave was unreachable. */
-
-static bool carrying(World *w, ObjectId o) { return w->objects[o].location == INVENTORY; }
-static bool at_hand(World *w, ObjectId o) {
-    return carrying(w, o) || w->objects[o].location == w->current_room;
-}
-
-/* Change an object's state and say its state-change line ("The grate
- * is now unlocked.", "Your lamp is now on."). */
-static void set_state(World *w, ObjectId o, int state) {
-    w->objects[o].current_state = state;
-    io_speak(w->objects[o].state_change_msg[state]);
-}
-
-/* "unlock grate", "lock grate" - or just "unlock" standing at it, as in
- * the original, which infers the only lockable thing here. */
-static bool hook_lock_grate(World *w, VerbId verb, ObjectId obj) {
-    if (obj != -1 && obj != OBJ_GRATE) return false; /* other objects: default reply */
-    if (!at_hand(w, OBJ_GRATE)) return false;
-    if (!carrying(w, OBJ_KEYS)) { io_speak(world_get_message(w, MSG_NO_KEYS)); return true; }
-    int want = verb == VERB_UNLOCK ? 1 : 0; /* grate states: 0 locked, 1 open */
-    if (w->objects[OBJ_GRATE].current_state == want) {
-        io_speak(world_get_message(w, want ? MSG_ALREADY_UNLOCKED : MSG_ALREADY_LOCKED));
-        return true;
-    }
-    set_state(w, OBJ_GRATE, want);
-    return true;
-}
-
-/* "light lamp" / "lamp on", "extinguish lamp" / "off" - with or without
- * naming the lamp, as long as it's carried or here. Atmosphere for now:
- * world.h's Room.lit is ported but the engine doesn't enforce darkness
- * yet, so the cave doesn't require the light. */
-static bool hook_lamp(World *w, VerbId verb, ObjectId obj) {
-    if (obj != -1 && obj != OBJ_LAMP) return false;
-    if (!at_hand(w, OBJ_LAMP)) return false;
-    int want = verb == VERB_LIGHT ? 1 : 0; /* lamp states: 0 off, 1 on */
-    if (w->objects[OBJ_LAMP].current_state == want) {
-        /* Two literal calls, not a ?: inside one: render_narration.py
-         * pre-renders only literals passed straight to io_speak(). */
-        if (want) io_speak("Your lamp is already on.");
-        else io_speak("Your lamp is already off.");
-        return true;
-    }
-    set_state(w, OBJ_LAMP, want);
-    return true;
-}
-
 /* "help": Grue's how-to-play (the spoken controls) first, then the
  * original game's own advice on exploring, which is the help verb's
  * canned reply. Both matter to a new player; the original alone says
@@ -380,8 +328,4 @@ void register_adventure_hooks(World *w) {
     engine_register_turn_hook(hook_dwarves_turn);
     engine_register_hook(VERB_THROW, -1, -1, hook_throw);
     engine_register_hook(VERB_HELP, -1, -1, hook_help);
-    engine_register_hook(VERB_UNLOCK, -1, -1, hook_lock_grate);
-    engine_register_hook(VERB_LOCK, -1, -1, hook_lock_grate);
-    engine_register_hook(VERB_LIGHT, -1, -1, hook_lamp);
-    engine_register_hook(VERB_EXTINGUISH, -1, -1, hook_lamp);
 }

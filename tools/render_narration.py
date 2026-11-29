@@ -42,15 +42,18 @@ def narration_key(text: str) -> str:
     return f"{h:016x}"
 
 
-def world_strings():
-    exe = os.path.join(tempfile.mkdtemp(), "dump_speech")
-    srcs = ["tools/dump_speech.c", "engine.c", "world.c",
-            "content_adventure.c", "io_stdio.c"]
-    subprocess.run(["cc", "-std=c11", "-I.", "-o", exe, *srcs],
-                   cwd=ROOT, check=True)
-    out = subprocess.run([exe], cwd=ROOT, check=True,
-                         capture_output=True).stdout
+def dump_speech(*args):
+    """Run tools/dump_speech (built by the Makefile, which knows its
+    sources: the engine, Lua and the embedded scripts) and return its
+    NUL-separated records."""
+    subprocess.run(["make", "-s", "build/dump_speech"], cwd=ROOT, check=True)
+    out = subprocess.run([os.path.join(ROOT, "build", "dump_speech"), *args],
+                         cwd=ROOT, check=True, capture_output=True).stdout
     return [r.decode("utf-8") for r in out.split(b"\0") if r]
+
+
+def world_strings():
+    return dump_speech()
 
 
 # io_speak("a" "b") - one or more adjacent C string literals as the
@@ -59,8 +62,24 @@ LITERAL_CALL = re.compile(r'io_speak\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)')
 C_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
-def literal_strings():
+# say("...") / ask("...") in Lua content scripts: a single literal,
+# single- or double-quoted. Text built at runtime isn't caught (it's
+# synthesized live), and messages passed by id (say(MSG_...)) are World
+# strings already.
+LUA_SAY = re.compile(r"""\b(?:say|ask)\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)""")
+
+
+def lua_strings():
     found = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "*.lua"))):
+        for m in LUA_SAY.finditer(open(path, encoding="utf-8").read()):
+            lit = m.group(1) if m.group(1) is not None else m.group(2)
+            found.append(lit.encode().decode("unicode_escape"))
+    return found
+
+
+def literal_strings():
+    found = lua_strings()
     for path in sorted(glob.glob(os.path.join(ROOT, "*.c"))):
         if os.path.basename(path) == "content.c":
             continue  # the 4-room sample world, not wired into main
@@ -132,12 +151,7 @@ def player_commands():
     whole word from the game's text ("lantern"). Commands typed freehand
     fall outside this set and are synthesized live instead.
     """
-    exe = os.path.join(tempfile.mkdtemp(), "dump_speech")
-    subprocess.run(["cc", "-std=c11", "-I.", "-o", exe, "tools/dump_speech.c",
-                    "engine.c", "world.c", "content_adventure.c", "io_stdio.c"],
-                   cwd=ROOT, check=True)
-    out = subprocess.run([exe, "--commands"], cwd=ROOT, check=True,
-                         capture_output=True).stdout
+    records = dump_speech("--commands")
     text = " ".join(t for t in world_strings() + literal_strings() if " " in t.strip())
     corpus = set(re.findall(r"[a-z]+", text.lower()))
 
@@ -155,8 +169,14 @@ def player_commands():
         return longer
 
     cmds = {"look", "inventory", "help", "repeat"}
-    for item in (r.decode() for r in out.split(b"\0") if r):
+    for item in records:
         kind, words = item.split(":", 1)
+        if kind == "use":   # scripted action: "verb|syn;object|syn"
+            verbs, objs = words.split(";")
+            vforms = set().union(*(forms(w) for w in verbs.split("|")))
+            oforms = set().union(*(forms(w) for w in objs.split("|")))
+            cmds.update(f"{v} {o}" for v in vforms for o in oforms)
+            continue
         for f in set().union(*(forms(w) for w in words.split("|"))):
             if kind == "go":
                 cmds.add(f)

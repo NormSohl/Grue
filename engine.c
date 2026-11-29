@@ -3,6 +3,7 @@
 #include <string.h>
 #include "engine.h"
 #include "io.h"
+#include "script.h"
 
 static HookEntry hooks[MAX_HOOKS];
 static int n_hooks = 0;
@@ -61,7 +62,10 @@ void engine_describe_room(World *w, RoomId id) {
     Room *r = world_get_room(w, id);
     if (!r) return;
 
-    io_speak(r->visited ? r->short_desc : r->long_desc);
+    /* Forced-move rooms (Room.forced) can have no text at all: they're
+     * just a branch point in the travel data. Say nothing for them. */
+    const char *desc = r->visited ? r->short_desc : r->long_desc;
+    if (desc[0]) io_speak(desc);
     r->visited = true;
 
     for (int i = 0; i < w->n_objects; i++) {
@@ -309,6 +313,25 @@ static void offer_suggestions(World *w) {
 
     n = offer_exits(w, pool, n, MAX_SUGGESTIONS);
 
+    /* Scripted actions on something here or carried ("wave rod",
+     * "unlock grate"): "use:verb|syn...;object|syn...". */
+    int n_acts;
+    const ScriptAction *acts = script_actions(&n_acts);
+    for (int i = 0; i < n_acts && n < MAX_SUGGESTIONS; i++) {
+        ObjectId o = acts[i].object;
+        if (o < 0 || (w->objects[o].location != w->current_room &&
+                      w->objects[o].location != INVENTORY)) continue;
+        Verb *vp = &w->verbs[acts[i].verb];
+        Object *op = &w->objects[o];
+        pool[n][0] = '\0';
+        append_words(pool[n], "use", vp->name, vp->synonyms, vp->n_synonyms);
+        size_t len = strlen(pool[n]);
+        len += (size_t)snprintf(pool[n] + len, SUGGESTION_LEN - len, ";%s", op->name);
+        for (int k = 0; k < op->n_synonyms && len < SUGGESTION_LEN; k++)
+            len += (size_t)snprintf(pool[n] + len, SUGGESTION_LEN - len, "|%s", op->synonyms[k]);
+        n++;
+    }
+
     if (n + 2 <= MAX_SUGGESTIONS) {
         snprintf(pool[n++], SUGGESTION_LEN, "say:look");
         snprintf(pool[n++], SUGGESTION_LEN, "say:inventory");
@@ -332,6 +355,15 @@ bool engine_turn(World *w) {
     offer_suggestions(w);
     char line[MAX_TEXT_LEN];
     if (!io_listen(line, sizeof line)) return false;
+
+    /* A script asked the player something (ask()): this line is its
+     * answer ("yes"), not a new command. */
+    if (script_waiting()) {
+        script_answer(w, line);
+        w->turn_count++;
+        run_turn_hooks(w);
+        return !w->game_over;
+    }
 
     char verb_word[MAX_NAME_LEN] = {0};
     char noun_word[MAX_NAME_LEN] = {0};
@@ -358,8 +390,10 @@ bool engine_turn(World *w) {
 
     ObjectId obj_id = obj ? obj->id : -1;
 
-    /* special-case puzzle hooks get first refusal */
-    if (try_hooks(w, verb, obj_id)) {
+    /* special-case puzzle hooks get first refusal: C hooks, then
+     * scripted actions (script.h), both ahead of movement and the
+     * built-in verbs so either can take over "take bird" */
+    if (try_hooks(w, verb, obj_id) || script_try_action(w, verb, obj_id)) {
         w->turn_count++;
         run_turn_hooks(w);
         return !w->game_over;

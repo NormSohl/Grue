@@ -517,6 +517,11 @@ function bluetoothLeadIn() {
 // only after "MAGIC WORD XYZZY" has been read out, and then only where
 // it does something; a way out only if a description has used its word.
 const heardWords = new Set();
+// The recognizer's vocabulary, used to show plain whole words in the
+// list ("unlock", not "unlocked"). Loaded even with the mic off.
+let knownWords = new Set();
+fetch("speech/grammar.json").then((r) => r.json())
+  .then((g) => { knownWords = new Set(g.words); }).catch(() => {});
 let offered = [];
 const sayEl = $("say"), sayBtn = $("say-btn");
 
@@ -533,10 +538,17 @@ function heardForm(word) {
   const longer = word.length === 5
     ? [...heardWords].filter((h) => h.length > 5 && h.startsWith(word)) : [];
   const exactOk = heardWords.has(word) &&
-    (word.length < 5 || !longer.length || (vosk && vosk.words.has(word)));
+    (word.length < 5 || !longer.length || knownWords.has(word));
   if (exactOk) return word;
-  if (longer.length) return longer.find((h) => vosk && vosk.words.has(h)) || longer[0];
-  return heardWords.has(word) ? word : null;
+  if (!longer.length) return heardWords.has(word) ? word : null;
+  // The stub is confirmed by something heard ("unlocked" for "unloc");
+  // show its plainest whole form the recognizer knows ("unlock"), not
+  // whatever inflection happened to be spoken.
+  let best = null;
+  for (const g of knownWords) {
+    if (g.startsWith(word) && g.length > 5 && (!best || g.length < best.length)) best = g;
+  }
+  return best || longer[0];
 }
 
 // Of several words for the same way out, show a compass direction if
@@ -556,9 +568,20 @@ function firstHeard(words) {
 }
 
 function visibleSuggestions() {
-  const go = [], take = [], drop = [], say = [];
+  const go = [], take = [], drop = [], use = [], say = [];
   for (const item of offered) {
     const [kind, rest] = item.split(/:(.*)/s);
+    if (kind === "use") {   // a scripted action: "verb|syn;object|syn"
+      const [verbs, objs] = rest.split(";").map((p) => p.split("|").map((w) => w.toLowerCase()));
+      // "light lamp", never "on lamp": a particle reads oddly as the verb
+      // of an object phrase, so until a real verb has been heard the
+      // action isn't offered.
+      const PARTICLES = new Set(["on", "off", "in", "out", "up", "down"]);
+      const v = firstHeard(verbs.filter((w) => !PARTICLES.has(w)));
+      const o = firstHeard(objs);
+      if (v && o) use.push(`${v} ${o}`);
+      continue;
+    }
     const words = rest.split("|").map((w) => w.toLowerCase());
     if (kind === "say") { say.push(words[0]); continue; }
     const w = firstHeard(words);
@@ -568,7 +591,7 @@ function visibleSuggestions() {
     else if (kind === "drop") drop.push(`drop ${w}`);
   }
   say.push("repeat", "help");
-  return [...new Set([...go, ...take, ...drop, ...say])];
+  return [...new Set([...go, ...take, ...use, ...drop, ...say])];
 }
 
 function renderSuggestions() {

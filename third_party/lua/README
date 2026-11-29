@@ -1,0 +1,5 @@
+Lua 5.4.7 (https://www.lua.org), core and the base, coroutine, string,
+table, math and utf8 libraries only, from https://github.com/lua/lua tag
+v5.4.7 (commit 1ab3208). Unmodified. io, os, package and debug are left
+out on purpose: game scripts get no file, OS or module access. See
+script.c for how they're opened. MIT license: see LICENSE.
