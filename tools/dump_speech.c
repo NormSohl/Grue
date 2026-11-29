@@ -1,0 +1,77 @@
+/* Dev-time tool: print every line the game can speak, one per record.
+ *
+ * Why this exists: the web build plays pre-rendered narration clips
+ * looked up by a hash of the exact string handed to io_speak(). The
+ * safest way to know those strings byte-for-byte is to load the real
+ * World through the same loader main.c uses and walk it, rather than
+ * re-parsing adventure.yaml and hoping whitespace/escaping match what
+ * port_adventure.py generated.
+ *
+ * This only covers strings that live in World data. String literals
+ * passed straight to io_speak() in engine.c, the hooks, main.c and the
+ * I/O backends are scraped from the C source by
+ * tools/render_narration.py, which runs this tool too.
+ *
+ * Output: records separated by NUL bytes (strings contain newlines).
+ * Not part of the game build; render_narration.py compiles and runs it.
+ */
+#include <stdio.h>
+#include <stdbool.h>
+#include <string.h>
+#include "world.h"
+#include "engine.h"
+#include "content_adventure.h"
+
+static void emit(const char *s) {
+    if (s[0]) fwrite(s, 1, strlen(s) + 1, stdout);
+}
+
+/* Messages with a printf-style count (DWARF_PACK, THROWN_KNIVES, ...)
+ * reach io_speak() already formatted by the hooks' speak1(), so emit
+ * each count that can occur (bounded by the number of dwarves).
+ *
+ * Only a message whose sole conversion is one %d is safe to format
+ * with a single int: others use %s/%S/%V (verb names, version
+ * strings) that nothing formats yet, or several %d (scoring, not
+ * ported). Those are emitted raw, which is how io_speak() would get
+ * them today if anything spoke them at all. */
+static bool single_int_format(const char *s) {
+    int convs = 0;
+    for (const char *p = strchr(s, '%'); p; p = strchr(p + 1, '%')) {
+        if (p[1] != 'd') return false;
+        convs++;
+    }
+    return convs == 1;
+}
+
+static void emit_formatted(const char *fmt) {
+    if (!single_int_format(fmt)) { emit(fmt); return; }
+    char buf[MAX_TEXT_LEN];
+    for (int n = 1; n <= 6; n++) {
+        snprintf(buf, sizeof buf, fmt, n);
+        emit(buf);
+    }
+}
+
+int main(void) {
+    static World w;  /* ~2MB: keep it off the stack */
+    engine_init(&w);
+    world_load_adventure(&w);
+
+    for (int i = 0; i < w.n_rooms; i++) {
+        emit(w.rooms[i].long_desc);
+        emit(w.rooms[i].short_desc);
+    }
+    for (int i = 0; i < w.n_objects; i++) {
+        Object *o = &w.objects[i];
+        emit(o->name);   /* inventory lists speak bare names */
+        emit(o->desc);
+        for (int s = 0; s < o->n_states; s++) {
+            emit(o->state_desc[s]);
+            emit(o->state_change_msg[s]);
+        }
+    }
+    for (int i = 0; i < w.n_verbs; i++) emit(w.verbs[i].default_message);
+    for (int i = 0; i < w.n_messages; i++) emit_formatted(w.messages[i]);
+    return 0;
+}
