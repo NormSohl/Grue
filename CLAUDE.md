@@ -84,6 +84,10 @@ web/                      — browser front end: app.js (playback, input),
                             and models/ are generated/fetched, gitignored)
 content.h / content.c     — small hand-written 4-room sample world
                             (kept for reference; not wired into main)
+content_intro_adventure.h/.c — spoken welcome, credits (Crowther, Woods,
+                            Raymond's open-adventure), Norm's dedication,
+                            and how-to-play; "help" replays the how-to via
+                            hook_help, then the original game's advice
 content_adventure.h/.c    — full open-adventure world data. GENERATED —
                             see tools/port_adventure.py, do not hand-edit
 content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
@@ -272,7 +276,8 @@ The web build is tested by driving build/web in headless Chromium
 with Playwright (served by `tools/serve_web.py`): click Begin, type
 commands, read the transcript and the first-sound latency readout.
 
-No test suite yet. Use `advent-text` for scripted smoke tests —
+No test suite yet. Use `advent-text` for scripted smoke tests (its
+output starts with the spoken intro, then the first room) —
 `advent` really synthesizes and plays each line (real wall-clock time,
 audio playback is synchronous) and, once a Vosk model is present,
 listens to the *microphone* rather than stdin, so piping commands

@@ -409,7 +409,20 @@ micEl.addEventListener("change", (e) => {
   }
 });
 
-$("stop").addEventListener("click", interrupt);
+// Skip ahead to the player's turn: everything still to be said this
+// turn is shown but not spoken. The intro tells players to "tap the
+// screen", so any tap counts, except on the controls themselves (the
+// command box, checkboxes, buttons), which keep their own meaning.
+function skipToTurn() {
+  if (!listener) skipTurn = true;
+  interrupt();
+}
+$("stop").addEventListener("click", skipToTurn);
+document.addEventListener("pointerdown", (e) => {
+  if (!document.body.classList.contains("playing")) return;
+  if (e.target.closest("form, header, button, input, label")) return;
+  skipToTurn();
+});
 $("voice").addEventListener("change", (e) => {
   voiceOn = e.target.checked;
   if (!voiceOn) interrupt();

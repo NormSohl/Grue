@@ -5,6 +5,7 @@
 #include "content.h"
 #include "content_adventure.h"
 #include "content_hooks_adventure.h"
+#include "content_intro_adventure.h"
 #include "io.h"
 
 int main(void) {
@@ -15,6 +16,7 @@ int main(void) {
     world_load_adventure(&w);
     register_adventure_hooks(&w);
 
+    adventure_intro();
     engine_describe_room(&w, w.current_room);
     while (engine_turn(&w)) { }
 
