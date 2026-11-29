@@ -231,6 +231,23 @@ the narrator (`web/player-voices.json`), or Silent. Every command the
 list can show is pre-rendered in each voice (CI, like the narration);
 anything else typed is synthesized live. Spoken commands aren't echoed.
 
+**Pocket mode** is for playing over a Bluetooth headset with the phone
+in a pocket ("Begin in pocket mode", or the menu). The screen stays
+dark and awake (Screen Wake Lock), touches are ignored (hold ~1.5 s to
+leave), and the headset's button works through the Media Session API
+(a silent looping `<audio>` element makes iOS route it to the page):
+one press skips ahead while the game talks, repeats the last turn while
+it listens, or wakes it; double press skips, triple press repeats.
+After the mic closes, speech waits ~0.45 s so the headset's switch back
+from its call profile doesn't swallow the first word. A web page can't
+listen while the phone is locked - that needs the native app sketched
+in CLAUDE.md.
+
+Anywhere, not just in pocket mode: say **repeat** to hear the last turn
+again and **sleep** to close the mic; after 30 s of silence the mic
+closes by itself with a falling chime (a headset press or a tap wakes
+it), so a pocket's rustling doesn't turn into commands.
+
 "Lamp only" hides everything but the glow; press and hold anywhere
 (~1 s) to bring the controls back, since a plain tap means "skip
 ahead". Settings are remembered on the device.

@@ -48,6 +48,8 @@ void adventure_instructions(void) {
              "you have heard of.");
     io_speak("Say look to hear where you are again, and inventory to hear "
              "what you are carrying.");
-    io_speak("If I am talking and you want to skip ahead, tap the screen.");
+    io_speak("If I am talking and you want to skip ahead, tap the screen, "
+             "or press the button on your headset.");
+    io_speak("Say repeat to hear the last thing I said again.");
     io_speak("Say help at any time to hear these instructions again.");
 }

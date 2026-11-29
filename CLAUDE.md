@@ -15,6 +15,19 @@ decisions, don't just produce code silently.
 
 ## Guiding constraints
 
+- **Playable with the phone in a pocket.** A goal from Norm: the whole
+  game should work over a Bluetooth headset with the phone stowed - so
+  every control must be reachable by voice or the headset's button,
+  never only by the screen. The web build's "pocket mode" gets as close
+  as a web page can (screen kept awake and touch-locked, headset button
+  via Media Session, spoken "repeat"/"sleep"). It can't go further: iOS
+  suspends a page's microphone when the phone locks. True locked-phone
+  play needs a native iOS app - the same C engine and narration clips,
+  a native io layer (AVAudioSession playAndRecord + Bluetooth, Vosk's
+  native library), a thin Swift shell - deliberately deferred until the
+  web version has been lived with; it means Xcode builds, an Apple
+  developer account and App Store/TestFlight, and settling the "Grue"
+  name first.
 - **Fully offline.** No cloud APIs, no paid services, no network
   dependency for gameplay. Voice processing (Piper for TTS, Vosk for
   STT) runs locally.

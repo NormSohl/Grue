@@ -154,7 +154,7 @@ def player_commands():
             longer.add(token)
         return longer
 
-    cmds = {"look", "inventory", "help"}
+    cmds = {"look", "inventory", "help", "repeat"}
     for item in (r.decode() for r in out.split(b"\0") if r):
         kind, words = item.split(":", 1)
         for f in set().union(*(forms(w) for w in words.split("|"))):

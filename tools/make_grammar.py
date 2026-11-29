@@ -124,6 +124,13 @@ def main():
     # or Vosk forces each spoken "the" onto the nearest game word
     # ("take the emerald" -> "take gully emerald").
     words |= {"the", "a", "an"}
+    # Front-end controls ("repeat", "sleep"): handled by web/app.js, not
+    # the engine, but they still have to be hearable.
+    controls = json.load(open(os.path.join(ROOT, "web", "speech-aliases.json"))).get("controls", [])
+    for w in controls:
+        if w not in lexicon:
+            sys.exit(f"control word {w!r} is not in the model's vocabulary")
+        words.add(w)
     for spoken in aliases:
         for w in spoken.split():
             if w not in lexicon:
