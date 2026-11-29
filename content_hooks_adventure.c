@@ -314,7 +314,10 @@ static bool hook_lamp(World *w, VerbId verb, ObjectId obj) {
     if (!at_hand(w, OBJ_LAMP)) return false;
     int want = verb == VERB_LIGHT ? 1 : 0; /* lamp states: 0 off, 1 on */
     if (w->objects[OBJ_LAMP].current_state == want) {
-        io_speak(want ? "Your lamp is already on." : "Your lamp is already off.");
+        /* Two literal calls, not a ?: inside one: render_narration.py
+         * pre-renders only literals passed straight to io_speak(). */
+        if (want) io_speak("Your lamp is already on.");
+        else io_speak("Your lamp is already off.");
         return true;
     }
     set_state(w, OBJ_LAMP, want);
