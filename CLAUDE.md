@@ -101,8 +101,14 @@ tools/dump_speech.c, render_narration.py — pre-rendered clip bank
                             64 of the exact string; web/app.js hashes the
                             same way). Plays instead of live synthesis when
                             a clip exists; CI renders only new lines
-tools/fetch_kokoro_model.sh, serve_web.py — fetch the pinned TTS model;
+tools/fetch_kokoro_model.sh, fetch_vosk_model.sh, serve_web.py — fetch
+                            the pinned TTS / speech-recognition models;
                             serve build/web with the COOP/COEP headers
+tools/make_grammar.py     — Vosk grammar for the web build: the parser's
+                            words (dump_speech --vocab) expanded to whole
+                            English words, + web/speech-aliases.json
+tools/test_speech.py      — recognition check without a mic (TTS voices
+                            speak commands into the same Vosk model)
 third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
                             COPYING, from https://gitlab.com/esr/open-adventure
 third_party/vosk          — fetched (NOT vendored/committed - see .gitignore),
@@ -127,7 +133,10 @@ hook at all — it's plain rooms with deliberately similar descriptions,
 already fully covered by the ported travel data. Not implemented:
 scoring, hints, and the endgame (all previously out of scope). The
 original 4-room hand-built sample world still lives in `content.c`
-for reference. Builds clean with `-Wall -Wextra -std=c11`, no
+for reference. The parser (`engine.c`) reads the first two words of a
+command, skipping articles ("take the lamp"), and a verb that doesn't
+move you followed by a direction moves you ("go north", "walk south") -
+both generic, added for spoken input but they help typed input too. Builds clean with `-Wall -Wextra -std=c11`, no
 warnings.
 
 Speech is real in both directions as of `io_piper_vosk.c`: `./advent`
@@ -234,9 +243,13 @@ have. Try it and see how the accuracy/latency feels.
    once latency is measured on a real iPad. Deployed at
    https://grue.sohl.com (sohl-server scripts/08-grue.sh). iPad live
    synthesis measured at ~2 s to first sound, so the pre-rendered bank
-   is now wired in front of it. Still to do: microphone input (Vosk in
-   WASM), the self-filling on-device cache + adjacent-room prefetch
-   for lines not in the bank.
+   is now wired in front of it. Voice input: Vosk in wasm with a
+   grammar of the game's vocabulary, chime-then-listen turn-taking,
+   tested end to end in Chromium with a fake mic fed TTS audio; not yet
+   on a real iPad or a real voice. Still to do: iPad verification of the
+   mic path (iOS audio routing while the mic is open is the known
+   risk - see `?mic=hold`), the self-filling on-device cache +
+   adjacent-room prefetch for lines not in the bank.
 5. A minimal configuration interface, if/when the engine needs to
    generalize beyond this one hard-coded content module for other
    authors to script their own games against it. Explicitly deferred

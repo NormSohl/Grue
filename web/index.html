@@ -27,6 +27,12 @@
     border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   h1 { font-size: 1.1rem; margin: 0; letter-spacing: .08em; color: var(--lamp); }
   #stats { font: 13px var(--mono); color: var(--dim); margin-left: auto; }
+  #listening-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  body.listening #listening-dot { background: var(--lamp); box-shadow: 0 0 8px var(--lamp); }
+  #hearing { color: var(--dim); font: 15px var(--mono); min-height: 1.4em; padding-top: 6px;
+    max-width: 46rem; width: 100%; margin: 0 auto; }
+  #hearing:empty::before { content: "\00a0"; }
+  body:not(.playing) #hearing { display: none; }
   label { color: var(--dim); font-size: .9rem; display: flex; align-items: center; gap: 6px; }
   #log { flex: 1; overflow-y: auto; padding-block: 12px; max-width: 46rem; width: 100%; margin: 0 auto; }
   #log p { margin: 0 0 .8em; }
@@ -51,15 +57,18 @@
   <header>
     <h1>GRUE</h1>
     <label><input type="checkbox" id="voice" checked> voice</label>
+    <label><input type="checkbox" id="mic" checked> mic</label>
+    <span id="listening-dot" aria-hidden="true"></span>
     <span id="stats"></span>
   </header>
 
   <div id="begin-wrap">
     <button id="begin" type="button">Begin</button>
-    <p>Colossal Cave Adventure, read aloud. Type commands for now; speaking them comes next.</p>
+    <p>Colossal Cave Adventure, read aloud. Speak your commands after the chime, or type them.</p>
   </div>
 
   <div id="log" aria-live="polite"></div>
+  <div id="hearing" aria-live="off"></div>
 
   <form id="cmd" autocomplete="off">
     <input type="text" id="line" autocapitalize="none" autocorrect="off" spellcheck="false"

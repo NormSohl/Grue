@@ -225,17 +225,164 @@ function recordLatency(kind, totalMs, synthMs) {
               (synthMs !== undefined ? `, synth ${synthMs} ms` : ""));
 }
 
+// ---- speech input -----------------------------------------------------
+// Vosk (vosk-browser: the same recognizer as the Mac build, compiled to
+// wasm, running in its own worker), restricted to the game's vocabulary
+// by speech/grammar.json from tools/make_grammar.py. Restricting it is
+// what makes single words work at all: open dictation hears "enter" as
+// "m too" and "south" as "xo".
+//
+// Turn-taking follows io.h's rule: speaking and listening never overlap.
+// The mic opens only after the game has finished talking, so it can't
+// hear itself, and a short rising chime says "your turn" - the only cue
+// an audio-only player gets.
+//
+// ?mic=0 turns voice input off (typing only). ?mic=hold keeps the mic
+// open between turns instead of releasing it after each command: iOS
+// can route playback differently while a mic is open, so releasing is
+// the default, at the cost of a few hundred ms to reopen (hidden behind
+// the chime).
+const micMode = params.get("mic") ?? "turn"; // "turn" | "hold" | "0"
+let micOn = micMode !== "0";
+let vosk = null;          // { model, grammar } once loaded
+let micStream = null;     // MediaStream while the mic is open
+let capture = null;       // { source, proc, sink, rec } while listening
+const micEl = $("mic"), hearingEl = $("hearing");
+
+async function loadRecognizer() {
+  await new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "vendor/vosk.js"; // classic script: defines window.Vosk
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("vosk.js failed to load"));
+    document.head.append(s);
+  });
+  const [model, grammar] = await Promise.all([
+    window.Vosk.createModel("models/vosk/model.tar.gz"),
+    fetch("speech/grammar.json").then((r) => r.json()),
+  ]);
+  vosk = { model, grammar };
+}
+
+// Recognized text -> the command the engine gets: drop "[unk]" (words
+// outside the grammar), then map spoken stand-ins for non-English game
+// words back ("zazi" -> "xyzzy"), longest first. Articles are left for
+// the engine's parser, which skips them for typed input too.
+function commandFromSpeech(text) {
+  let t = text.split(/\s+/).filter((w) => w && w !== "[unk]").join(" ");
+  const aliases = Object.entries(vosk.grammar.aliases).sort((a, b) => b[0].length - a[0].length);
+  for (const [spoken, cmd] of aliases) {
+    t = t.replace(new RegExp(`\\b${spoken}\\b`, "g"), cmd);
+  }
+  return t.trim();
+}
+
+function chime() {
+  const t = audioCtx.currentTime;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  gain.connect(audioCtx.destination);
+  [660, 880].forEach((f, i) => {
+    const o = audioCtx.createOscillator();
+    o.frequency.value = f;
+    o.connect(gain);
+    o.start(t + i * 0.09);
+    o.stop(t + i * 0.09 + 0.12);
+  });
+  return new Promise((r) => setTimeout(r, 260));
+}
+
+async function openMic() {
+  if (!micStream) {
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+    });
+  }
+  return micStream;
+}
+
+function releaseMic() {
+  if (micStream && micMode !== "hold") {
+    micStream.getTracks().forEach((t) => t.stop());
+    micStream = null;
+  }
+}
+
+// Start feeding the mic to a fresh recognizer; onCommand gets the first
+// non-empty command heard. A new recognizer per turn means nothing heard
+// in one turn can leak into the next.
+async function startListening(onCommand) {
+  if (!micOn || !vosk || capture) return;
+  await chime();
+  if (!listener) return; // a typed command arrived during the chime
+  let stream;
+  try {
+    stream = await openMic();
+  } catch (e) {
+    note(`microphone unavailable (${e.name}); type commands instead`);
+    micOn = false;
+    micEl.checked = false;
+    return;
+  }
+  const rec = new vosk.model.KaldiRecognizer(audioCtx.sampleRate, JSON.stringify(vosk.grammar.words));
+  rec.on("partialresult", (m) => { hearingEl.textContent = m.result.partial; });
+  rec.on("result", (m) => {
+    const cmd = commandFromSpeech(m.result.text || "");
+    if (cmd) onCommand(cmd, m.result.text);
+  });
+  const source = audioCtx.createMediaStreamSource(stream);
+  // ScriptProcessorNode is deprecated, but it's what vosk-browser's
+  // acceptWaveform(AudioBuffer) is built around and Safari supports it.
+  const proc = audioCtx.createScriptProcessor(4096, 1, 1);
+  proc.onaudioprocess = (e) => { if (capture) rec.acceptWaveform(e.inputBuffer); };
+  const sink = audioCtx.createGain(); // processors only run when connected
+  sink.gain.value = 0;
+  source.connect(proc);
+  proc.connect(sink);
+  sink.connect(audioCtx.destination);
+  capture = { source, proc, sink, rec };
+  document.body.classList.add("listening");
+}
+
+function stopListening() {
+  if (capture) {
+    const { source, proc, sink, rec } = capture;
+    capture = null;
+    source.disconnect(); proc.disconnect(); sink.disconnect();
+    rec.remove();
+  }
+  hearingEl.textContent = "";
+  document.body.classList.remove("listening");
+  releaseMic();
+}
+
 // ---- input -------------------------------------------------------------
 // Commands typed while the game is still talking interrupt it and are
 // held until the engine asks for input, like typing ahead in a terminal.
+// A spoken command and a typed one race: whichever arrives first wins.
 const typedAhead = [];
 let listener = null;
 
 function listen() {
   skipTurn = false;
   if (typedAhead.length) return Promise.resolve(typedAhead.shift());
-  input.focus();
-  return new Promise((resolve) => { listener = resolve; });
+  // Don't pop the on-screen keyboard over an audio-only game; focus the
+  // box only when typing is the way in.
+  if (!micOn || !vosk) input.focus();
+  return new Promise((resolve) => {
+    listener = resolve;
+    startListening((cmd, heard) => {
+      if (!listener) return;
+      line(cmd, "in");
+      if (heard.replace(/\[unk\]/g, "").trim() !== cmd) note(`heard: ${heard}`);
+      const l = listener;
+      listener = null;
+      stopListening();
+      l(cmd);
+    });
+  });
 }
 
 form.addEventListener("submit", (e) => {
@@ -246,8 +393,20 @@ form.addEventListener("submit", (e) => {
   line(text, "in");
   if (!listener) skipTurn = true;
   interrupt();
+  stopListening();
   if (listener) { const l = listener; listener = null; l(text); }
   else typedAhead.push(text);
+});
+
+micEl.checked = micOn;
+micEl.addEventListener("change", (e) => {
+  micOn = e.target.checked;
+  if (!micOn) stopListening();
+  else if (listener && vosk) {
+    const l = listener;
+    listener = null;
+    listen().then(l); // restart this turn's listening
+  }
 });
 
 $("stop").addEventListener("click", interrupt);
@@ -274,6 +433,20 @@ $("begin").addEventListener("click", async () => {
   await audioCtx.resume();
   document.body.classList.add("playing");
   if (!ready) note("loading the live voice in the background (about 160 MB the first time)");
+  if (micOn) {
+    // Ask for the mic now, inside the tap: Safari prompts once per page.
+    openMic().then(releaseMic).catch((e) => {
+      note(`no microphone (${e.name}); type commands instead`);
+      micOn = false;
+      micEl.checked = false;
+    });
+    loadRecognizer()
+      .then(() => {
+        note("listening for spoken commands (chime = your turn)");
+        if (listener && micOn) { const l = listener; listener = null; listen().then(l); }
+      })
+      .catch((e) => { note(`speech input failed to load: ${e.message}`); micOn = false; });
+  }
   await createGrue({
     grue: {
       speak,

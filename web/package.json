@@ -5,7 +5,8 @@
   "license": "BSD-2-Clause",
   "dependencies": {
     "@huggingface/transformers": "3.5.1",
-    "kokoro-js": "1.2.1"
+    "kokoro-js": "1.2.1",
+    "vosk-browser": "0.0.8"
   },
   "devDependencies": {
     "esbuild": "^0.25.4"

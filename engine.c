@@ -198,6 +198,45 @@ static VerbId parse_verb(World *w, const char *word) {
     return v ? v->id : -1;
 }
 
+/* The parser is two-word (verb, then optional noun), so an article
+ * would take the noun's slot: "take the lamp" would look for an object
+ * called "the". Skipping articles costs nothing for typed input and
+ * matters for spoken input, where people say them without thinking.
+ * English-only, like every message the engine prints itself. Input
+ * arrives lowercased (io_listen's contract), so strcmp is enough. */
+static bool is_article(const char *word) {
+    return strcmp(word, "the") == 0 || strcmp(word, "a") == 0 ||
+           strcmp(word, "an") == 0;
+}
+
+/* First two non-article words of `line` into verb_word/noun_word
+ * (each MAX_NAME_LEN, left empty if absent). */
+static void split_command(const char *line, char *verb_word, char *noun_word) {
+    char *slots[2] = { verb_word, noun_word };
+    int filled = 0;
+    const char *p = line;
+    while (filled < 2) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p) break;
+        int len = 0;
+        while (p[len] && p[len] != ' ' && p[len] != '\t') len++;
+        char word[MAX_NAME_LEN];
+        snprintf(word, sizeof word, "%.*s", len, p);
+        p += len;
+        if (!is_article(word)) strcpy(slots[filled++], word);
+    }
+}
+
+/* "go north", "walk south": a verb that moved nobody, followed by a
+ * word that would. Tried only after hooks and the verb's own exits, so
+ * content can still give "go" (or anything) a meaning of its own, and
+ * never for the built-in take/drop, so "take north" stays nonsense. */
+static bool try_verb_then_direction(World *w, Verb *v, const char *noun_word) {
+    if (!noun_word[0] || verb_is(v, "take") || verb_is(v, "drop")) return false;
+    VerbId dir = parse_verb(w, noun_word);
+    return dir != -1 && try_movement(w, dir);
+}
+
 bool engine_turn(World *w) {
     /* A forced room (pit falls, magic-word landing spots, ...) offers
      * no real choice, so - matching open-adventure - we don't even
@@ -215,7 +254,7 @@ bool engine_turn(World *w) {
 
     char verb_word[MAX_NAME_LEN] = {0};
     char noun_word[MAX_NAME_LEN] = {0};
-    sscanf(line, "%31s %31s", verb_word, noun_word);
+    split_command(line, verb_word, noun_word);
 
     if (verb_word[0] == '\0') {
         io_speak("I didn't catch that.");
@@ -246,7 +285,8 @@ bool engine_turn(World *w) {
     }
 
     /* generic movement (direction verbs match room exits) */
-    if (try_movement(w, verb)) {
+    if (try_movement(w, verb) ||
+        try_verb_then_direction(w, &w->verbs[verb], noun_word)) {
         w->turn_count++;
         run_turn_hooks(w);
         return !w->game_over;

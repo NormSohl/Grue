@@ -1,0 +1,15 @@
+{
+  "comment": "Spoken stand-ins for Adventure's words the recognizer can't hear because they aren't English. Keys are what Vosk returns (every word must be in its vocabulary); values are what the engine receives. Game-specific: belongs with the content once the configuration interface (CLAUDE.md next step 5) exists. Tuned by tools/test_speech.py.",
+  "aliases": {
+    "plug": "plugh",
+    "y two": "y2",
+    "why two": "y2",
+    "fi": "fie",
+    "northeast": "ne",
+    "northwest": "nw",
+    "southeast": "se",
+    "southwest": "sw",
+    "zazi": "xyzzy",
+    "zizi": "xyzzy"
+  }
+}

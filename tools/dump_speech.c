@@ -14,6 +14,10 @@
  *
  * Output: records separated by NUL bytes (strings contain newlines).
  * Not part of the game build; render_narration.py compiles and runs it.
+ *
+ * With --vocab it prints the words the parser accepts instead (verb
+ * and object names and synonyms), for tools/make_grammar.py, which
+ * turns them into the speech recognizer's grammar for the web build.
  */
 #include <stdio.h>
 #include <stdbool.h>
@@ -53,10 +57,26 @@ static void emit_formatted(const char *fmt) {
     }
 }
 
-int main(void) {
+static void emit_vocab(World *w) {
+    for (int i = 0; i < w->n_verbs; i++) {
+        emit(w->verbs[i].name);
+        for (int s = 0; s < w->verbs[i].n_synonyms; s++) emit(w->verbs[i].synonyms[s]);
+    }
+    for (int i = 0; i < w->n_objects; i++) {
+        emit(w->objects[i].name);
+        for (int s = 0; s < w->objects[i].n_synonyms; s++) emit(w->objects[i].synonyms[s]);
+    }
+}
+
+int main(int argc, char **argv) {
     static World w;  /* ~2MB: keep it off the stack */
     engine_init(&w);
     world_load_adventure(&w);
+
+    if (argc > 1 && strcmp(argv[1], "--vocab") == 0) {
+        emit_vocab(&w);
+        return 0;
+    }
 
     for (int i = 0; i < w.n_rooms; i++) {
         emit(w.rooms[i].long_desc);

@@ -31,7 +31,8 @@ advent-text: $(TEXT_OBJS)
 # site in build/web; serve it with tools/serve_web.py to try locally.
 # Needs emcc on PATH, `npm install --ignore-scripts && npm run bundle`
 # run once in web/ (vendor/tts-lib.js: Kokoro + transformers.js),
-# and tools/fetch_kokoro_model.sh run once (see README).
+# and tools/fetch_kokoro_model.sh + tools/fetch_vosk_model.sh run once
+# (see README).
 #
 #   ASYNCIFY      lets io_web.c's io_speak()/io_listen() await JS
 #                 promises while engine.c keeps its blocking loop
@@ -42,6 +43,7 @@ advent-text: $(TEXT_OBJS)
 #   MODULARIZE    app.js instantiates the game and hands it the speak/
 #                 listen functions before main() runs
 EMCC = emcc
+VOSK_MODEL = vosk-model-small-en-us-0.15
 WEB_OUT = build/web
 WEB_SRCS = $(CORE_SRCS) io_web.c
 WEB_FLAGS = -O2 -std=c11 -Wall -Wextra \
@@ -50,6 +52,7 @@ WEB_FLAGS = -O2 -std=c11 -Wall -Wextra \
             -sENVIRONMENT=web \
             -sEXPORTED_RUNTIME_METHODS=stringToUTF8,UTF8ToString
 WEB_VENDOR = web/vendor/tts-lib.js \
+             web/node_modules/vosk-browser/dist/vosk.js \
              web/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs \
              web/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm
 
@@ -59,6 +62,11 @@ web: $(WEB_SRCS) web/index.html web/app.js web/tts-worker.js
 	cp web/index.html web/app.js web/tts-worker.js $(WEB_OUT)/
 	cp $(WEB_VENDOR) $(WEB_OUT)/vendor/
 	cp -R web/models/kokoro $(WEB_OUT)/models/
+	# Speech input: vosk-browser loads its model as one .tar.gz, and
+	# make_grammar.py limits it to the words this game's parser knows.
+	mkdir -p $(WEB_OUT)/models/vosk $(WEB_OUT)/speech
+	tar -C web/models -czf $(WEB_OUT)/models/vosk/model.tar.gz $(VOSK_MODEL)
+	python3 tools/make_grammar.py web/models/$(VOSK_MODEL) $(WEB_OUT)/speech/grammar.json
 	# Pre-rendered narration is optional: without it every line is
 	# synthesized live (see tools/render_narration.py --out web/narration).
 	rm -rf $(WEB_OUT)/narration

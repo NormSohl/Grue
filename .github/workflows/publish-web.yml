@@ -53,6 +53,15 @@ jobs:
       - name: Speech model
         run: tools/fetch_kokoro_model.sh
 
+      - name: Speech recognition model cache
+        uses: actions/cache@v4
+        with:
+          path: web/models/vosk-model-small-en-us-0.15
+          key: vosk-${{ hashFiles('tools/fetch_vosk_model.sh') }}
+
+      - name: Speech recognition model
+        run: tools/fetch_vosk_model.sh
+
       # Pre-rendered narration (tools/render_narration.py): every line the
       # game can speak, as clips played instantly instead of synthesized
       # on the device. Kept in the Actions cache rather than git (~22MB of

@@ -163,6 +163,7 @@ loaded.
 # once: Emscripten (https://emscripten.org/docs/getting_started/), then
 (cd web && npm install --ignore-scripts && npm run bundle)
 tools/fetch_kokoro_model.sh          # ~160MB, pinned revision
+tools/fetch_vosk_model.sh            # ~40MB, pinned checksum
 
 make web                             # -> build/web (static site)
 tools/serve_web.py                   # http://localhost:8000/
@@ -199,10 +200,24 @@ the game can speak is rendered once, offline, in the same voice
 model has even loaded; anything without a clip is synthesized live.
 CI keeps the clips in its cache and renders only new lines.
 
+**Voice commands** use Vosk compiled to wasm (`vosk-browser`, the same
+recognizer as the Mac build, Apache-2.0) with `vosk-model-small-en-us`
+(~40MB, `tools/fetch_vosk_model.sh`), restricted to the game's own
+vocabulary by `speech/grammar.json` from `tools/make_grammar.py`. The
+restriction is what makes single-word commands work at all: open
+dictation hears "enter" as "m too". Words outside the grammar come back
+as `[unk]` and are dropped; `web/speech-aliases.json` maps spoken
+stand-ins for Adventure's non-English words back ("zazi" -> xyzzy,
+"plug" -> plugh, "northeast" -> ne). The mic opens only after the game
+stops talking, with a rising chime as the "your turn" cue.
+`tools/test_speech.py` checks recognition without a microphone by
+speaking commands with the TTS voices: 30-34 of 35 with the grammar.
+
 Page URL options, for testing on a device without a rebuild:
-`?bank=0` (live synthesis only), `?threads=N`, and `?device=webgpu`
+`?bank=0` (live synthesis only), `?threads=N`, `?device=webgpu`
 (falls back to wasm, with a note on screen, if the browser can't run
-the fp16 model on its GPU).
+the fp16 model on its GPU), `?mic=0` (typing only) and `?mic=hold`
+(keep the mic open between turns instead of releasing it).
 
 ## License
 
