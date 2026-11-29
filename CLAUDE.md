@@ -114,7 +114,9 @@ content_adventure.h/.c    — full open-adventure world data. GENERATED —
 content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
                             dwarves/pirate (TurnHook), plover passage,
                             plover transport, troll bridge (SpecialHook),
-                            throwing the axe or a treasure (ActionHook).
+                            throwing the axe or a treasure, locking and
+                            unlocking the grate, lighting the lamp, help
+                            (ActionHook).
                             Never regenerated; freely references the
                             LOC_/OBJ_/VERB_/MSG_ ids and object-state
                             names content_adventure.h exposes.
@@ -192,6 +194,16 @@ have. Try it and see how the accuracy/latency feels.
   store name collision check. Resolve before any public launch or
   store listing — flag to Norm if this comes up in a launch-adjacent
   task and it's still unresolved.
+- Darkness isn't enforced: `Room.lit` is ported but nothing reads it,
+  so the lamp ("light lamp", hook_lamp) is atmosphere only and the cave
+  is playable unlit. A darkness hook (open-adventure's "It is now pitch
+  dark. If you proceed you will likely fall into a pit.") is the
+  natural next puzzle hook - and the game is called Grue.
+- Other open-adventure actions that change object state through its
+  generic action code (rather than travel data) may be missing the
+  same way the grate was until 2026-11-29 (found in play: "unlock grate"
+  did nothing, so the whole cave was unreachable). Worth an audit of
+  which objects have states that no hook ever changes.
 - The Adventure content port deliberately left out hints, scoring
   classes, turn-count thresholds, obituaries, object `sounds`/`texts`
   flavor text, and the ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY
