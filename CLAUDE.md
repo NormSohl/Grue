@@ -51,6 +51,10 @@ decisions, don't just produce code silently.
   dumping ground.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
+  `io_suggest()` is the one addition: once per turn the engine hands
+  the front end every command possible right now, with no notion of
+  spoilers; the web build shows only words the player has already
+  heard spoken. Keep the engine side spoiler-agnostic.
   Nothing in `engine.c`, `world.c`, or `content.c` should call
   printf/scanf or any audio library directly. This is what makes the
   stdio prototype (`io_stdio.c`) swappable for a real audio backend
@@ -67,7 +71,11 @@ world.h / world.c        — data structures: Room, Object, Verb, Exit,
 engine.h / engine.c       — turn loop, generic verb handling (movement,
                             take/drop/look/inventory), ActionHook and
                             SpecialHook dispatch
-io.h                      — io_speak() / io_listen() — the only I/O boundary
+io.h                      — io_speak() / io_listen() — the only I/O boundary;
+                            plus optional io_suggest() (engine offers every
+                            command possible this turn; front ends that
+                            show a list decide what's revealed, the rest
+                            no-op)
 io_stdio.c                — plain stdio implementation of io.h (printf/scanf);
                             builds the `advent-text` target for fast iteration
 io_piper_vosk.c           — real io_speak() via Piper (forked as a subprocess)

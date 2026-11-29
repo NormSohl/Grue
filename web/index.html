@@ -5,12 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060708">
 <title>Grue</title>
 <style>
-  /* Dev front end: the game is meant to be heard, so the screen is just
-     a transcript, a command line and the latency readout we're tuning. */
+  /* The game is heard, not read. The screen stays dark: a single lamp
+     shows whose turn it is (warm and breathing while the game speaks,
+     bright with a ring while it listens). Everything textual is opt-in:
+     "What can I say?" for learning the commands, and the dialog (the
+     transcript and a command box) under the menu, as an option and a
+     debugging tool. */
   :root {
-    --bg: #0f1214; --fg: #d9dcd6; --dim: #7c857f; --lamp: #e8b25a; --line: #2a3033;
+    --bg: #060708; --fg: #d9dcd6; --dim: #6f7772; --faint: #2a2f31;
+    --lamp: #e8b25a; --lamp-deep: #8a5a1c; --panel: #0e1112;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     color-scheme: dark;
   }
@@ -21,60 +27,114 @@
     display: flex; flex-direction: column;
     padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
              env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
-    box-sizing: border-box;
+    box-sizing: border-box; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  header { display: flex; align-items: center; gap: 12px; padding-block: 12px;
-    border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  h1 { font-size: 1.1rem; margin: 0; letter-spacing: .08em; color: var(--lamp); }
-  #stats { font: 13px var(--mono); color: var(--dim); margin-left: auto; }
-  #listening-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-  body.listening #listening-dot { background: var(--lamp); box-shadow: 0 0 8px var(--lamp); }
-  #hearing { color: var(--dim); font: 15px var(--mono); min-height: 1.4em; padding-top: 6px;
-    max-width: 46rem; width: 100%; margin: 0 auto; }
-  #hearing:empty::before { content: "\00a0"; }
-  body:not(.playing) #hearing { display: none; }
-  label { color: var(--dim); font-size: .9rem; display: flex; align-items: center; gap: 6px; }
-  #log { flex: 1; overflow-y: auto; padding-block: 12px; max-width: 46rem; width: 100%; margin: 0 auto; }
+  button { font: 600 16px -apple-system, system-ui, sans-serif; border-radius: 10px;
+    border: 1px solid var(--faint); background: var(--panel); color: var(--fg);
+    padding: 12px 16px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+
+  /* ---- top bar: just the menu button, and timing if asked for ---- */
+  header { display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+    padding-block: 10px; min-height: 44px; }
+  #stats { font: 12px var(--mono); color: var(--dim); display: none; }
+  body.show-stats #stats { display: block; }
+  #menu-btn { background: none; border: 0; color: var(--dim); font-size: 26px; line-height: 1;
+    padding: 6px 10px; }
+  #menu { position: absolute; top: calc(env(safe-area-inset-top) + 56px);
+    right: max(16px, env(safe-area-inset-right)); z-index: 10;
+    background: var(--panel); border: 1px solid var(--faint); border-radius: 12px;
+    padding: 8px 4px; min-width: 220px; }
+  #menu label { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 14px; color: var(--fg); font-size: 16px; }
+  #menu input { width: 20px; height: 20px; accent-color: var(--lamp); }
+
+  /* ---- the lamp ---- */
+  #stage { flex: 1; display: grid; place-items: center; min-height: 0; }
+  #lamp { width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, #3a2a14 0%, #1a1309 55%, transparent 72%);
+    transition: background .6s, box-shadow .6s, transform .6s; }
+  body.speaking #lamp {
+    background: radial-gradient(circle, var(--lamp) 0%, var(--lamp-deep) 45%, transparent 72%);
+    animation: breathe 2.4s ease-in-out infinite; }
+  body.listening #lamp {
+    background: radial-gradient(circle, #fff3d6 0%, var(--lamp) 40%, transparent 72%);
+    box-shadow: 0 0 0 2px rgba(232,178,90,.55), 0 0 60px rgba(232,178,90,.35); }
+  @keyframes breathe { 50% { transform: scale(1.08); opacity: .85; } }
+  @media (prefers-reduced-motion: reduce) { body.speaking #lamp { animation: none; } }
+
+  /* ---- "What can I say?" ---- */
+  #say-bar { display: flex; justify-content: center; padding-block: 12px 18px; }
+  #say-btn { background: none; color: var(--dim); border-color: var(--faint); border-radius: 999px;
+    padding: 10px 20px; font-weight: 500; }
+  #say { display: none; flex-wrap: wrap; gap: 10px; justify-content: center;
+    max-width: 40rem; margin: 0 auto; padding-bottom: 8px; }
+  body.show-say #say { display: flex; }
+  #say button { font: 500 17px -apple-system, system-ui, sans-serif; padding: 10px 16px;
+    border-radius: 999px; }
+  #say p { color: var(--dim); margin: 0; font-size: 15px; }
+
+  /* ---- dialog: transcript + command box (option / debug) ---- */
+  #dialog { display: none; flex-direction: column; min-height: 0; flex: 1.2;
+    border-top: 1px solid var(--faint); }
+  body.show-dialog #dialog { display: flex; }
+  body.show-dialog #stage { flex: 0 0 120px; }
+  body.show-dialog #lamp { width: 64px; height: 64px; }
+  #log { flex: 1; overflow-y: auto; padding-block: 12px; max-width: 46rem; width: 100%;
+    margin: 0 auto; -webkit-user-select: text; user-select: text; }
   #log p { margin: 0 0 .8em; }
   #log p.in { color: var(--lamp); font-family: var(--mono); }
   #log p.in::before { content: "> "; }
   #log p.note { color: var(--dim); font-size: .85rem; font-family: var(--mono); }
-  form { display: flex; gap: 8px; padding-block: 12px; border-top: 1px solid var(--line);
+  #hearing { color: var(--dim); font: 15px var(--mono); min-height: 1.4em;
     max-width: 46rem; width: 100%; margin: 0 auto; }
+  form { display: flex; gap: 8px; padding-block: 10px; max-width: 46rem; width: 100%; margin: 0 auto; }
   input[type=text] { flex: 1; min-width: 0; font: 17px var(--mono); color: var(--fg);
-    background: #171b1e; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-  button { font: 600 16px -apple-system, system-ui, sans-serif; border-radius: 8px;
-    border: 1px solid var(--line); background: #1b2023; color: var(--fg); padding: 12px 16px; cursor: pointer; }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
-  #begin-wrap { flex: 1; display: grid; place-content: center; gap: 16px; text-align: center; }
-  #begin { background: var(--lamp); color: #1a1206; border: 0; font-size: 20px; padding: 18px 36px; }
-  #begin-wrap p { color: var(--dim); margin: 0; max-width: 28rem; }
-  body:not(.playing) #log, body:not(.playing) form { display: none; }
+    background: var(--panel); border: 1px solid var(--faint); border-radius: 10px; padding: 12px; }
+
+  /* ---- before the game starts ---- */
+  #begin-wrap { flex: 1; display: grid; place-content: center; gap: 18px; text-align: center; }
+  #begin-wrap h1 { margin: 0; font-weight: 600; letter-spacing: .3em; color: var(--lamp); font-size: 28px; }
+  #begin { background: var(--lamp); color: #1a1206; border: 0; font-size: 20px; padding: 18px 40px; }
+  #begin-wrap p { color: var(--dim); margin: 0 auto; max-width: 26rem; }
+  body:not(.playing) #stage, body:not(.playing) #say-bar, body:not(.playing) #say,
+  body:not(.playing) #dialog { display: none !important; }
   body.playing #begin-wrap { display: none; }
 </style>
 </head>
 <body>
   <header>
-    <h1>GRUE</h1>
-    <label><input type="checkbox" id="voice" checked> voice</label>
-    <label><input type="checkbox" id="mic" checked> mic</label>
-    <span id="listening-dot" aria-hidden="true"></span>
-    <span id="stats"></span>
+    <span id="stats" aria-live="off"></span>
+    <button id="menu-btn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="menu">⋯</button>
   </header>
-
-  <div id="begin-wrap">
-    <button id="begin" type="button">Begin</button>
-    <p>Colossal Cave Adventure, read aloud. Speak your commands after the chime, or type them.</p>
+  <div id="menu" hidden>
+    <label>Voice <input type="checkbox" id="voice"></label>
+    <label>Microphone <input type="checkbox" id="mic"></label>
+    <label>Show dialog <input type="checkbox" id="opt-dialog"></label>
+    <label>Show timing <input type="checkbox" id="opt-stats"></label>
   </div>
 
-  <div id="log" aria-live="polite"></div>
-  <div id="hearing" aria-live="off"></div>
+  <div id="begin-wrap">
+    <h1>GRUE</h1>
+    <button id="begin" type="button">Begin</button>
+    <p>An audio adventure. Find a dark, quiet room. Speak after the chime.</p>
+  </div>
 
-  <form id="cmd" autocomplete="off">
-    <input type="text" id="line" autocapitalize="none" autocorrect="off" spellcheck="false"
-           enterkeyhint="go" placeholder="what now?" aria-label="Command">
-    <button type="button" id="stop">Stop</button>
-  </form>
+  <div id="stage" aria-hidden="true"><div id="lamp"></div></div>
+
+  <div id="say" aria-label="Things you can say" role="group"></div>
+  <div id="say-bar"><button id="say-btn" type="button" aria-expanded="false" aria-controls="say">What can I say?</button></div>
+
+  <section id="dialog" aria-label="Dialog">
+    <div id="log" aria-live="polite"></div>
+    <div id="hearing" aria-live="off"></div>
+    <form id="cmd" autocomplete="off">
+      <input type="text" id="line" autocapitalize="none" autocorrect="off" spellcheck="false"
+             enterkeyhint="go" placeholder="what now?" aria-label="Command">
+      <button type="button" id="stop">Stop</button>
+    </form>
+  </section>
 
   <script type="module" src="app.js"></script>
 </body>

@@ -213,10 +213,22 @@ stops talking, with a rising chime as the "your turn" cue.
 `tools/test_speech.py` checks recognition without a microphone by
 speaking commands with the TTS voices: 30-34 of 35 with the grammar.
 
+**The screen is dark.** A single lamp shows whose turn it is: warm and
+breathing while the game speaks, bright with a ring while it listens.
+"What can I say?" lists commands that make sense right now, built from
+`io_suggest()` (the engine offers everything possible: objects here,
+things carried, one entry per reachable place) and filtered by one
+rule: never show a word the game hasn't spoken to the player. The lamp
+appears once it has been described; xyzzy only after it's been read out,
+and only where it works. Tapping a suggestion issues it. The transcript
+and a command box ("Show dialog"), the latency readout, voice and mic
+are under the menu; the dialog turns itself on if there's no mic.
+Settings are remembered on the device.
+
 Page URL options, for testing on a device without a rebuild:
 `?bank=0` (live synthesis only), `?threads=N`, `?device=webgpu`
 (falls back to wasm, with a note on screen, if the browser can't run
-the fp16 model on its GPU), `?mic=0` (typing only) and `?mic=hold`
+the fp16 model on its GPU), `?log=1` (show the dialog), `?mic=0` (typing only) and `?mic=hold`
 (keep the mic open between turns instead of releasing it).
 
 ## License

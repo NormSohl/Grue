@@ -52,6 +52,20 @@ function sentences(text) {
 // ?bank=0 on the page URL turns the bank off, to compare against live.
 const params = new URLSearchParams(location.search);
 const useBank = params.get("bank") !== "0";
+
+// ---- settings ------------------------------------------------------------
+// Remembered on this device (best effort: storage can be unavailable in
+// private browsing), and overridable from the URL for testing:
+// ?log=1 shows the dialog, ?mic=0 starts with the microphone off.
+const store = {
+  get(k, dflt) { try { const v = localStorage.getItem(`grue.${k}`); return v === null ? dflt : v === "1"; } catch { return dflt; } },
+  set(k, v) { try { localStorage.setItem(`grue.${k}`, v ? "1" : "0"); } catch {} },
+};
+const settings = {
+  voice: store.get("voice", true),
+  dialog: params.get("log") === "1" || store.get("dialog", false),
+  stats: store.get("stats", false),
+};
 let bank = new Set();
 const bankLoaded = !useBank ? Promise.resolve() :
   fetch("narration/manifest.json")
@@ -81,7 +95,7 @@ async function loadClip(key) {
 
 // ---- speech output ---------------------------------------------------
 let audioCtx = null;
-let voiceOn = true;
+let voiceOn = settings.voice;
 // The page's ?threads= / ?dtype= / ?device= tuning knobs pass through to
 // the worker.
 const workerUrl = new URL("./tts-worker.js", import.meta.url);
@@ -140,6 +154,7 @@ function bufferFrom(chunk) {
 }
 
 function play(buf) {
+  document.body.classList.add("speaking");
   return new Promise((resolve) => {
     const src = audioCtx.createBufferSource();
     src.buffer = buf;
@@ -157,6 +172,7 @@ let skipTurn = false;
 
 async function speak(text) {
   line(text, "out");
+  learnWords(text);
   if (!voiceOn || !audioCtx || skipTurn) return;
   const t0 = performance.now();
   let stopped = false;
@@ -243,7 +259,7 @@ function recordLatency(kind, totalMs, synthMs) {
 // the default, at the cost of a few hundred ms to reopen (hidden behind
 // the chime).
 const micMode = params.get("mic") ?? "turn"; // "turn" | "hold" | "0"
-let micOn = micMode !== "0";
+let micOn = micMode !== "0" && store.get("mic", true);
 let vosk = null;          // { model, grammar } once loaded
 let micStream = null;     // MediaStream while the mic is open
 let capture = null;       // { source, proc, sink, rec } while listening
@@ -261,7 +277,7 @@ async function loadRecognizer() {
     window.Vosk.createModel("models/vosk/model.tar.gz"),
     fetch("speech/grammar.json").then((r) => r.json()),
   ]);
-  vosk = { model, grammar };
+  vosk = { model, grammar, words: new Set(grammar.words) };
 }
 
 // Recognized text -> the command the engine gets: drop "[unk]" (words
@@ -321,9 +337,7 @@ async function startListening(onCommand) {
   try {
     stream = await openMic();
   } catch (e) {
-    note(`microphone unavailable (${e.name}); type commands instead`);
-    micOn = false;
-    micEl.checked = false;
+    micUnavailable(`microphone unavailable (${e.name}); type commands instead`);
     return;
   }
   const rec = new vosk.model.KaldiRecognizer(audioCtx.sampleRate, JSON.stringify(vosk.grammar.words));
@@ -358,19 +372,106 @@ function stopListening() {
   releaseMic();
 }
 
+// ---- what can I say? ----------------------------------------------------
+// The engine offers every command possible right now (io_suggest in
+// io.h); this decides which the player may see. The rule: never show a
+// word the game hasn't spoken to the player. The lamp appears in the
+// list once "There is a shiny brass lamp nearby" has been heard; xyzzy
+// only after "MAGIC WORD XYZZY" has been read out, and then only where
+// it does something; a way out only if a description has used its word.
+const heardWords = new Set();
+let offered = [];
+const sayEl = $("say"), sayBtn = $("say-btn");
+
+function learnWords(text) {
+  for (const w of text.toLowerCase().match(/[a-z0-9]+/g) || []) heardWords.add(w);
+}
+
+// The engine's words may be open-adventure's 5-letter truncations
+// ("lante"); show the whole word as it was heard ("lantern"), preferring
+// a form the speech recognizer knows, so saying what's shown works.
+function heardForm(word) {
+  if (heardWords.has(word)) return word;
+  if (word.length !== 5) return null;
+  let best = null;
+  for (const h of heardWords) {
+    if (!h.startsWith(word)) continue;
+    if (vosk && vosk.words.has(h)) return h;
+    best = best || h;
+  }
+  return best;
+}
+
+// Of several words for the same way out, show a compass direction if
+// the player has heard one: "west" reads better than "road" or "hill".
+const COMPASS = ["north", "south", "east", "west", "up", "down", "in", "out",
+  "northeast", "northwest", "southeast", "southwest", "enter", "outside"];
+
+function firstHeard(words) {
+  const ordered = [...words].sort((a, b) =>
+    (COMPASS.includes(b) ? 1 : 0) - (COMPASS.includes(a) ? 1 : 0));
+  for (const w of ordered) {
+    if (w.length < 2 || !/^[a-z]+$/.test(w)) continue; // "n", "y2": say the word
+    const f = heardForm(w);
+    if (f) return f;
+  }
+  return null;
+}
+
+function visibleSuggestions() {
+  const go = [], take = [], drop = [], say = [];
+  for (const item of offered) {
+    const [kind, rest] = item.split(/:(.*)/s);
+    const words = rest.split("|").map((w) => w.toLowerCase());
+    if (kind === "say") { say.push(words[0]); continue; }
+    const w = firstHeard(words);
+    if (!w) continue;
+    if (kind === "go") go.push(w);
+    else if (kind === "take") take.push(`take ${w}`);
+    else if (kind === "drop") drop.push(`drop ${w}`);
+  }
+  say.push("help");
+  return [...new Set([...go, ...take, ...drop, ...say])];
+}
+
+function renderSuggestions() {
+  if (!document.body.classList.contains("show-say")) return;
+  sayEl.replaceChildren(...visibleSuggestions().map((cmd) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = cmd;
+    b.addEventListener("click", () => submitCommand(cmd)); // same as saying it
+    return b;
+  }));
+}
+
+function suggest(list) {
+  offered = list;
+  renderSuggestions();
+}
+
+sayBtn.addEventListener("click", () => {
+  const on = document.body.classList.toggle("show-say");
+  sayBtn.setAttribute("aria-expanded", on);
+  sayBtn.textContent = on ? "Hide" : "What can I say?";
+  renderSuggestions();
+});
+
 // ---- input -------------------------------------------------------------
-// Commands typed while the game is still talking interrupt it and are
-// held until the engine asks for input, like typing ahead in a terminal.
-// A spoken command and a typed one race: whichever arrives first wins.
+// Commands typed (or tapped from the list) while the game is still
+// talking interrupt it and are held until the engine asks for input,
+// like typing ahead in a terminal. A spoken command and a typed one
+// race: whichever arrives first wins.
 const typedAhead = [];
 let listener = null;
 
 function listen() {
   skipTurn = false;
+  document.body.classList.remove("speaking");
   if (typedAhead.length) return Promise.resolve(typedAhead.shift());
   // Don't pop the on-screen keyboard over an audio-only game; focus the
   // box only when typing is the way in.
-  if (!micOn || !vosk) input.focus();
+  if (settings.dialog && (!micOn || !vosk)) input.focus();
   return new Promise((resolve) => {
     listener = resolve;
     startListening((cmd, heard) => {
@@ -385,10 +486,7 @@ function listen() {
   });
 }
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const text = input.value;
-  input.value = "";
+function submitCommand(text) {
   if (!text.trim()) return;
   line(text, "in");
   if (!listener) skipTurn = true;
@@ -396,11 +494,65 @@ form.addEventListener("submit", (e) => {
   stopListening();
   if (listener) { const l = listener; listener = null; l(text); }
   else typedAhead.push(text);
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = input.value;
+  input.value = "";
+  submitCommand(text);
 });
 
+// Skip ahead to the player's turn: everything still to be said this
+// turn is recorded but not spoken. The intro tells players to "tap the
+// screen", so any tap counts, except on the controls themselves (the
+// menu, the suggestion list, the command box), which keep their meaning.
+function skipToTurn() {
+  if (!listener) skipTurn = true;
+  interrupt();
+}
+$("stop").addEventListener("click", skipToTurn);
+document.addEventListener("pointerdown", (e) => {
+  if (!document.body.classList.contains("playing")) return;
+  if (e.target.closest("form, header, button, input, label, #menu, #say")) return;
+  skipToTurn();
+});
+
+// ---- menu ----------------------------------------------------------------
+const menu = $("menu"), menuBtn = $("menu-btn");
+menuBtn.addEventListener("click", () => {
+  menu.hidden = !menu.hidden;
+  menuBtn.setAttribute("aria-expanded", !menu.hidden);
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!menu.hidden && !e.target.closest("#menu, #menu-btn")) menu.hidden = true;
+});
+
+function setDialog(on) {
+  settings.dialog = on;
+  document.body.classList.toggle("show-dialog", on);
+  $("opt-dialog").checked = on;
+}
+function setStats(on) {
+  settings.stats = on;
+  document.body.classList.toggle("show-stats", on);
+  $("opt-stats").checked = on;
+}
+setDialog(settings.dialog);
+setStats(settings.stats);
+$("voice").checked = voiceOn;
 micEl.checked = micOn;
+
+$("opt-dialog").addEventListener("change", (e) => { setDialog(e.target.checked); store.set("dialog", e.target.checked); });
+$("opt-stats").addEventListener("change", (e) => { setStats(e.target.checked); store.set("stats", e.target.checked); });
+$("voice").addEventListener("change", (e) => {
+  voiceOn = e.target.checked;
+  store.set("voice", voiceOn);
+  if (!voiceOn) interrupt();
+});
 micEl.addEventListener("change", (e) => {
   micOn = e.target.checked;
+  store.set("mic", micOn);
   if (!micOn) stopListening();
   else if (listener && vosk) {
     const l = listener;
@@ -409,32 +561,23 @@ micEl.addEventListener("change", (e) => {
   }
 });
 
-// Skip ahead to the player's turn: everything still to be said this
-// turn is shown but not spoken. The intro tells players to "tap the
-// screen", so any tap counts, except on the controls themselves (the
-// command box, checkboxes, buttons), which keep their own meaning.
-function skipToTurn() {
-  if (!listener) skipTurn = true;
-  interrupt();
+// Without a microphone the game can only be played by typing, so the
+// dialog (with its command box) turns itself on.
+function micUnavailable(why) {
+  note(why);
+  micOn = false;
+  micEl.checked = false;
+  setDialog(true);
 }
-$("stop").addEventListener("click", skipToTurn);
-document.addEventListener("pointerdown", (e) => {
-  if (!document.body.classList.contains("playing")) return;
-  if (e.target.closest("form, header, button, input, label")) return;
-  skipToTurn();
-});
-$("voice").addEventListener("change", (e) => {
-  voiceOn = e.target.checked;
-  if (!voiceOn) interrupt();
-});
 
-// ---- transcript --------------------------------------------------------
+// ---- transcript (the dialog) ---------------------------------------------
+// Always recorded, shown only with "Show dialog" on.
 function line(text, kind) {
   const p = document.createElement("p");
   p.className = kind;
   p.textContent = text;
   log.append(p);
-  p.scrollIntoView({ block: "end" });
+  if (settings.dialog) p.scrollIntoView({ block: "end" });
 }
 function note(text) { line(text, "note"); }
 
@@ -448,23 +591,24 @@ $("begin").addEventListener("click", async () => {
   if (!ready) note("loading the live voice in the background (about 160 MB the first time)");
   if (micOn) {
     // Ask for the mic now, inside the tap: Safari prompts once per page.
-    openMic().then(releaseMic).catch((e) => {
-      note(`no microphone (${e.name}); type commands instead`);
-      micOn = false;
-      micEl.checked = false;
-    });
+    openMic().then(releaseMic).catch((e) => micUnavailable(`no microphone (${e.name}); type commands instead`));
     loadRecognizer()
       .then(() => {
         note("listening for spoken commands (chime = your turn)");
         if (listener && micOn) { const l = listener; listener = null; listen().then(l); }
       })
-      .catch((e) => { note(`speech input failed to load: ${e.message}`); micOn = false; });
+      .catch((e) => micUnavailable(`speech input failed to load: ${e.message}`));
   }
   await createGrue({
     grue: {
       speak,
       listen,
-      ended: () => { note("The game has ended. Reload to play again."); form.hidden = true; },
+      suggest,
+      ended: () => {
+        note("The game has ended. Reload to play again.");
+        form.hidden = true;
+        document.body.classList.remove("speaking", "listening");
+      },
     },
     print: (s) => console.log(s),
     printErr: (s) => console.error(s),

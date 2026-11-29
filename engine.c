@@ -237,6 +237,84 @@ static bool try_verb_then_direction(World *w, Verb *v, const char *noun_word) {
     return dir != -1 && try_movement(w, dir);
 }
 
+/* ---- suggestions (see io_suggest in io.h) ---- */
+
+#define MAX_SUGGESTIONS  (MAX_OBJECTS + MAX_EXITS + 2)
+#define SUGGESTION_LEN   1024   /* a few verbs' worth of synonyms */
+
+/* Append "|name|syn|syn..." to out (SUGGESTION_LEN bytes), or start it
+ * with "kind:" if empty. Silently stops at the buffer's end: a cut-off
+ * synonym list only means fewer ways to say the same thing. */
+static void append_words(char *out, const char *kind, const char *name,
+                         const char (*syns)[MAX_NAME_LEN], int n_syns) {
+    size_t len = strlen(out);
+    if (len == 0) len = (size_t)snprintf(out, SUGGESTION_LEN, "%s:%s", kind, name);
+    else len += (size_t)snprintf(out + len, SUGGESTION_LEN - len, "|%s", name);
+    for (int i = 0; i < n_syns && len < SUGGESTION_LEN; i++)
+        len += (size_t)snprintf(out + len, SUGGESTION_LEN - len, "|%s", syns[i]);
+}
+
+static void format_suggestion(char *out, const char *kind, const char *name,
+                              const char (*syns)[MAX_NAME_LEN], int n_syns) {
+    out[0] = '\0';
+    append_words(out, kind, name, syns, n_syns);
+}
+
+/* One "go:" item per place you can actually get to from here, carrying
+ * every word that leads there ("west|road|up|hill..."), so a list can
+ * show one word per destination rather than five synonyms for one walk.
+ * A verb counts by its first exit rule (the usual outcome); verbs whose
+ * rule only prints a message ("you can't go that way") are left out,
+ * since they don't take you anywhere. */
+static int offer_exits(World *w, char (*pool)[SUGGESTION_LEN], int n, int max) {
+    Room *r = world_get_room(w, w->current_room);
+    if (!r) return n;
+    int first_n = n;
+    RoomId group_dest[MAX_EXITS];
+    bool seen[MAX_VERBS] = { false };
+    for (int i = 0; i < r->n_exits && n < max; i++) {
+        Exit *e = &r->exits[i];
+        VerbId v = e->verb;
+        if (v < 0 || v >= w->n_verbs || seen[v]) continue; /* forced, or decided already */
+        seen[v] = true;
+        if (e->action == ACTION_SPEAK) continue;
+        RoomId dest = e->action == ACTION_GOTO ? e->dest : -100 - i; /* specials: own group */
+        int g = first_n;
+        while (g < n && group_dest[g - first_n] != dest) g++;
+        if (g == n) { pool[n][0] = '\0'; group_dest[n - first_n] = dest; n++; }
+        Verb *vp = &w->verbs[v];
+        append_words(pool[g], "go", vp->name, vp->synonyms, vp->n_synonyms);
+    }
+    return n;
+}
+
+/* Everything the player could try here: take what's lying around, drop
+ * what's carried, every way out, and the built-in look/inventory. No
+ * judgement about what the player is supposed to know yet - io.h leaves
+ * that to the front end. */
+static void offer_suggestions(World *w) {
+    static char pool[MAX_SUGGESTIONS][SUGGESTION_LEN];
+    static const char *items[MAX_SUGGESTIONS];
+    int n = 0;
+
+    for (int i = 0; i < w->n_objects && n < MAX_SUGGESTIONS; i++) {
+        Object *o = &w->objects[i];
+        if (o->location == w->current_room && !o->scenery && o->takeable)
+            format_suggestion(pool[n++], "take", o->name, o->synonyms, o->n_synonyms);
+        else if (o->location == INVENTORY)
+            format_suggestion(pool[n++], "drop", o->name, o->synonyms, o->n_synonyms);
+    }
+
+    n = offer_exits(w, pool, n, MAX_SUGGESTIONS);
+
+    if (n + 2 <= MAX_SUGGESTIONS) {
+        snprintf(pool[n++], SUGGESTION_LEN, "say:look");
+        snprintf(pool[n++], SUGGESTION_LEN, "say:inventory");
+    }
+    for (int i = 0; i < n; i++) items[i] = pool[i];
+    io_suggest(items, n);
+}
+
 bool engine_turn(World *w) {
     /* A forced room (pit falls, magic-word landing spots, ...) offers
      * no real choice, so - matching open-adventure - we don't even
@@ -249,6 +327,7 @@ bool engine_turn(World *w) {
         return !w->game_over;
     }
 
+    offer_suggestions(w);
     char line[MAX_TEXT_LEN];
     if (!io_listen(line, sizeof line)) return false;
 

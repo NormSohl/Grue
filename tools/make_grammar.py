@@ -88,17 +88,20 @@ def expand(token, corpus, lexicon):
     Deliberately stingy: every extra word in the grammar is one more
     thing a misheard command can turn into. A token that is already a
     whole word in the game's text ("north", "where") is used as is; a
-    truncated one ("lante") becomes its single shortest completion in
-    the game's text ("lantern"), else in the model's vocabulary. The
-    parser compares only the first 5 letters, so one form is enough.
+    truncated one ("lante") becomes every completion of it in the game's
+    own text ("lantern", "lanterns") - all of them, because the web
+    build's "what can I say?" list shows the word the player actually
+    heard, and that word has to be recognizable - else the single
+    shortest completion the model knows.
     """
     if not token.isalpha() or len(token) < 2:
         return set()  # "h2o", "y2", single letters: covered by real words/aliases
     if len(token) < TRUNCATED_LEN or token in corpus:
         return {token} if token in lexicon else set()
-    pool = sorted((w for w in corpus if w.startswith(token) and w in lexicon), key=len)
-    if not pool:
-        pool = sorted((w for w in lexicon if w.startswith(token) and w.isalpha()), key=len)
+    heard = {w for w in corpus if w.startswith(token) and w in lexicon}
+    if heard:
+        return heard
+    pool = sorted((w for w in lexicon if w.startswith(token) and w.isalpha()), key=len)
     return set(pool[:1])
 
 

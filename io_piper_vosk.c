@@ -366,6 +366,9 @@ void io_shutdown(void) {
     if (vosk_model) vosk_model_free(vosk_model);
 }
 
+/* No suggestion list on the Mac build: it has no screen to show one. */
+void io_suggest(const char *const *items, int n) { (void)items; (void)n; }
+
 void io_speak(const char *text) {
     if (!text || !text[0]) return;
 
