@@ -112,7 +112,9 @@ tools/dump_speech.c, render_narration.py — pre-rendered clip bank
                             (every line io_speak() can say, keyed by FNV-1a
                             64 of the exact string; web/app.js hashes the
                             same way). Plays instead of live synthesis when
-                            a clip exists; CI renders only new lines
+                            a clip exists; CI renders only new lines. Also
+                            every tappable command in each player voice
+                            (web/player-voices.json; dump_speech --commands)
 tools/fetch_kokoro_model.sh, fetch_vosk_model.sh, serve_web.py — fetch
                             the pinned TTS / speech-recognition models;
                             serve build/web with the COOP/COEP headers

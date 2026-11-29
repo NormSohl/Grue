@@ -60,6 +60,8 @@ const useBank = params.get("bank") !== "0";
 const store = {
   get(k, dflt) { try { const v = localStorage.getItem(`grue.${k}`); return v === null ? dflt : v === "1"; } catch { return dflt; } },
   set(k, v) { try { localStorage.setItem(`grue.${k}`, v ? "1" : "0"); } catch {} },
+  getStr(k) { try { return localStorage.getItem(`grue.${k}`); } catch { return null; } },
+  setStr(k, v) { try { localStorage.setItem(`grue.${k}`, v); } catch {} },
 };
 const settings = {
   voice: store.get("voice", true),
@@ -68,11 +70,20 @@ const settings = {
   lampOnly: params.get("lamp") === "1" || store.get("lampOnly", false),
 };
 let bank = new Set();
-const bankLoaded = !useBank ? Promise.resolve() :
-  fetch("narration/manifest.json")
-    .then((r) => (r.ok ? r.json() : { lines: {} }))
-    .then((m) => { bank = new Set(Object.keys(m.lines)); })
-    .catch(() => {}); // no bank: everything is live, which still works
+// The player's own voice (see echo() below): which voices exist, and
+// which commands have a pre-rendered clip in each.
+let player = { voices: {}, default: null, lines: new Set() };
+const bankLoaded = fetch("narration/manifest.json")
+  .then((r) => (r.ok ? r.json() : { lines: {} }))
+  .then((m) => {
+    if (useBank) bank = new Set(Object.keys(m.lines));
+    if (m.player) {
+      player = { voices: m.player.voices, default: m.player.default,
+                 lines: useBank ? new Set(Object.keys(m.player.lines)) : new Set() };
+    }
+    fillVoiceMenu();
+  })
+  .catch(() => {}); // no bank: everything is live, which still works
 
 const FNV_OFFSET = 0xcbf29ce484222325n, FNV_PRIME = 0x100000001b3n;
 const MASK64 = 0xffffffffffffffffn;
@@ -84,9 +95,9 @@ function narrationKey(text) {
   return h.toString(16).padStart(16, "0");
 }
 
-async function loadClip(key) {
+async function loadClip(key, dir = "narration") {
   try {
-    const r = await fetch(`narration/${key}.mp3`);
+    const r = await fetch(`${dir}/${key}.mp3`);
     if (!r.ok) return null;
     return await audioCtx.decodeAudioData(await r.arrayBuffer());
   } catch {
@@ -132,11 +143,11 @@ worker.onmessage = ({ data }) => {
   p.resolve(data);
 };
 
-function synth(text) {
+function synth(text, voice) {
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    worker.postMessage({ id, text });
+    worker.postMessage({ id, text, voice });
   });
 }
 
@@ -174,6 +185,7 @@ let skipTurn = false;
 async function speak(text) {
   line(text, "out");
   learnWords(text);
+  await pendingEcho; // the player's command is heard before the answer
   if (!voiceOn || !audioCtx || skipTurn) return;
   const t0 = performance.now();
   let stopped = false;
@@ -225,6 +237,50 @@ function interrupt() {
   // Drop sentences still waiting in the worker, so the next turn's
   // speech isn't queued behind audio nobody will hear.
   worker.postMessage({ cancelBelow: nextId });
+}
+
+// ---- the player's voice -------------------------------------------------
+// A command the player taps or types (rather than says) is spoken aloud
+// in a voice they chose, before the narrator answers: "Take lamp." -
+// "Taken." Spoken commands aren't echoed; the player just said them.
+// Tappable commands are pre-rendered per voice (render_narration.py,
+// narration/voices/<voice>/<key>.mp3); anything else typed is
+// synthesized live in the same voice, if the live voice has loaded.
+let pendingEcho = Promise.resolve();
+let playerVoice = null; // set by fillVoiceMenu once the manifest is in
+
+function fillVoiceMenu() {
+  const sel = $("opt-player");
+  const saved = store.getStr("playerVoice");
+  playerVoice = saved === "silent" || (saved && player.voices[saved]) ? saved : player.default || "silent";
+  sel.replaceChildren(
+    ...Object.entries(player.voices).map(([id, label]) => new Option(label, id)),
+    new Option("Silent", "silent"));
+  sel.value = playerVoice;
+}
+$("opt-player").addEventListener("change", (e) => {
+  playerVoice = e.target.value;
+  store.setStr("playerVoice", playerVoice);
+  if (playerVoice !== "silent") pendingEcho = echo("look"); // a sample
+});
+
+function commandKey(cmd) {
+  return narrationKey(cmd.toLowerCase().trim().replace(/\s+/g, " "));
+}
+
+async function echo(cmd) {
+  if (!voiceOn || !audioCtx || !playerVoice || playerVoice === "silent") return;
+  const key = commandKey(cmd);
+  if (player.lines.has(key)) {
+    const clip = await loadClip(key, `narration/voices/${playerVoice}`);
+    if (clip) { await play(clip); return; }
+  }
+  if (!ready) return; // don't hold the game up waiting for the live voice
+  const said = spokenForm(cmd.trim()[0].toUpperCase() + cmd.trim().slice(1) + ".");
+  try {
+    const chunk = await synth(said, playerVoice);
+    await play(bufferFrom(chunk));
+  } catch { /* skipped or failed: the command still goes through */ }
 }
 
 // ---- latency numbers (what we're here to measure on the iPad) --------
@@ -390,17 +446,17 @@ function learnWords(text) {
 
 // The engine's words may be open-adventure's 5-letter truncations
 // ("lante"); show the whole word as it was heard ("lantern"), preferring
-// a form the speech recognizer knows, so saying what's shown works.
+// a form the speech recognizer knows, so saying what's shown works. A
+// stub that was itself heard (the inventory speaks "batte") loses to a
+// heard whole word unless the stub is a word in its own right ("north").
 function heardForm(word) {
-  if (heardWords.has(word)) return word;
-  if (word.length !== 5) return null;
-  let best = null;
-  for (const h of heardWords) {
-    if (!h.startsWith(word)) continue;
-    if (vosk && vosk.words.has(h)) return h;
-    best = best || h;
-  }
-  return best;
+  const longer = word.length === 5
+    ? [...heardWords].filter((h) => h.length > 5 && h.startsWith(word)) : [];
+  const exactOk = heardWords.has(word) &&
+    (word.length < 5 || !longer.length || (vosk && vosk.words.has(word)));
+  if (exactOk) return word;
+  if (longer.length) return longer.find((h) => vosk && vosk.words.has(h)) || longer[0];
+  return heardWords.has(word) ? word : null;
 }
 
 // Of several words for the same way out, show a compass direction if
@@ -493,6 +549,7 @@ function submitCommand(text) {
   if (!listener) skipTurn = true;
   interrupt();
   stopListening();
+  pendingEcho = echo(text);
   if (listener) { const l = listener; listener = null; l(text); }
   else typedAhead.push(text);
 }

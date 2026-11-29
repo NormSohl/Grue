@@ -3,7 +3,9 @@
 // stalls while a sentence is being generated.
 //
 // Protocol (postMessage):
-//   in:  { id, text }                     one sentence to synthesize
+//   in:  { id, text, voice? }             one sentence to synthesize
+//                                         (voice: a Kokoro voice id; the
+//                                         narrator's if omitted)
 //   out: { type: "ready", ms, threads, dtype }
 //        { type: "audio", id, audio, sampleRate, ms }
 //        { type: "skipped", id }           cancelled before it started
@@ -94,13 +96,13 @@ let queue = Promise.resolve();
 let cancelBelow = 0;
 onmessage = ({ data }) => {
   if ("cancelBelow" in data) { cancelBelow = data.cancelBelow; return; }
-  const { id, text } = data;
+  const { id, text, voice } = data;
   queue = queue.then(async () => {
     if (id < cancelBelow) { postMessage({ type: "skipped", id }); return; }
     try {
       const tts = await ttsPromise;
       const t = performance.now();
-      const out = await tts.generate(text, { voice: VOICE });
+      const out = await tts.generate(text, { voice: voice || VOICE });
       const audio = out.audio; // Float32Array, mono
       postMessage(
         { type: "audio", id, audio, sampleRate: out.sampling_rate,

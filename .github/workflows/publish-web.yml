@@ -48,7 +48,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: web/models
-          key: kokoro-${{ hashFiles('tools/fetch_kokoro_model.sh') }}
+          key: kokoro-${{ hashFiles('tools/fetch_kokoro_model.sh', 'web/player-voices.json') }}
 
       - name: Speech model
         run: tools/fetch_kokoro_model.sh

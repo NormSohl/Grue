@@ -1,0 +1,12 @@
+{
+  "comment": "Voices a player can choose for their own commands (spoken when they tap or type one). The one list read by tools/fetch_kokoro_model.sh, tools/render_narration.py and web/app.js (via the narration manifest). Kokoro-82M voice ids; the first letter is the accent (b = British, a = American). Chosen to contrast with the narrator, bm_george.",
+  "default": "bf_emma",
+  "voices": {
+    "bf_emma": "Emma (British)",
+    "bf_isabella": "Isabella (British)",
+    "bm_lewis": "Lewis (British)",
+    "af_heart": "Heart (American)",
+    "af_bella": "Bella (American)",
+    "am_michael": "Michael (American)"
+  }
+}

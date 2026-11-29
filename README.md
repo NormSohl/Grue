@@ -223,6 +223,14 @@ appears once it has been described; xyzzy only after it's been read out,
 and only where it works. Tapping a suggestion issues it. The transcript
 and a command box ("Show dialog"), the latency readout, voice and mic
 are under the menu; the dialog turns itself on if there's no mic.
+**The player's voice.** A command the player taps or types (rather than
+says) is spoken aloud in a voice they choose from the menu - "Take
+lamp." then the narrator's "Taken." - so the game stays a two-voice
+radio play without the microphone. Six Kokoro voices that contrast with
+the narrator (`web/player-voices.json`), or Silent. Every command the
+list can show is pre-rendered in each voice (CI, like the narration);
+anything else typed is synthesized live. Spoken commands aren't echoed.
+
 "Lamp only" hides everything but the glow; press and hold anywhere
 (~1 s) to bring the controls back, since a plain tap means "skip
 ahead". Settings are remembered on the device.

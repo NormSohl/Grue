@@ -18,6 +18,13 @@
  * With --vocab it prints the words the parser accepts instead (verb
  * and object names and synonyms), for tools/make_grammar.py, which
  * turns them into the speech recognizer's grammar for the web build.
+ *
+ * With --commands it prints the raw material of every command the web
+ * build's "What can I say?" list could ever show (see io_suggest in
+ * io.h): "go:word|word..." for each verb some room's exit takes you
+ * somewhere with, "obj:word|word..." for each takeable object. The
+ * renderer turns these into the phrases a player can tap, and records
+ * them in each player voice.
  */
 #include <stdio.h>
 #include <stdbool.h>
@@ -68,6 +75,30 @@ static void emit_vocab(World *w) {
     }
 }
 
+static void emit_words(const char *kind, const char *name,
+                       const char (*syns)[MAX_NAME_LEN], int n_syns) {
+    char buf[MAX_TEXT_LEN];
+    int len = snprintf(buf, sizeof buf, "%s:%s", kind, name);
+    for (int i = 0; i < n_syns && len < (int)sizeof buf; i++)
+        len += snprintf(buf + len, sizeof buf - len, "|%s", syns[i]);
+    emit(buf);
+}
+
+static void emit_commands(World *w) {
+    bool used[MAX_VERBS] = { false };
+    for (int r = 0; r < w->n_rooms; r++)
+        for (int i = 0; i < w->rooms[r].n_exits; i++) {
+            Exit *e = &w->rooms[r].exits[i];
+            if (e->verb >= 0 && e->verb < w->n_verbs && e->action != ACTION_SPEAK)
+                used[e->verb] = true;
+        }
+    for (int v = 0; v < w->n_verbs; v++)
+        if (used[v]) emit_words("go", w->verbs[v].name, w->verbs[v].synonyms, w->verbs[v].n_synonyms);
+    for (int i = 0; i < w->n_objects; i++)
+        if (w->objects[i].takeable)
+            emit_words("obj", w->objects[i].name, w->objects[i].synonyms, w->objects[i].n_synonyms);
+}
+
 int main(int argc, char **argv) {
     static World w;  /* ~2MB: keep it off the stack */
     engine_init(&w);
@@ -75,6 +106,10 @@ int main(int argc, char **argv) {
 
     if (argc > 1 && strcmp(argv[1], "--vocab") == 0) {
         emit_vocab(&w);
+        return 0;
+    }
+    if (argc > 1 && strcmp(argv[1], "--commands") == 0) {
+        emit_commands(&w);
         return 0;
     }
 
