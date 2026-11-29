@@ -1,0 +1,75 @@
+# Build the web version (WASM engine + browser speech) and publish it as
+# ghcr.io/normsohl/grue:latest. The VPS pulls that tag every minute (see
+# sohl-server's scripts/08-grue.sh), so a push here reaches the site in
+# about 2-3 minutes with no manual step.
+#
+# Runs on main and on the claude/** development branches: grue.sohl.com
+# is a development preview for testing on the iPad, so it follows
+# whichever of those was pushed last.
+name: Publish web build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-web
+  cancel-in-progress: true   # only the newest push matters
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 7.0.1          # what the web build was developed against
+          actions-cache-folder: emsdk-cache
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Speech libraries
+        working-directory: web
+        # --ignore-scripts: onnxruntime-node's postinstall downloads native
+        # binaries the browser build never uses.
+        run: npm ci --ignore-scripts && npm run bundle
+
+      - name: Speech model cache
+        uses: actions/cache@v4
+        with:
+          path: web/models
+          key: kokoro-${{ hashFiles('tools/fetch_kokoro_model.sh') }}
+
+      - name: Speech model
+        run: tools/fetch_kokoro_model.sh
+
+      - name: Build
+        run: make web
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          push: true
+          tags: ghcr.io/normsohl/grue:latest
+          # The server's containerd image store chokes on the attestation
+          # manifest buildx adds by default (sohl-server README, 2026-09-21).
+          provenance: false
