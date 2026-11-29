@@ -26,7 +26,42 @@ TEXT_OBJS = $(TEXT_SRCS:.c=.o)
 advent-text: $(TEXT_OBJS)
 	$(CC) $(CFLAGS) -o advent-text $(TEXT_OBJS)
 
+# Browser build: the same engine compiled to WebAssembly with
+# Emscripten, plus the page that speaks for it. Output is a static
+# site in build/web; serve it with tools/serve_web.py to try locally.
+# Needs emcc on PATH, `npm install --ignore-scripts && npm run bundle`
+# run once in web/ (vendor/tts-lib.js: Kokoro + transformers.js),
+# and tools/fetch_kokoro_model.sh run once (see README).
+#
+#   ASYNCIFY      lets io_web.c's io_speak()/io_listen() await JS
+#                 promises while engine.c keeps its blocking loop
+#   STACK_SIZE    main() keeps the ~2.5MB World on its stack; wasm's
+#                 default 64KB stack would overflow immediately
+#   EXPORTED_RUNTIME_METHODS  string helpers io_web.c's EM_ASYNC_JS
+#                 bodies use; not linked in unless asked for
+#   MODULARIZE    app.js instantiates the game and hands it the speak/
+#                 listen functions before main() runs
+EMCC = emcc
+WEB_OUT = build/web
+WEB_SRCS = $(CORE_SRCS) io_web.c
+WEB_FLAGS = -O2 -std=c11 -Wall -Wextra \
+            -sASYNCIFY -sSTACK_SIZE=4MB -sALLOW_MEMORY_GROWTH=1 \
+            -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createGrue \
+            -sENVIRONMENT=web \
+            -sEXPORTED_RUNTIME_METHODS=stringToUTF8,UTF8ToString
+WEB_VENDOR = web/vendor/tts-lib.js \
+             web/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs \
+             web/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm
+
+web: $(WEB_SRCS) web/index.html web/app.js web/tts-worker.js
+	mkdir -p $(WEB_OUT)/vendor $(WEB_OUT)/models
+	$(EMCC) $(WEB_FLAGS) -o $(WEB_OUT)/grue.js $(WEB_SRCS)
+	cp web/index.html web/app.js web/tts-worker.js $(WEB_OUT)/
+	cp $(WEB_VENDOR) $(WEB_OUT)/vendor/
+	cp -R web/models/kokoro $(WEB_OUT)/models/
+
 clean:
 	rm -f advent advent-text *.o
+	rm -rf build
 
-.PHONY: clean
+.PHONY: clean web

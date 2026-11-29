@@ -1,0 +1,91 @@
+// Speech synthesis worker: turns one sentence of text into audio with
+// Kokoro-82M (voice bm_george), off the main thread so the page never
+// stalls while a sentence is being generated.
+//
+// Protocol (postMessage):
+//   in:  { id, text }                     one sentence to synthesize
+//   out: { type: "ready", ms, threads, dtype }
+//        { type: "audio", id, audio, sampleRate, ms }
+//        { type: "skipped", id }           cancelled before it started
+//        { type: "error", id, message }
+//   in:  { cancelBelow: n }               drop queued requests with id < n
+//
+// Self-hosting: gameplay must work offline and must not depend on a
+// third-party host, so the model, the voice and the ONNX runtime are
+// all served from our own origin (`make web` copies them in;
+// tools/fetch_kokoro_model.sh fetches the model once).
+//
+// Tuning knobs for trying things on a real device without a rebuild,
+// passed through from the page URL: ?threads=N and ?dtype=fp16|fp32|q8.
+//
+// Why fp16 by default: measured in headless Chromium on 4 cores, the
+// ONNX runtime's wasm backend is slow at int8 math, so the 92MB q8
+// model was 2.5x slower than fp32. fp16 matched fp32's speed at half
+// its download (163MB vs 326MB).
+import { KokoroTTS, env } from "./vendor/tts-lib.js";
+
+const params = new URL(import.meta.url).searchParams;
+const THREADS = Number(params.get("threads")) ||
+  Math.min(4, navigator.hardwareConcurrency || 1);
+const DTYPE = params.get("dtype") || "fp16";
+const VOICE = "bm_george";
+
+env.allowRemoteModels = false;
+env.allowLocalModels = true;
+env.localModelPath = new URL("./models/", import.meta.url).href;
+env.backends.onnx.wasm.wasmPaths = new URL("./vendor/", import.meta.url).href;
+// More than one thread needs SharedArrayBuffer, which the browser only
+// allows on a cross-origin isolated page (COOP/COEP headers; see
+// tools/serve_web.py). Otherwise the runtime quietly uses one thread.
+env.backends.onnx.wasm.numThreads = self.crossOriginIsolated ? THREADS : 1;
+
+// kokoro-js fetches voice files from a hardcoded Hugging Face URL; send
+// those to our copy instead. Everything else goes through untouched.
+const HF_VOICES =
+  "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/";
+const LOCAL_VOICES = new URL("./models/kokoro/voices/", import.meta.url).href;
+const realFetch = globalThis.fetch.bind(globalThis);
+globalThis.fetch = (input, init) => {
+  const url = typeof input === "string" ? input : input.url;
+  return url.startsWith(HF_VOICES)
+    ? realFetch(LOCAL_VOICES + url.slice(HF_VOICES.length), init)
+    : realFetch(input, init);
+};
+
+const t0 = performance.now();
+const ttsPromise = KokoroTTS.from_pretrained("kokoro", { dtype: DTYPE, device: "wasm" })
+  .then(async (tts) => {
+    await tts.generate("Ready.", { voice: VOICE }); // warm-up: first run is slow
+    postMessage({ type: "ready", ms: Math.round(performance.now() - t0),
+                  threads: env.backends.onnx.wasm.numThreads, dtype: DTYPE });
+    return tts;
+  });
+ttsPromise.catch((e) => postMessage({ type: "error", id: null, message: String(e) }));
+
+// Requests are handled strictly in arrival order: the main thread
+// queues a whole utterance's sentences at once and plays them in order.
+// A { cancelBelow } message drops every queued request with a smaller
+// id (the player interrupted); a sentence already being generated
+// can't be stopped and simply finishes.
+let queue = Promise.resolve();
+let cancelBelow = 0;
+onmessage = ({ data }) => {
+  if ("cancelBelow" in data) { cancelBelow = data.cancelBelow; return; }
+  const { id, text } = data;
+  queue = queue.then(async () => {
+    if (id < cancelBelow) { postMessage({ type: "skipped", id }); return; }
+    try {
+      const tts = await ttsPromise;
+      const t = performance.now();
+      const out = await tts.generate(text, { voice: VOICE });
+      const audio = out.audio; // Float32Array, mono
+      postMessage(
+        { type: "audio", id, audio, sampleRate: out.sampling_rate,
+          ms: Math.round(performance.now() - t) },
+        [audio.buffer],
+      );
+    } catch (e) {
+      postMessage({ type: "error", id, message: String(e) });
+    }
+  });
+};

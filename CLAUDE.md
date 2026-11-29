@@ -74,6 +74,14 @@ io_piper_vosk.c           — real io_speak() via Piper (forked as a subprocess)
                             + afplay; real io_listen() via native CoreAudio
                             (AudioQueue) mic capture streamed straight into
                             Vosk's C API (linked, not forked). Default build.
+io_web.c                  — browser io.h (Emscripten + Asyncify): io_speak()/
+                            io_listen() await JS promises from web/app.js,
+                            so the engine's blocking loop runs unchanged.
+                            Built by `make web` -> build/web
+web/                      — browser front end: app.js (playback, input),
+                            tts-worker.js (Kokoro-82M bm_george, live, in a
+                            Worker), src/tts-lib.js (bundle entry; vendor/
+                            and models/ are generated/fetched, gitignored)
 content.h / content.c     — small hand-written 4-room sample world
                             (kept for reference; not wired into main)
 content_adventure.h/.c    — full open-adventure world data. GENERATED —
@@ -88,6 +96,12 @@ content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
                             content_adventure.* pair above. Not part of
                             the build; re-run by hand if the YAML changes
+tools/dump_speech.c, render_narration.py — optional pre-rendered clip
+                            bank (every line io_speak() can say, keyed by
+                            FNV-1a 64 of the exact string). Not wired into
+                            the web build yet: live synthesis comes first
+tools/fetch_kokoro_model.sh, serve_web.py — fetch the pinned TTS model;
+                            serve build/web with the COOP/COEP headers
 third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
                             COPYING, from https://gitlab.com/esr/open-adventure
 third_party/vosk          — fetched (NOT vendored/committed - see .gitignore),
@@ -209,9 +223,15 @@ have. Try it and see how the accuracy/latency feels.
    capture/timeout cycle without crashing); recognition accuracy with
    a real voice still needs an interactive session to try - see
    "Current state".
-4. Once audio round-trip feels good locally, revisit distribution
-   (web frontend on Norm's VPS vs. native builds) — deferred until
-   the core loop is proven.
+4. Distribution: decided on a web app, iPad-first, hosted on Norm's
+   VPS (its existing CI -> GHCR -> pull pipeline). In progress:
+   `make web` builds the engine to WASM with live speech output
+   (Kokoro bm_george, chosen by audition) - typed input for now. Live
+   synthesis is the general path; a self-filling on-device cache,
+   prefetching adjacent rooms while the player thinks, and the
+   optional pre-rendered bank (tools/render_narration.py) layer on top
+   once latency is measured on a real iPad. Still to do: microphone
+   input (Vosk in WASM), deployment, and real-iPad numbers.
 5. A minimal configuration interface, if/when the engine needs to
    generalize beyond this one hard-coded content module for other
    authors to script their own games against it. Explicitly deferred
@@ -226,8 +246,13 @@ have. Try it and see how the accuracy/latency feels.
 ```sh
 make              # builds ./advent (real Piper speech output; see README's Audio setup)
 make advent-text  # builds ./advent-text (plain stdio, no audio dependency)
+make web          # builds build/web (WASM + browser speech; see README's Web build)
 make clean
 ```
+
+The web build is tested by driving build/web in headless Chromium
+with Playwright (served by `tools/serve_web.py`): click Begin, type
+commands, read the transcript and the first-sound latency readout.
 
 No test suite yet. Use `advent-text` for scripted smoke tests —
 `advent` really synthesizes and plays each line (real wall-clock time,

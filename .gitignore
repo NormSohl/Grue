@@ -11,3 +11,15 @@ voices/
 # platform-specific native library and a ~68MB model.
 third_party/vosk/
 models/
+
+# Pre-rendered narration clips (tools/render_narration.py) - generated
+# audio, rebuilt from content; where they're stored for deployment is
+# still undecided, so keep them out of git for now.
+narration/
+
+# Web build (make web). build/ is generated output; the rest is
+# fetched or bundled from pinned versions, see README's Web build.
+build/
+web/node_modules/
+web/vendor/
+web/models/
