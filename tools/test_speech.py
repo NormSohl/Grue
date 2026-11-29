@@ -21,10 +21,10 @@ COMMANDS = [
     ("lock", "look"),
     # (what the player says, what the engine should receive)
     ("enter", "enter"), ("take lamp", "take lamp"), ("take the lamp", "take lamp"),
-    ("get the keys", "get keys"), ("light the lantern", "light lanterns"),
+    ("get the keys", "get keys"), ("light the lantern", "light lantern"),
     ("go north", "go north"), ("north", "north"), ("south", "south"),
     ("east", "east"), ("west", "west"), ("up", "up"), ("down", "down"),
-    ("northeast", "ne"), ("southwest", "sw"), ("inventory", "inventory"),
+    ("northeast", "northeast"), ("southwest", "southwest"), ("inventory", "inventory"),
     ("look", "look"), ("look around", "look"), ("lock the grate", "lock grate"),
     ("drop the bottle", "drop bottle"), ("unlock the grate", "unlock grate"),
     ("open the grate", "open grate"), ("catch the bird", "catch bird"),
@@ -33,7 +33,7 @@ COMMANDS = [
     ("take the emerald", "take emerald"), ("take the pyramid", "take pyramid"),
     ("plugh", "plugh"), ("plover", "plover"), ("y two", "y2"),
     ("fee", "fee"), ("fie", "fie"), ("foe", "foe"), ("foo", "foo"),
-    ("xyzzy", "xyzzy"), ("quit", "quit"),
+    ("xyzzy", "xyzzy"), ("bed quilt", "bedquilt"), ("quit", "quit"),
 ]
 
 

@@ -11,35 +11,35 @@
 -- ---- verbs: motions first, then actions (with a default reply) ----
 Verb { "VERB_ROAD", words = { "road", "hill" } }
 Verb { "VERB_ENTER", words = { "enter" } }
-Verb { "VERB_UPSTREAM", words = { "upstr" } }
-Verb { "VERB_DOWNSTREAM", words = { "downs" } }
-Verb { "VERB_FOREST", words = { "fores" } }
-Verb { "VERB_FORWARD", words = { "forwa", "conti", "onwar" } }
-Verb { "VERB_BACK", words = { "back", "retur", "retre" } }
-Verb { "VERB_VALLEY", words = { "valle" } }
-Verb { "VERB_STAIRS", words = { "stair" } }
-Verb { "VERB_OUTSIDE", words = { "out", "outsi", "exit", "leave" } }
-Verb { "VERB_BUILDING", words = { "build", "house" } }
+Verb { "VERB_UPSTREAM", words = { "upstream" } }
+Verb { "VERB_DOWNSTREAM", words = { "downstream" } }
+Verb { "VERB_FOREST", words = { "forest" } }
+Verb { "VERB_FORWARD", words = { "forward", "continue", "onward" } }
+Verb { "VERB_BACK", words = { "back", "return", "retreat" } }
+Verb { "VERB_VALLEY", words = { "valley" } }
+Verb { "VERB_STAIRS", words = { "stairs", "stair", "staircase" } }
+Verb { "VERB_OUTSIDE", words = { "out", "outside", "exit", "leave" } }
+Verb { "VERB_BUILDING", words = { "building", "house" } }
 Verb { "VERB_GULLY", words = { "gully" } }
-Verb { "VERB_STREAM", words = { "strea" } }
+Verb { "VERB_STREAM", words = { "stream" } }
 Verb { "VERB_FORK", words = { "fork" } }
 Verb { "VERB_BED", words = { "bed" } }
 Verb { "VERB_CRAWL", words = { "crawl" } }
-Verb { "VERB_COBBLE", words = { "cobbl" } }
-Verb { "VERB_INSIDE", words = { "inwar", "insid", "in" } }
-Verb { "VERB_SURFACE", words = { "surfa" } }
-Verb { "VERB_NUL", words = { "null", "nowhe" } }
+Verb { "VERB_COBBLE", words = { "cobble" } }
+Verb { "VERB_INSIDE", words = { "inward", "inside", "in" } }
+Verb { "VERB_SURFACE", words = { "surface" } }
+Verb { "VERB_NUL", words = { "null", "nowhere" } }
 Verb { "VERB_DARK", words = { "dark" } }
-Verb { "VERB_PASSAGE", words = { "passa", "tunne" } }
+Verb { "VERB_PASSAGE", words = { "passage", "tunnel" } }
 Verb { "VERB_LOW", words = { "low" } }
-Verb { "VERB_CANYON", words = { "canyo" } }
-Verb { "VERB_AWKWARD", words = { "awkwa" } }
+Verb { "VERB_CANYON", words = { "canyon" } }
+Verb { "VERB_AWKWARD", words = { "awkward" } }
 Verb { "VERB_GIANT", words = { "giant" } }
 Verb { "VERB_VIEW", words = { "view" } }
-Verb { "VERB_UP", words = { "upwar", "up", "u", "above", "ascen" } }
-Verb { "VERB_DOWN", words = { "d", "downw", "down", "desce" } }
+Verb { "VERB_UP", words = { "upward", "up", "u", "above", "ascend" } }
+Verb { "VERB_DOWN", words = { "d", "downward", "down", "descend" } }
 Verb { "VERB_PIT", words = { "pit" } }
-Verb { "VERB_OUTDOORS", words = { "outdo" } }
+Verb { "VERB_OUTDOORS", words = { "outdoors" } }
 Verb { "VERB_CRACK", words = { "crack" } }
 Verb { "VERB_STEPS", words = { "steps" } }
 Verb { "VERB_DOME", words = { "dome" } }
@@ -47,56 +47,56 @@ Verb { "VERB_LEFT", words = { "left" } }
 Verb { "VERB_RIGHT", words = { "right" } }
 Verb { "VERB_HALL", words = { "hall" } }
 Verb { "VERB_JUMP", words = { "jump" } }
-Verb { "VERB_BARREN", words = { "barre" } }
+Verb { "VERB_BARREN", words = { "barren" } }
 Verb { "VERB_OVER", words = { "over" } }
-Verb { "VERB_ACROSS", words = { "acros" } }
+Verb { "VERB_ACROSS", words = { "across" } }
 Verb { "VERB_EAST", words = { "east", "e" } }
 Verb { "VERB_WEST", words = { "west", "w" } }
 Verb { "VERB_NORTH", words = { "north", "n" } }
 Verb { "VERB_SOUTH", words = { "south", "s" } }
-Verb { "VERB_NE", words = { "ne" } }
-Verb { "VERB_SE", words = { "se" } }
-Verb { "VERB_SW", words = { "sw" } }
-Verb { "VERB_NW", words = { "nw" } }
-Verb { "VERB_DEBRIS", words = { "debri" } }
+Verb { "VERB_NE", words = { "ne", "northeast" } }
+Verb { "VERB_SE", words = { "se", "southeast" } }
+Verb { "VERB_SW", words = { "sw", "southwest" } }
+Verb { "VERB_NW", words = { "nw", "northwest" } }
+Verb { "VERB_DEBRIS", words = { "debris" } }
 Verb { "VERB_HOLE", words = { "hole" } }
 Verb { "VERB_WALL", words = { "wall" } }
-Verb { "VERB_BROKEN", words = { "broke" } }
+Verb { "VERB_BROKEN", words = { "broken" } }
 Verb { "VERB_Y2", words = { "y2" } }
 Verb { "VERB_CLIMB", words = { "climb" } }
-Verb { "VERB_LOOK", words = { "l", "x", "look", "exami", "touch", "descr" } }
+Verb { "VERB_LOOK", words = { "l", "x", "look", "examine", "touch", "describe" } }
 Verb { "VERB_FLOOR", words = { "floor" } }
 Verb { "VERB_ROOM", words = { "room" } }
 Verb { "VERB_SLIT", words = { "slit" } }
-Verb { "VERB_SLAB", words = { "slab", "slabr" } }
+Verb { "VERB_SLAB", words = { "slab", "slabroom" } }
 Verb { "VERB_XYZZY", words = { "xyzzy" } }
-Verb { "VERB_DEPRESSION", words = { "depre" } }
-Verb { "VERB_ENTRANCE", words = { "entra" } }
+Verb { "VERB_DEPRESSION", words = { "depression" } }
+Verb { "VERB_ENTRANCE", words = { "entrance" } }
 Verb { "VERB_PLUGH", words = { "plugh" } }
-Verb { "VERB_SECRET", words = { "secre" } }
+Verb { "VERB_SECRET", words = { "secret" } }
 Verb { "VERB_CAVE", words = { "cave" } }
 Verb { "VERB_CROSS", words = { "cross" } }
-Verb { "VERB_BEDQUILT", words = { "bedqu" } }
-Verb { "VERB_PLOVER", words = { "plove" } }
-Verb { "VERB_ORIENTAL", words = { "orien" } }
-Verb { "VERB_CAVERN", words = { "caver" } }
+Verb { "VERB_BEDQUILT", words = { "bedquilt" } }
+Verb { "VERB_PLOVER", words = { "plover" } }
+Verb { "VERB_ORIENTAL", words = { "oriental" } }
+Verb { "VERB_CAVERN", words = { "cavern" } }
 Verb { "VERB_SHELLROOM", words = { "shell" } }
-Verb { "VERB_RESERVOIR", words = { "reser" } }
-Verb { "VERB_OFFICE", words = { "main", "offic" } }
-Verb { "VERB_CARRY", words = { "g", "carry", "take", "keep", "catch", "steal", "captu", "get", "tote", "snarf" }, reply = "You are already carrying it!" }
-Verb { "VERB_DROP", words = { "drop", "relea", "free", "disca", "dump" }, reply = "You aren't carrying it!" }
-Verb { "VERB_SAY", words = { "say", "chant", "sing", "utter", "mumbl" } }
-Verb { "VERB_UNLOCK", words = { "unloc", "open" }, reply = "I don't know how to lock or unlock such a thing." }
-Verb { "VERB_NOTHING", words = { "z", "nothi" } }
+Verb { "VERB_RESERVOIR", words = { "reservoir" } }
+Verb { "VERB_OFFICE", words = { "main", "office" } }
+Verb { "VERB_CARRY", words = { "g", "carry", "take", "keep", "catch", "steal", "capture", "get", "tote", "snarf" }, reply = "You are already carrying it!" }
+Verb { "VERB_DROP", words = { "drop", "release", "free", "discard", "dump" }, reply = "You aren't carrying it!" }
+Verb { "VERB_SAY", words = { "say", "chant", "sing", "utter", "mumble" } }
+Verb { "VERB_UNLOCK", words = { "unlock", "open" }, reply = "I don't know how to lock or unlock such a thing." }
+Verb { "VERB_NOTHING", words = { "z", "nothing" } }
 Verb { "VERB_LOCK", words = { "lock", "close" }, reply = "I don't know how to lock or unlock such a thing." }
 Verb { "VERB_LIGHT", words = { "light", "on" }, reply = "I'm afraid I don't understand." }
-Verb { "VERB_EXTINGUISH", words = { "extin", "off" }, reply = "I'm afraid I don't understand." }
+Verb { "VERB_EXTINGUISH", words = { "extinguish", "off" }, reply = "I'm afraid I don't understand." }
 Verb { "VERB_WAVE", words = { "wave", "shake", "swing" }, reply = "Nothing happens." }
-Verb { "VERB_TAME", words = { "calm", "placa", "tame" }, reply = "I'm game.  Would you care to explain how?" }
-Verb { "VERB_GO", words = { "walk", "run", "trave", "go", "proce", "conti", "explo", "follo", "turn" }, reply = "Where?" }
-Verb { "VERB_ATTACK", words = { "attac", "kill", "fight", "hit", "strik", "slay" }, reply = "Don't be ridiculous!" }
+Verb { "VERB_TAME", words = { "calm", "placate", "tame" }, reply = "I'm game.  Would you care to explain how?" }
+Verb { "VERB_GO", words = { "walk", "run", "travel", "go", "proceed", "continue", "explore", "follow", "turn" }, reply = "Where?" }
+Verb { "VERB_ATTACK", words = { "attack", "kill", "fight", "hit", "strike", "slay" }, reply = "Don't be ridiculous!" }
 Verb { "VERB_POUR", words = { "pour" }, reply = "You aren't carrying it!" }
-Verb { "VERB_EAT", words = { "eat", "devou" }, reply = "Don't be ridiculous!" }
+Verb { "VERB_EAT", words = { "eat", "devour" }, reply = "Don't be ridiculous!" }
 Verb { "VERB_DRINK", words = { "drink" }, reply = [[You have taken a drink from the stream.  The water tastes strongly of
 minerals, but is not unpleasant.  It is extremely cold.]] }
 Verb { "VERB_RUB", words = { "rub" }, reply = [[Rubbing the electric lamp is not particularly rewarding.  Anyway,
@@ -105,11 +105,11 @@ Verb { "VERB_THROW", words = { "throw", "toss" }, reply = "You aren't carrying i
 Verb { "VERB_QUIT", words = { "quit" }, reply = "Huh?" }
 Verb { "VERB_FIND", words = { "find", "where" }, reply = [[I can only tell you what you see as you move about and manipulate
 things.  I cannot tell you where remote things are.]] }
-Verb { "VERB_INVENTORY", words = { "i", "inven" }, reply = [[I can only tell you what you see as you move about and manipulate
+Verb { "VERB_INVENTORY", words = { "i", "inventory" }, reply = [[I can only tell you what you see as you move about and manipulate
 things.  I cannot tell you where remote things are.]] }
 Verb { "VERB_FEED", words = { "feed" }, reply = "There is nothing here to eat." }
 Verb { "VERB_FILL", words = { "fill" }, reply = "You can't fill that." }
-Verb { "VERB_BLAST", words = { "blast", "deton", "ignit", "blowu" }, reply = "Blasting requires dynamite." }
+Verb { "VERB_BLAST", words = { "blast", "detonate", "ignite", "blowup" }, reply = "Blasting requires dynamite." }
 Verb { "VERB_SCORE", words = { "score" }, reply = "Huh?" }
 Verb { "VERB_FEE", words = { "fee" }, reply = "I don't know how." }
 Verb { "VERB_FIE", words = { "fie" }, reply = "I don't know how." }
@@ -117,18 +117,18 @@ Verb { "VERB_FOE", words = { "foe" }, reply = "I don't know how." }
 Verb { "VERB_FOO", words = { "foo" }, reply = "I don't know how." }
 Verb { "VERB_FUM", words = { "fum" }, reply = "I don't know how." }
 Verb { "VERB_BRIEF", words = { "brief" }, reply = "On what?" }
-Verb { "VERB_READ", words = { "read", "perus" }, reply = "I'm afraid I don't understand." }
-Verb { "VERB_BREAK", words = { "break", "shatt", "smash" }, reply = "It is beyond your power to do that." }
-Verb { "VERB_WAKE", words = { "wake", "distu" }, reply = "Don't be ridiculous!" }
-Verb { "VERB_SAVE", words = { "suspe", "pause", "save" }, reply = "Huh?" }
-Verb { "VERB_RESUME", words = { "resum", "resta" }, reply = "Huh?" }
+Verb { "VERB_READ", words = { "read", "peruse" }, reply = "I'm afraid I don't understand." }
+Verb { "VERB_BREAK", words = { "break", "shatter", "smash" }, reply = "It is beyond your power to do that." }
+Verb { "VERB_WAKE", words = { "wake", "disturb" }, reply = "Don't be ridiculous!" }
+Verb { "VERB_SAVE", words = { "suspend", "pause", "save" }, reply = "Huh?" }
+Verb { "VERB_RESUME", words = { "resume", "restart" }, reply = "Huh?" }
 Verb { "VERB_FLY", words = { "fly" }, reply = "I'm game.  Would you care to explain how?" }
-Verb { "VERB_LISTEN", words = { "liste" }, reply = "I'm afraid I don't understand." }
+Verb { "VERB_LISTEN", words = { "listen" }, reply = "I'm afraid I don't understand." }
 Verb { "VERB_PART", words = { "z'zzz" }, reply = "Nothing happens." }
 Verb { "VERB_SEED", words = { "seed" }, reply = "Seed set to %d" }
 Verb { "VERB_WASTE", words = { "waste" }, reply = "Game limit is now %d" }
 Verb { "VERB_THANKYOU", words = { "thank" }, reply = "You're quite welcome." }
-Verb { "VERB_INVALIDMAGIC", words = { "sesam", "opens", "abra", "abrac", "shaza", "hocus", "pocus" }, reply = "Good try, but that is an old worn-out magic word." }
+Verb { "VERB_INVALIDMAGIC", words = { "sesame", "opens", "abra", "abracadabra", "shazam", "hocus", "pocus" }, reply = "Good try, but that is an old worn-out magic word." }
 Verb { "VERB_HELP", words = { "help", "?" }, reply = [[I know of places, actions, and things.  Most of my vocabulary
 describes places and is used to move you there.  To move, try words
 like forest, building, downstream, enter, east, west, north, south,
@@ -165,7 +165,7 @@ growth, largely birch and ash saplings plus nondescript bushes of
 various sorts.  This time of year visibility is quite restricted by
 all the leaves, but travel is quite easy if you detour around the
 spruce and berry bushes.]] }
-Verb { "VERB_DIG", words = { "dig", "excav" }, reply = [[Digging without a shovel is quite impractical.  Even with a shovel
+Verb { "VERB_DIG", words = { "dig", "excavate" }, reply = [[Digging without a shovel is quite impractical.  Even with a shovel
 progress is unlikely.]] }
 Verb { "VERB_LOST", words = { "lost" }, reply = "I'm as confused as you are." }
 Verb { "VERB_MIST", words = { "mist" }, reply = [[Mist is a white vapor, usually water, seen from time to time in
@@ -173,7 +173,7 @@ caverns.  It can be found anywhere but is frequently a sign of a deep
 pit leading down to water.]] }
 Verb { "VERB_FBOMB", words = { "fuck" }, reply = "Watch it!" }
 Verb { "VERB_STOP", words = { "stop" }, reply = [[I don't know the word "stop".  Use "quit" if you want to give up.]] }
-Verb { "VERB_INFO", words = { "info", "infor" }, reply = [[For a summary of the most recent changes to the game, say "news".
+Verb { "VERB_INFO", words = { "info", "information" }, reply = [[For a summary of the most recent changes to the game, say "news".
 If you want to end your adventure early, say "quit".  To suspend your
 adventure such that you can continue later, say "suspend" (or "pause"
 or "save").  To see how well you're doing, say "score".  To get full
@@ -195,7 +195,7 @@ how much it will affect your score to accept the hints.  Finally, to
 save time, you may specify "brief", which tells me never to repeat the
 full description of a place unless you explicitly ask me to.]] }
 Verb { "VERB_SWIM", words = { "swim" }, reply = "I don't know how." }
-Verb { "VERB_WIZARD", words = { "wizar" }, reply = "Wizards are not to be disturbed by such as you." }
+Verb { "VERB_WIZARD", words = { "wizard" }, reply = "Wizards are not to be disturbed by such as you." }
 Verb { "VERB_YES", words = { "yes" }, reply = "Guess again." }
 Verb { "VERB_NEWS", words = { "news" }, reply = [[Open Adventure is an author-approved open-source release of
 Version 2.5 with, as yet, no gameplay changes.
@@ -206,7 +206,7 @@ puzzles.  There are a few minor bugfixes and cosmetic changes.  You
 can now save a game and resume it at once (formerly you had to wait a
 while first), but it now costs you a few points each time you save the
 game.  Saved games are now stored in much smaller files than before.]] }
-Verb { "VERB_ACT_VERSION", words = { "versi" }, reply = [[There is a puff of orange smoke; within it, fiery runes spell out:
+Verb { "VERB_ACT_VERSION", words = { "version" }, reply = [[There is a puff of orange smoke; within it, fiery runes spell out:
 
 Open Adventure %V - http://www.catb.org/esr/open-adventure/]] }
 
@@ -1088,7 +1088,7 @@ Object { "OBJ_KEYS",
   at = LOC_BUILDING,
   desc = "There are some keys on the ground here." }
 Object { "OBJ_LAMP",
-  words = { "lamp", "lante" },
+  words = { "lamp", "lantern" },
   at = LOC_BUILDING,
   states = {
     { "LAMP_DARK", desc = "There is a shiny brass lamp nearby.", change = "Your lamp is now off." },
@@ -1139,7 +1139,7 @@ Object { "OBJ_DOOR",
 although it requires some effort.]] },
   } }
 Object { "OBJ_PILLOW",
-  words = { "pillo", "velve" },
+  words = { "pillow", "velvet" },
   at = LOC_SOFTROOM,
   desc = "A small velvet pillow lies on the floor." }
 Object { "OBJ_SNAKE",
@@ -1151,7 +1151,7 @@ Object { "OBJ_SNAKE",
     { "SNAKE_CHASED" },
   } }
 Object { "OBJ_FISSURE",
-  words = { "fissu" },
+  words = { "fissure" },
   at = LOC_EASTBANK,
   immovable = true,
   states = {
@@ -1159,7 +1159,7 @@ Object { "OBJ_FISSURE",
     { "BRIDGED", desc = "A crystal bridge spans the fissure.", change = "A crystal bridge now spans the fissure." },
   } }
 Object { "OBJ_13",
-  words = { "table" },
+  words = { "tablet" },
   at = LOC_DARKROOM,
   immovable = true,
   desc = [[A massive stone tablet embedded in the wall reads:
@@ -1169,23 +1169,23 @@ Object { "OBJ_CLAM",
   at = LOC_SHELLROOM,
   desc = [[There is an enormous clam here with its shell tightly closed.]] }
 Object { "OBJ_OYSTER",
-  words = { "oyste" },
+  words = { "oyster" },
   desc = [[There is an enormous oyster here with its shell tightly closed.]] }
 Object { "OBJ_MAGAZINE",
-  words = { "magaz", "issue", "spelu", "\"spel" },
+  words = { "magazine", "issue", "spelunker", "\"spel" },
   at = LOC_ANTEROOM,
   desc = [[There are a few recent issues of "Spelunker Today" magazine here.]] }
 Object { "OBJ_DWARF",
-  words = { "dwarf", "dwarv" },
+  words = { "dwarf", "dwarves" },
   immovable = true }
 Object { "OBJ_KNIFE",
-  words = { "knife", "knive" } }
+  words = { "knife", "knives" } }
 Object { "OBJ_FOOD",
-  words = { "food", "ratio" },
+  words = { "food", "rations" },
   at = LOC_BUILDING,
   desc = "There is food here." }
 Object { "OBJ_BOTTLE",
-  words = { "bottl", "jar" },
+  words = { "bottle", "jar" },
   at = LOC_BUILDING,
   states = {
     { "WATER_BOTTLE", desc = "There is a bottle of water here.", change = "Your bottle is now full of water." },
@@ -1197,7 +1197,7 @@ Object { "OBJ_WATER",
 Object { "OBJ_OIL",
   words = { "oil" } }
 Object { "OBJ_MIRROR",
-  words = { "mirro" },
+  words = { "mirror" },
   at = LOC_MIRRORCANYON,
   immovable = true,
   states = {
@@ -1220,11 +1220,11 @@ Object { "OBJ_PLANT2",
   at = LOC_WESTEND,
   immovable = true }
 Object { "OBJ_26",
-  words = { "stala" },
+  words = { "stalactite" },
   at = LOC_TOPSTALACTITE,
   immovable = true }
 Object { "OBJ_27",
-  words = { "shado", "figur", "windo" },
+  words = { "shadow", "figure", "window" },
   at = LOC_WINDOW1,
   immovable = true,
   desc = [[The shadowy figure seems to be trying to attract your attention.]] }
@@ -1235,14 +1235,14 @@ Object { "OBJ_AXE",
     { "AXE_LOST", desc = "There is a little axe lying beside the bear.", change = [[The axe misses and lands near the bear where you can't get at it.]] },
   } }
 Object { "OBJ_29",
-  words = { "drawi" },
+  words = { "drawings" },
   at = LOC_ORIENTAL,
   immovable = true }
 Object { "OBJ_30",
-  words = { "pirat", "genie", "djinn" },
+  words = { "pirate", "genie", "djinn" },
   immovable = true }
 Object { "OBJ_DRAGON",
-  words = { "drago" },
+  words = { "dragon" },
   at = LOC_SECRET4,
   immovable = true,
   states = {
@@ -1291,16 +1291,16 @@ down considerably and even becomes rather friendly.]] },
     { "BEAR_DEAD" },
   } }
 Object { "OBJ_MESSAG",
-  words = { "messa" },
+  words = { "message" },
   immovable = true,
   desc = [[There is a message scrawled in the dust in a flowery script, reading:
 "This is not the maze where the pirate leaves his treasure chest."]] }
 Object { "OBJ_VOLCANO",
-  words = { "volca", "geyse" },
+  words = { "volcano", "geyser" },
   at = LOC_BREATHTAKING,
   immovable = true }
 Object { "OBJ_VEND",
-  words = { "machi", "vendi" },
+  words = { "machine", "vending" },
   at = LOC_DEADEND13,
   immovable = true,
   states = {
@@ -1311,13 +1311,13 @@ southward passage.]], change = [[As you strike the vending machine, it pivots ba
 section of wall, revealing a dark passage leading south.]] },
   } }
 Object { "OBJ_BATTERY",
-  words = { "batte" },
+  words = { "batteries", "battery" },
   states = {
     { "FRESH_BATTERIES", desc = "There are fresh batteries here." },
     { "DEAD_BATTERIES", desc = "Some worn-out batteries have been discarded nearby." },
   } }
 Object { "OBJ_40",
-  words = { "carpe", "moss" },
+  words = { "carpet", "moss" },
   at = LOC_SOFTROOM,
   immovable = true }
 Object { "OBJ_OGRE",
@@ -1335,7 +1335,7 @@ Object { "OBJ_URN",
     { "URN_LIT", desc = "A small oil flame extrudes from an urn embedded in the rock.", change = "The urn is now lit." },
   } }
 Object { "OBJ_CAVITY",
-  words = { "cavit" },
+  words = { "cavity" },
   immovable = true,
   states = {
     { "CAVITY_FULL" },
@@ -1345,7 +1345,7 @@ Object { "OBJ_BLOOD",
   words = { "blood" },
   immovable = true }
 Object { "OBJ_RESER",
-  words = { "reser" },
+  words = { "reservoir" },
   at = LOC_RESERVOIR,
   immovable = true,
   states = {
@@ -1353,7 +1353,7 @@ Object { "OBJ_RESER",
     { "WATERS_PARTED", desc = [[The waters have parted to form a narrow path across the reservoir.]], change = [[The waters have parted to form a narrow path across the reservoir.]] },
   } }
 Object { "OBJ_RABBITFOOT",
-  words = { "appen", "lepor" },
+  words = { "appendage", "leporine" },
   at = LOC_FOREST22,
   desc = [[Your keen eye spots a severed leporine appendage lying on the ground.]] }
 Object { "OBJ_47",
@@ -1373,17 +1373,17 @@ Object { "OBJ_SIGN",
     { "ENDGAME_SIGN" },
   } }
 Object { "OBJ_NUGGET",
-  words = { "gold", "nugge" },
+  words = { "gold", "nugget" },
   at = LOC_NUGGET,
   treasure = true,
   desc = "There is a large sparkling nugget of gold here!" }
 Object { "OBJ_51",
-  words = { "diamo" },
+  words = { "diamonds" },
   at = LOC_WESTBANK,
   treasure = true,
   desc = "There are diamonds here!" }
 Object { "OBJ_52",
-  words = { "silve", "bars" },
+  words = { "silver", "bars" },
   at = LOC_FLOORHOLE,
   treasure = true,
   desc = "There are bars of silver here!" }
@@ -1398,7 +1398,7 @@ Object { "OBJ_COINS",
   treasure = true,
   desc = "There are many coins here!" }
 Object { "OBJ_CHEST",
-  words = { "chest", "box", "treas" },
+  words = { "chest", "box", "treasure" },
   treasure = true,
   desc = "The pirate's treasure chest is here!" }
 Object { "OBJ_EGGS",
@@ -1411,12 +1411,12 @@ Object { "OBJ_EGGS",
     { "EGGS_DONE", desc = "Done!" },
   } }
 Object { "OBJ_TRIDENT",
-  words = { "tride" },
+  words = { "trident" },
   at = LOC_WATERFALL,
   treasure = true,
   desc = "There is a jewel-encrusted trident here!" }
 Object { "OBJ_VASE",
-  words = { "vase", "ming", "shard", "potte" },
+  words = { "vase", "ming", "shard", "pottery" },
   at = LOC_ORIENTAL,
   treasure = true,
   states = {
@@ -1425,12 +1425,12 @@ Object { "OBJ_VASE",
     { "VASE_BROKEN", desc = "The floor is littered with worthless shards of pottery.", change = [[You have taken the vase and hurled it delicately to the ground.]] },
   } }
 Object { "OBJ_EMERALD",
-  words = { "emera" },
+  words = { "emerald" },
   at = LOC_PLOVER,
   treasure = true,
   desc = "There is an emerald here the size of a plover's egg!" }
 Object { "OBJ_PYRAMID",
-  words = { "plati", "pyram" },
+  words = { "platinum", "pyramid" },
   at = LOC_DARKROOM,
   treasure = true,
   desc = "There is a platinum pyramid here, 8 inches on a side!" }
@@ -1439,7 +1439,7 @@ Object { "OBJ_PEARL",
   treasure = true,
   desc = "Off to one side lies a glistening pearl!" }
 Object { "OBJ_RUG",
-  words = { "rug", "persi" },
+  words = { "rug", "persian" },
   at = LOC_SECRET4,
   immovable = true,
   treasure = true,
@@ -1449,7 +1449,7 @@ Object { "OBJ_RUG",
     { "RUG_HOVER", desc = "There is a Persian rug here, hovering in mid-air!" },
   } }
 Object { "OBJ_63",
-  words = { "spice" },
+  words = { "spices" },
   at = LOC_BOULDERS2,
   treasure = true,
   desc = "There are rare spices here!" }
@@ -1469,23 +1469,23 @@ Object { "OBJ_RUBY",
   treasure = true,
   desc = "There is an enormous ruby here!" }
 Object { "OBJ_JADE",
-  words = { "jade", "neckl" },
+  words = { "jade", "necklace" },
   treasure = true,
   desc = "A precious jade necklace has been dropped here!" }
 Object { "OBJ_AMBER",
-  words = { "amber", "gemst" },
+  words = { "amber", "gemstone" },
   treasure = true,
   states = {
     { "AMBER_IN_URN", desc = "There is a rare amber gemstone here!" },
     { "AMBER_IN_ROCK", desc = [[There is an amber gemstone resting in a small cavity in the rock!]] },
   } }
 Object { "OBJ_SAPPH",
-  words = { "sapph" },
+  words = { "sapphire" },
   at = LOC_LEDGE,
   treasure = true,
   desc = "A brilliant blue star sapphire is here!" }
 Object { "OBJ_69",
-  words = { "ebony", "statu" },
+  words = { "ebony", "statuette" },
   at = LOC_REACHDEAD,
   treasure = true,
   desc = "There is a richly-carved ebony statuette here!" }

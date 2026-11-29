@@ -21,9 +21,11 @@
  *   obj <id> <location> <state> <takeable> <scenery>
  *   blob <name> <hex>
  *
- * "shape" is a hash of the room and object names and counts: if the
- * content changes (a new version of the game), an old save no longer
- * fits and is ignored rather than misread. "blob" lines carry state
+ * "shape" is a hash of the counts and the rooms' and objects' id names
+ * (LOC_HILL, OBJ_LAMP) - what the save's numbers refer to. If those
+ * change (rooms or objects added, removed, reordered), an old save no
+ * longer fits and is ignored rather than misread; new wording or
+ * vocabulary doesn't touch it. "blob" lines carry state
  * that lives outside the World - content code registers it with
  * engine_register_saved() (the dwarves' positions, for one).
  *
@@ -48,7 +50,7 @@ static unsigned long long shape(const World *w) {
     for (int i = 0; i < w->n_rooms; i++)
         for (const char *p = w->rooms[i].name; *p; p++) { h ^= (unsigned char)*p; h *= 0x100000001b3ULL; }
     for (int i = 0; i < w->n_objects; i++)
-        for (const char *p = w->objects[i].name; *p; p++) { h ^= (unsigned char)*p; h *= 0x100000001b3ULL; }
+        for (const char *p = w->objects[i].key; *p; p++) { h ^= (unsigned char)*p; h *= 0x100000001b3ULL; }
     return h;
 }
 

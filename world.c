@@ -12,44 +12,69 @@ Object *world_get_object(World *w, ObjectId id) {
     return &w->objects[id];
 }
 
-/* open-adventure's dictionary words are pre-truncated to 5 letters
- * (a holdover from the original FORTRAN's fixed-width word storage);
- * matching only the first 5 characters of the player's word against
- * them reproduces that "abbreviations are fine" behavior without
- * needing to truncate input separately - strncasecmp naturally
- * treats "in" vs "inside" as a mismatch (one hits its NUL early)
- * while "northward" vs "north" matches on their shared first 5. */
-#define WORD_ABBREV_LEN 5
+/* Words match whole (ignoring case): speech recognition hears whole
+ * words, and the world file stores them whole ("lantern", "upstream").
+ * open-adventure's own data cut every word to five letters and matched
+ * only the first five of what was typed, which made "northeast" mean
+ * "north"; tools/port_adventure.py writes the words out in full.
+ *
+ * Typing still gets abbreviations: a prefix of at least
+ * MIN_ABBREV_LEN letters ("lant", "inv") stands for a word if it fits
+ * only one verb, or one object in the place being searched. An
+ * ambiguous prefix ("nor": north or northeast?) matches nothing. */
+#define MIN_ABBREV_LEN 3
 
 bool world_word_eq(const char *a, const char *b) {
-    return strncasecmp(a, b, WORD_ABBREV_LEN) == 0;
+    return strcasecmp(a, b) == 0;
 }
 
-static bool word_matches(const char *word, const char *name,
-                          char synonyms[][MAX_NAME_LEN], int n_syn) {
-    if (world_word_eq(word, name)) return true;
+static bool is_prefix(const char *typed, const char *word) {
+    size_t n = strlen(typed);
+    return n >= MIN_ABBREV_LEN && strncasecmp(typed, word, n) == 0;
+}
+
+typedef bool (*WordTest)(const char *typed, const char *word);
+
+static bool any_word(WordTest test, const char *typed, const char *name,
+                     char synonyms[][MAX_NAME_LEN], int n_syn) {
+    if (test(typed, name)) return true;
     for (int i = 0; i < n_syn; i++)
-        if (world_word_eq(word, synonyms[i])) return true;
+        if (test(typed, synonyms[i])) return true;
     return false;
 }
+
+static bool exact(const char *typed, const char *word) { return world_word_eq(typed, word); }
 
 Verb *world_find_verb(World *w, const char *word) {
     for (int i = 0; i < w->n_verbs; i++) {
         Verb *v = &w->verbs[i];
-        if (word_matches(word, v->name, v->synonyms, v->n_synonyms))
-            return v;
+        if (any_word(exact, word, v->name, v->synonyms, v->n_synonyms)) return v;
     }
-    return NULL;
+    Verb *only = NULL;           /* no exact match: a unique abbreviation? */
+    for (int i = 0; i < w->n_verbs; i++) {
+        Verb *v = &w->verbs[i];
+        if (!any_word(is_prefix, word, v->name, v->synonyms, v->n_synonyms)) continue;
+        if (only) return NULL;   /* ambiguous */
+        only = v;
+    }
+    return only;
 }
 
 Object *world_find_object_in_room(World *w, RoomId room, const char *word) {
     for (int i = 0; i < w->n_objects; i++) {
         Object *o = &w->objects[i];
-        if (o->location == room &&
-            word_matches(word, o->name, o->synonyms, o->n_synonyms))
+        if (o->location == room && any_word(exact, word, o->name, o->synonyms, o->n_synonyms))
             return o;
     }
-    return NULL;
+    Object *only = NULL;
+    for (int i = 0; i < w->n_objects; i++) {
+        Object *o = &w->objects[i];
+        if (o->location != room ||
+            !any_word(is_prefix, word, o->name, o->synonyms, o->n_synonyms)) continue;
+        if (only) return NULL;
+        only = o;
+    }
+    return only;
 }
 
 Object *world_find_object_in_inventory(World *w, const char *word) {
@@ -112,12 +137,14 @@ RoomId world_add_room(World *w, const char *name, const char *long_d, const char
     return w->n_rooms++;
 }
 
-ObjectId world_add_object(World *w, const char *name, const char *const *syns, int n_syn,
+ObjectId world_add_object(World *w, const char *key, const char *name,
+                          const char *const *syns, int n_syn,
                           int location, bool takeable, bool treasure) {
     if (w->n_objects >= MAX_OBJECTS || n_syn > MAX_SYNONYMS) return -1;
     Object *o = &w->objects[w->n_objects];
     memset(o, 0, sizeof *o);
     o->id = w->n_objects;
+    copy_text(o->key, key, MAX_NAME_LEN);
     copy_text(o->name, name, MAX_NAME_LEN);
     o->n_synonyms = n_syn;
     for (int i = 0; i < n_syn; i++) copy_text(o->synonyms[i], syns[i], MAX_NAME_LEN);

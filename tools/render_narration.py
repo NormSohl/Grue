@@ -146,33 +146,23 @@ def player_commands():
     """Every command the "What can I say?" list could ever show.
 
     Mirrors web/app.js: an exit shows as one of its words, an object as
-    "take"/"drop" plus one of its words, and a word is shown the way it
-    was heard - the parser's 5-letter truncation ("lante") becomes the
-    whole word from the game's text ("lantern"). Commands typed freehand
-    fall outside this set and are synthesized live instead.
+    "take"/"drop" plus one of its words (words are whole in the world
+    file, so they show as they are). Commands typed freehand fall
+    outside this set and are synthesized live instead.
     """
     records = dump_speech("--commands")
-    text = " ".join(t for t in world_strings() + literal_strings() if " " in t.strip())
-    corpus = set(re.findall(r"[a-z]+", text.lower()))
 
     def forms(token):
         token = token.lower()
-        if not token.isalpha() or len(token) < 2:
-            return set()
-        longer = {w for w in corpus if len(w) > 5 and w.startswith(token)} \
-            if len(token) == 5 else set()
-        # A 5-letter stub ("acros") is shown only if it's a real word in
-        # the game's text ("north"); otherwise web/app.js shows its whole
-        # form ("across"), so that's what gets rendered.
-        if token in corpus or len(token) < 5 or not longer:
-            longer.add(token)
-        return longer
+        return {token} if token.isalpha() and len(token) > 1 else set()
 
     cmds = {"look", "inventory", "help", "repeat"}
     for item in records:
         kind, words = item.split(":", 1)
         if kind == "use":   # scripted action: "verb|syn;object|syn"
             verbs, objs = words.split(";")
+            if {"take", "drop"} & set(verbs.split("|")):
+                continue   # shown as plain take/drop (web/app.js)
             vforms = set().union(*(forms(w) for w in verbs.split("|")))
             oforms = set().union(*(forms(w) for w in objs.split("|")))
             cmds.update(f"{v} {o}" for v in vforms for o in oforms)

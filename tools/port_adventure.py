@@ -50,6 +50,81 @@ MAX_NAME_LEN = 32
 # their first word, written out in full (the stored words are cut to
 # five letters: "upstr", "cobbl"), so travel rules read
 # { VERB_ROAD, VERB_WEST, VERB_UP, go = LOC_HILL }.
+# open-adventure's words are cut to five letters (the original stored
+# each in a five-character field), and the parser used to match only
+# the first five letters of what you typed. Grue matches whole words -
+# speech recognition hears whole words, and five-letter matching made
+# "northeast" mean "north" - so each truncated word is written out in
+# full here, by hand: several stubs are real words that mean something
+# else ("downs" is downstream, "table" the tablet, "resta" restart).
+# A stub may become more than one word ("stair" -> stairs, staircase).
+# Words not listed are whole already. See also COMPASS_WORDS below.
+FULL_WORDS = {
+    # motions
+    "upstr": ["upstream"], "downs": ["downstream"], "fores": ["forest"],
+    "forwa": ["forward"], "conti": ["continue"], "onwar": ["onward"],
+    "retur": ["return"], "retre": ["retreat"], "valle": ["valley"],
+    "stair": ["stairs", "stair", "staircase"], "outsi": ["outside"],
+    "build": ["building"], "strea": ["stream"], "cobbl": ["cobble"],
+    "inwar": ["inward"], "insid": ["inside"], "surfa": ["surface"],
+    "nowhe": ["nowhere"], "passa": ["passage"], "tunne": ["tunnel"],
+    "canyo": ["canyon"], "awkwa": ["awkward"], "upwar": ["upward"],
+    "ascen": ["ascend"], "downw": ["downward"], "desce": ["descend"],
+    "outdo": ["outdoors"], "barre": ["barren"], "acros": ["across"],
+    "debri": ["debris"], "broke": ["broken"], "slabr": ["slabroom"],
+    "secre": ["secret"], "bedqu": ["bedquilt"], "caver": ["cavern"],
+    "exami": ["examine"], "descr": ["describe"], "depre": ["depression"],
+    "entra": ["entrance"], "fissu": ["fissure"], "orien": ["oriental"],
+    "reser": ["reservoir"],
+    # actions
+    "captu": ["capture"], "relea": ["release"], "disca": ["discard"],
+    "mumbl": ["mumble"], "nothi": ["nothing"], "unloc": ["unlock"],
+    "extin": ["extinguish"], "placa": ["placate"], "trave": ["travel"],
+    "proce": ["proceed"], "explo": ["explore"], "follo": ["follow"],
+    "attac": ["attack"], "strik": ["strike"], "devou": ["devour"],
+    "deton": ["detonate"], "ignit": ["ignite"], "blowu": ["blowup"],
+    "inven": ["inventory"], "perus": ["peruse"], "shatt": ["shatter"],
+    "distu": ["disturb"], "suspe": ["suspend"], "resum": ["resume"],
+    "resta": ["restart"], "liste": ["listen"], "sesam": ["sesame"],
+    "abrac": ["abracadabra"], "shaza": ["shazam"], "excav": ["excavate"],
+    "infor": ["information"], "wizar": ["wizard"], "versi": ["version"],
+    # objects
+    "lante": ["lantern"], "batte": ["batteries", "battery"],
+    "bottl": ["bottle"], "carpe": ["carpet"], "cavit": ["cavity"],
+    "diamo": ["diamonds"], "drawi": ["drawings"], "dwarv": ["dwarves"],
+    "emera": ["emerald"], "gemst": ["gemstone"], "geyse": ["geyser"],
+    "knive": ["knives"], "machi": ["machine"], "magaz": ["magazine"],
+    "messa": ["message"], "mirro": ["mirror"], "neckl": ["necklace"],
+    "nugge": ["nugget"], "offic": ["office"], "oyste": ["oyster"],
+    "persi": ["persian"], "pillo": ["pillow"], "pirat": ["pirate"],
+    "plati": ["platinum"], "plove": ["plover"], "potte": ["pottery"],
+    "pyram": ["pyramid"], "sapph": ["sapphire"], "silve": ["silver"],
+    "stala": ["stalactite"], "statu": ["statuette"], "tride": ["trident"],
+    "velve": ["velvet"], "vendi": ["vending"], "volca": ["volcano"],
+    "treas": ["treasure"], "drago": ["dragon"], "table": ["tablet"],
+    "ratio": ["rations"], "spelu": ["spelunker"], "shado": ["shadow"],
+    "figur": ["figure"], "windo": ["window"], "appen": ["appendage"],
+    "lepor": ["leporine"], "spice": ["spices"],
+}
+
+# The diagonals were only ever "ne", "nw", ...: with five-letter matching
+# "northeast" would have meant "north". Whole-word matching lets the
+# full words in.
+COMPASS_WORDS = {"ne": ["northeast"], "nw": ["northwest"], "se": ["southeast"],
+                 "sw": ["southwest"]}
+
+
+def full_words(words):
+    """A word list with truncations written out (FULL_WORDS) and the
+    compass diagonals spelled in full, in order, without repeats."""
+    out = []
+    for w in words:
+        for x in FULL_WORDS.get(w, [w]) + COMPASS_WORDS.get(w, []):
+            if x not in out:
+                out.append(x)
+    return out
+
+
 MOTION_NAMES = {
     "MOT_2": "ROAD", "MOT_4": "UPSTREAM", "MOT_5": "DOWNSTREAM", "MOT_6": "FOREST",
     "MOT_9": "VALLEY", "MOT_10": "STAIRS", "MOT_12": "BUILDING", "MOT_13": "GULLY",
@@ -201,7 +276,7 @@ def main():
     ]
 
     def words_list(words):
-        return "{ " + ", ".join(lua_str(x) for x in words) + " }"
+        return "{ " + ", ".join(lua_str(x) for x in full_words(words)) + " }"
 
     for name, body in motions:
         w.append(f"Verb {{ {lua_str(ident('VERB', name))}, words = {words_list(body['words'])} }}")

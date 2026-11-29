@@ -171,7 +171,7 @@ static int l_object(lua_State *L) {
     lua_Integer at = field_int(L, 1, "at", NOWHERE);
     if (at != NOWHERE && at != INVENTORY && (at < 0 || at >= world->n_rooms))
         luaL_error(L, "'at' is not a room");
-    ObjectId id = world_add_object(world, words[0], words + 1, n - 1, (int)at,
+    ObjectId id = world_add_object(world, name, words[0], words + 1, n - 1, (int)at,
                                    !field_bool(L, 1, "immovable"), field_bool(L, 1, "treasure"));
     if (id < 0) luaL_error(L, "too many objects (MAX_OBJECTS in world.h)");
     Object *o = &world->objects[id];

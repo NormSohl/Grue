@@ -44,7 +44,7 @@ The world file is plain Lua table constructors, loaded at startup by
 ```lua
 Room { "LOC_START", long = [[You are standing at the end of a road ...]],
   short = "You're in front of building.", lit = true }
-Object { "OBJ_LAMP", words = { "lamp", "lante" }, at = LOC_BUILDING,
+Object { "OBJ_LAMP", words = { "lamp", "lantern" }, at = LOC_BUILDING,
   states = {
     { "LAMP_DARK", desc = "There is a shiny brass lamp nearby.", change = "Your lamp is now off." },
     { "LAMP_BRIGHT", desc = "There is a lamp shining nearby.", change = "Your lamp is now on." },

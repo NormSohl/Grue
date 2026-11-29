@@ -5,12 +5,10 @@
     "y two": "y2",
     "why two": "y2",
     "fi": "fie",
-    "northeast": "ne",
-    "northwest": "nw",
-    "southeast": "se",
-    "southwest": "sw",
     "zazi": "xyzzy",
-    "zizi": "xyzzy"
+    "zizi": "xyzzy",
+    "bed quilt": "bedquilt",
+    "slab room": "slabroom"
   },
   "controls": [
     "repeat",

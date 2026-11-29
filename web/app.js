@@ -517,11 +517,6 @@ function bluetoothLeadIn() {
 // only after "MAGIC WORD XYZZY" has been read out, and then only where
 // it does something; a way out only if a description has used its word.
 const heardWords = new Set();
-// The recognizer's vocabulary, used to show plain whole words in the
-// list ("unlock", not "unlocked"). Loaded even with the mic off.
-let knownWords = new Set();
-fetch("speech/grammar.json").then((r) => r.json())
-  .then((g) => { knownWords = new Set(g.words); }).catch(() => {});
 let offered = [];
 const sayEl = $("say"), sayBtn = $("say-btn");
 
@@ -529,26 +524,18 @@ function learnWords(text) {
   for (const w of text.toLowerCase().match(/[a-z0-9]+/g) || []) heardWords.add(w);
 }
 
-// The engine's words may be open-adventure's 5-letter truncations
-// ("lante"); show the whole word as it was heard ("lantern"), preferring
-// a form the speech recognizer knows, so saying what's shown works. A
-// stub that was itself heard (the inventory speaks "batte") loses to a
-// heard whole word unless the stub is a word in its own right ("north").
+// A word may show once the game has spoken it - or spoken it with an
+// ending ("unlocked" lets "unlock" show, "bottles" "bottle"). The
+// engine's words are whole (the world file stores them so), so what's
+// shown is exactly what the recognizer listens for. Short words need
+// the exact word: "in" mustn't be revealed by "inside".
 function heardForm(word) {
-  const longer = word.length === 5
-    ? [...heardWords].filter((h) => h.length > 5 && h.startsWith(word)) : [];
-  const exactOk = heardWords.has(word) &&
-    (word.length < 5 || !longer.length || knownWords.has(word));
-  if (exactOk) return word;
-  if (!longer.length) return heardWords.has(word) ? word : null;
-  // The stub is confirmed by something heard ("unlocked" for "unloc");
-  // show its plainest whole form the recognizer knows ("unlock"), not
-  // whatever inflection happened to be spoken.
-  let best = null;
-  for (const g of knownWords) {
-    if (g.startsWith(word) && g.length > 5 && (!best || g.length < best.length)) best = g;
+  if (heardWords.has(word)) return word;
+  if (word.length < 4) return null;
+  for (const h of heardWords) {
+    if (h.startsWith(word) && h.length - word.length <= 3) return word;
   }
-  return best || longer[0];
+  return null;
 }
 
 // Of several words for the same way out, show a compass direction if
@@ -577,6 +564,9 @@ function visibleSuggestions() {
       // of an object phrase, so until a real verb has been heard the
       // action isn't offered.
       const PARTICLES = new Set(["on", "off", "in", "out", "up", "down"]);
+      // A script on take or drop (the bird cage) is already offered as
+      // "take cage" / "drop cage"; don't add "carry cage", "discard cage".
+      if (verbs.includes("take") || verbs.includes("drop")) continue;
       const v = firstHeard(verbs.filter((w) => !PARTICLES.has(w)));
       const o = firstHeard(objs);
       if (v && o) use.push(`${v} ${o}`);

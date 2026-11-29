@@ -52,6 +52,12 @@ TEXT_OBJS = $(TEXT_SRCS:.c=.o)
 advent-text: $(TEXT_OBJS)
 	$(CC) $(CFLAGS) -o advent-text $(TEXT_OBJS) $(LDLIBS)
 
+# Every object depends on every header in the project root: crude, but
+# the headers are few, and a changed struct (world.h) silently mixing
+# old and new layouts in one binary is a miserable bug to chase.
+# (Lua itself includes none of them.)
+$(filter-out third_party/%,$(sort $(OBJS) $(TEXT_OBJS))): $(wildcard *.h)
+
 # Browser build: the same engine compiled to WebAssembly with
 # Emscripten, plus the page that speaks for it. Output is a static
 # site in build/web; serve it with tools/serve_web.py to try locally.

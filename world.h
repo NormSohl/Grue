@@ -130,6 +130,7 @@ typedef struct {
  * ------------------------------------------------------------- */
 typedef struct {
     ObjectId id;
+    char     key[MAX_NAME_LEN];       /* the content's id name ("OBJ_LAMP") */
     char     name[MAX_NAME_LEN];
     char     synonyms[MAX_SYNONYMS][MAX_NAME_LEN];
     int      n_synonyms;
@@ -176,8 +177,8 @@ typedef struct {
     bool     game_over;
 } World;
 
-/* Case-insensitive comparison truncated to the first 5 characters -
- * see the comment on WORD_ABBREV_LEN in world.c for why. */
+/* Whole-word, case-insensitive comparison. (The find functions also
+ * accept a unique abbreviation - see MIN_ABBREV_LEN in world.c.) */
 bool world_word_eq(const char *a, const char *b);
 
 /* ---- lookups ---- */
@@ -202,7 +203,8 @@ void     world_reset(World *w);
 VerbId   world_add_verb(World *w, const char *name, const char *const *syns, int n_syn,
                         const char *default_msg);
 RoomId   world_add_room(World *w, const char *name, const char *long_d, const char *short_d);
-ObjectId world_add_object(World *w, const char *name, const char *const *syns, int n_syn,
+ObjectId world_add_object(World *w, const char *key, const char *name,
+                          const char *const *syns, int n_syn,
                           int location, bool takeable, bool treasure);
 void     world_set_object_desc(Object *o, const char *desc);
 int      world_add_object_state(Object *o, const char *desc, const char *change_msg);

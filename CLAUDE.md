@@ -147,8 +147,8 @@ tools/fetch_kokoro_model.sh, fetch_vosk_model.sh, serve_web.py — fetch
                             the pinned TTS / speech-recognition models;
                             serve build/web with the COOP/COEP headers
 tools/make_grammar.py     — Vosk grammar for the web build: the parser's
-                            words (dump_speech --vocab) expanded to whole
-                            English words, + web/speech-aliases.json
+                            words (dump_speech --vocab, whole words) that
+                            the model can hear, + web/speech-aliases.json
 tools/test_speech.py      — recognition check without a mic (TTS voices
                             speak commands into the same Vosk model)
 third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
@@ -198,7 +198,13 @@ original 4-room hand-built sample world still lives in `content.c`
 for reference. The parser (`engine.c`) reads the first two words of a
 command, skipping articles ("take the lamp"), and a verb that doesn't
 move you followed by a direction moves you ("go north", "walk south") -
-both generic, added for spoken input but they help typed input too. Builds clean with `-Wall -Wextra -std=c11`, no
+both generic, added for spoken input but they help typed input too.
+Words match whole (since 2026-11-29): open-adventure's five-letter
+stubs ("lante", "upstr") are written out in full by FULL_WORDS in
+tools/port_adventure.py, so "northeast" no longer means "north" and
+the speech grammar is just the word list. Typed input may abbreviate
+to any unique prefix of 3+ letters ("inv", "lant"; world.c,
+MIN_ABBREV_LEN). Builds clean with `-Wall -Wextra -std=c11`, no
 warnings.
 
 Speech is real in both directions as of `io_piper_vosk.c`: `./advent`
