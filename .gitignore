@@ -23,3 +23,5 @@ build/
 web/node_modules/
 web/vendor/
 web/models/
+web/narration/
+tools/__pycache__/

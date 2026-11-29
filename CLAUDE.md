@@ -96,10 +96,11 @@ content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
                             content_adventure.* pair above. Not part of
                             the build; re-run by hand if the YAML changes
-tools/dump_speech.c, render_narration.py — optional pre-rendered clip
-                            bank (every line io_speak() can say, keyed by
-                            FNV-1a 64 of the exact string). Not wired into
-                            the web build yet: live synthesis comes first
+tools/dump_speech.c, render_narration.py — pre-rendered clip bank
+                            (every line io_speak() can say, keyed by FNV-1a
+                            64 of the exact string; web/app.js hashes the
+                            same way). Plays instead of live synthesis when
+                            a clip exists; CI renders only new lines
 tools/fetch_kokoro_model.sh, serve_web.py — fetch the pinned TTS model;
                             serve build/web with the COOP/COEP headers
 third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
@@ -230,8 +231,12 @@ have. Try it and see how the accuracy/latency feels.
    synthesis is the general path; a self-filling on-device cache,
    prefetching adjacent rooms while the player thinks, and the
    optional pre-rendered bank (tools/render_narration.py) layer on top
-   once latency is measured on a real iPad. Still to do: microphone
-   input (Vosk in WASM), deployment, and real-iPad numbers.
+   once latency is measured on a real iPad. Deployed at
+   https://grue.sohl.com (sohl-server scripts/08-grue.sh). iPad live
+   synthesis measured at ~2 s to first sound, so the pre-rendered bank
+   is now wired in front of it. Still to do: microphone input (Vosk in
+   WASM), the self-filling on-device cache + adjacent-room prefetch
+   for lines not in the bank.
 5. A minimal configuration interface, if/when the engine needs to
    generalize beyond this one hard-coded content module for other
    authors to script their own games against it. Explicitly deferred

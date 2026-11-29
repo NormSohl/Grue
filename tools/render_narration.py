@@ -27,7 +27,7 @@ Re-run after content changes; existing clips are kept (pass --force to
 re-render), and clips no longer referenced are reported, not deleted.
 
 Usage: render_narration.py [--out narration] [--voice bm_george]
-                           [--only-new] [--force] [--list]
+                           [--force] [--list] [--missing]
 """
 import argparse, glob, json, os, re, subprocess, sys, tempfile
 
@@ -116,6 +116,10 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--list", action="store_true",
                     help="print the lines and exit without rendering")
+    ap.add_argument("--missing", action="store_true",
+                    help="print how many lines have no clip in --out, and "
+                         "exit; needs no speech libraries (used by CI to "
+                         "skip installing them when nothing is new)")
     args = ap.parse_args()
 
     texts = sorted(set(world_strings()) | set(literal_strings()))
@@ -133,9 +137,14 @@ def main():
     todo = [(k, t) for k, t in manifest.items() if args.force or k not in have]
     stale = sorted(have - manifest.keys())
 
+    if args.missing:
+        print(len(todo))
+        return
+
     print(f"{len(manifest)} lines, {len(todo)} to render, "
           f"{len(stale)} stale clips", flush=True)
-    render(todo, args.out, args.voice)
+    if todo:
+        render(todo, args.out, args.voice)
 
     with open(os.path.join(args.out, "manifest.json"), "w") as f:
         json.dump({"voice": f"kokoro-82m/{args.voice}",

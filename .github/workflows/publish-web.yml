@@ -53,6 +53,46 @@ jobs:
       - name: Speech model
         run: tools/fetch_kokoro_model.sh
 
+      # Pre-rendered narration (tools/render_narration.py): every line the
+      # game can speak, as clips played instantly instead of synthesized
+      # on the device. Kept in the Actions cache rather than git (~22MB of
+      # generated audio). Each run restores the newest saved set and
+      # renders only lines with no clip yet, so this is a few seconds
+      # unless the game's text changed. The first run renders all ~640
+      # lines on CPU, about 20 minutes.
+      - name: Narration cache
+        uses: actions/cache/restore@v4
+        with:
+          path: web/narration
+          key: narration-${{ github.sha }}
+          restore-keys: narration-
+
+      - name: Count missing narration
+        id: narration
+        run: echo "missing=$(python3 tools/render_narration.py --out web/narration --missing)" >> "$GITHUB_OUTPUT"
+
+      - if: steps.narration.outputs.missing != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Render narration
+        if: steps.narration.outputs.missing != '0'
+        run: |
+          sudo apt-get install -y -q espeak-ng ffmpeg
+          python -m pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q -r tools/narration-requirements.txt
+          python tools/render_narration.py --out web/narration
+
+      # Saved even if the render was cut short (cancelled by a newer push,
+      # or failed partway), so the next run carries on from there.
+      - name: Save narration cache
+        if: always() && steps.narration.outputs.missing != '0'
+        uses: actions/cache/save@v4
+        with:
+          path: web/narration
+          key: narration-${{ github.sha }}
+
       - name: Build
         run: make web
 

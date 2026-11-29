@@ -185,11 +185,24 @@ How it fits together:
   falls back to one thread (about 3x slower). `tools/serve_web.py`
   does; the production server needs the same.
 
-Measured in headless Chromium on a 4-core cloud VM: about 1-4 s from a
-command to the first sound, median ~1.6 s, after a ~6 s model load.
-`?threads=N` and `?dtype=fp16|fp32|q8` on the page URL change the
-synthesis settings without a rebuild. The fp16 model is the default
-because the runtime is slow at int8 math: q8 was 2.5x slower.
+Live synthesis, measured: median ~1.6 s from a command to the first
+sound in headless Chromium on a 4-core cloud VM, ~2 s on an iPad. The
+fp16 model is the default because the runtime is slow at int8 math: q8
+was 2.5x slower.
+
+**Pre-rendered narration** sits in front of live synthesis. Every line
+the game can speak is rendered once, offline, in the same voice
+(`tools/render_narration.py --out web/narration`) and served as
+`narration/<key>.mp3`, keyed by the FNV-1a 64 hash of the exact string
+`io_speak()` receives. A line with a clip plays as soon as it downloads
+(median ~15 ms locally), and the game starts talking before the speech
+model has even loaded; anything without a clip is synthesized live.
+CI keeps the clips in its cache and renders only new lines.
+
+Page URL options, for testing on a device without a rebuild:
+`?bank=0` (live synthesis only), `?threads=N`, and `?device=webgpu`
+(falls back to wasm, with a note on screen, if the browser can't run
+the fp16 model on its GPU).
 
 ## License
 

@@ -40,10 +40,50 @@ function sentences(text) {
   return parts;
 }
 
+// ---- pre-rendered narration ------------------------------------------
+// Lines the game can know in advance are rendered once, offline, in the
+// same voice (tools/render_narration.py) and served as narration/<key>.mp3,
+// where key is the FNV-1a 64 hash of the exact string io_speak() was
+// given. A line in the bank plays as soon as its clip downloads, without
+// waiting for (or even needing) the speech model; anything else falls
+// through to live synthesis. narration_key() in render_narration.py is
+// the other half of this contract - the two must hash identically.
+//
+// ?bank=0 on the page URL turns the bank off, to compare against live.
+const params = new URLSearchParams(location.search);
+const useBank = params.get("bank") !== "0";
+let bank = new Set();
+const bankLoaded = !useBank ? Promise.resolve() :
+  fetch("narration/manifest.json")
+    .then((r) => (r.ok ? r.json() : { lines: {} }))
+    .then((m) => { bank = new Set(Object.keys(m.lines)); })
+    .catch(() => {}); // no bank: everything is live, which still works
+
+const FNV_OFFSET = 0xcbf29ce484222325n, FNV_PRIME = 0x100000001b3n;
+const MASK64 = 0xffffffffffffffffn;
+function narrationKey(text) {
+  let h = FNV_OFFSET;
+  for (const b of new TextEncoder().encode(text)) {
+    h = ((h ^ BigInt(b)) * FNV_PRIME) & MASK64;
+  }
+  return h.toString(16).padStart(16, "0");
+}
+
+async function loadClip(key) {
+  try {
+    const r = await fetch(`narration/${key}.mp3`);
+    if (!r.ok) return null;
+    return await audioCtx.decodeAudioData(await r.arrayBuffer());
+  } catch {
+    return null; // a bad or missing clip just means "speak it live"
+  }
+}
+
 // ---- speech output ---------------------------------------------------
 let audioCtx = null;
 let voiceOn = true;
-// The page's ?threads= / ?dtype= tuning knobs pass through to the worker.
+// The page's ?threads= / ?dtype= / ?device= tuning knobs pass through to
+// the worker.
 const workerUrl = new URL("./tts-worker.js", import.meta.url);
 workerUrl.search = location.search;
 const worker = new Worker(workerUrl, { type: "module" });
@@ -55,8 +95,10 @@ const readyWaiters = [];
 worker.onmessage = ({ data }) => {
   if (data.type === "ready") {
     ready = true;
-    note(`voice loaded in ${(data.ms / 1000).toFixed(1)} s ` +
-         `(${data.threads} thread${data.threads > 1 ? "s" : ""}, ${data.dtype})`);
+    const how = data.device === "webgpu" ? "WebGPU" :
+      `${data.threads} thread${data.threads > 1 ? "s" : ""}`;
+    note(`live voice loaded in ${(data.ms / 1000).toFixed(1)} s (${how}, ${data.dtype})` +
+         (data.fallback ? `; ${data.fallback}` : ""));
     readyWaiters.splice(0).forEach((f) => f());
     return;
   }
@@ -91,10 +133,14 @@ const whenReady = () => (ready ? Promise.resolve() : new Promise((r) => readyWai
 let cutShort = null;
 let stopSpeaking = null;
 
-function play(chunk) {
+function bufferFrom(chunk) {
+  const buf = audioCtx.createBuffer(1, chunk.audio.length, chunk.sampleRate);
+  buf.copyToChannel(chunk.audio, 0);
+  return buf;
+}
+
+function play(buf) {
   return new Promise((resolve) => {
-    const buf = audioCtx.createBuffer(1, chunk.audio.length, chunk.sampleRate);
-    buf.copyToChannel(chunk.audio, 0);
     const src = audioCtx.createBufferSource();
     src.buffer = buf;
     src.connect(audioCtx.destination);
@@ -112,14 +158,33 @@ let skipTurn = false;
 async function speak(text) {
   line(text, "out");
   if (!voiceOn || !audioCtx || skipTurn) return;
-  const parts = sentences(spokenForm(text));
-  if (!parts.length) return;
-
-  await whenReady();
   const t0 = performance.now();
   let stopped = false;
-  const stop = () => { stopped = true; };
-  stopSpeaking = stop;
+  stopSpeaking = () => { stopped = true; };
+
+  await bankLoaded;
+  const key = narrationKey(text);
+  if (bank.has(key)) {
+    const clip = await loadClip(key);
+    if (clip && !stopped) {
+      recordLatency("clip", performance.now() - t0);
+      await play(clip);
+      stopSpeaking = null;
+      cutShort = null;
+      return;
+    }
+    if (stopped) { stopSpeaking = null; return; }
+  }
+  await speakLive(text, t0, () => stopped);
+  stopSpeaking = null;
+  cutShort = null;
+}
+
+async function speakLive(text, t0, isStopped) {
+  const parts = sentences(spokenForm(text));
+  if (!parts.length) return;
+  if (!ready) note("(waiting for the live voice to load)");
+  await whenReady();
 
   // Queue every sentence now; the worker generates them in order while
   // earlier ones are playing.
@@ -128,15 +193,13 @@ async function speak(text) {
   for (const c of chunks) {
     let chunk;
     try { chunk = await c; } catch { continue; }
-    if (stopped) break;
-    if (first) { recordLatency(performance.now() - t0, chunk.ms); first = false; }
-    await play(chunk);
-    if (stopped) break;
+    if (isStopped()) break;
+    if (first) { recordLatency("live", performance.now() - t0, chunk.ms); first = false; }
+    await play(bufferFrom(chunk));
+    if (isStopped()) break;
   }
-  // Let any still-generating sentences finish quietly; their results
-  // are discarded. (The worker can't be interrupted mid-sentence.)
-  stopSpeaking = null;
-  cutShort = null;
+  // Any still-generating sentences finish quietly and are discarded.
+  // (The worker can't be interrupted mid-sentence.)
 }
 
 function interrupt() {
@@ -148,15 +211,18 @@ function interrupt() {
 }
 
 // ---- latency numbers (what we're here to measure on the iPad) --------
-const firstAudio = [];
-function recordLatency(totalMs, synthMs) {
-  firstAudio.push(totalMs);
-  const sorted = [...firstAudio].sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)];
-  stats.textContent =
-    `first sound after ${Math.round(totalMs)} ms ` +
-    `(median ${Math.round(median)} ms over ${firstAudio.length})`;
-  console.log(`tts first-audio ${Math.round(totalMs)} ms, synth ${synthMs} ms`);
+// Kept separately for clips and live synthesis: they differ by an order
+// of magnitude, so one combined median would describe neither.
+const firstAudio = { clip: [], live: [] };
+const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+function recordLatency(kind, totalMs, synthMs) {
+  firstAudio[kind].push(totalMs);
+  stats.textContent = ["clip", "live"]
+    .filter((k) => firstAudio[k].length)
+    .map((k) => `${k} ${Math.round(median(firstAudio[k]))} ms (${firstAudio[k].length})`)
+    .join(" · ") + ` · last ${Math.round(totalMs)} ms`;
+  console.log(`tts first-audio ${kind} ${Math.round(totalMs)} ms` +
+              (synthMs !== undefined ? `, synth ${synthMs} ms` : ""));
 }
 
 // ---- input -------------------------------------------------------------
@@ -207,7 +273,7 @@ $("begin").addEventListener("click", async () => {
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   await audioCtx.resume();
   document.body.classList.add("playing");
-  if (!ready) note("loading the voice (about 160 MB the first time)...");
+  if (!ready) note("loading the live voice in the background (about 160 MB the first time)");
   await createGrue({
     grue: {
       speak,

@@ -59,6 +59,10 @@ web: $(WEB_SRCS) web/index.html web/app.js web/tts-worker.js
 	cp web/index.html web/app.js web/tts-worker.js $(WEB_OUT)/
 	cp $(WEB_VENDOR) $(WEB_OUT)/vendor/
 	cp -R web/models/kokoro $(WEB_OUT)/models/
+	# Pre-rendered narration is optional: without it every line is
+	# synthesized live (see tools/render_narration.py --out web/narration).
+	rm -rf $(WEB_OUT)/narration
+	if [ -d web/narration ]; then cp -R web/narration $(WEB_OUT)/narration; fi
 
 clean:
 	rm -f advent advent-text *.o

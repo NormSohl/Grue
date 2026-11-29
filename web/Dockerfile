@@ -10,6 +10,7 @@ FROM nginx:alpine
 COPY web/deploy/nginx.conf /etc/nginx/conf.d/default.conf
 
 COPY build/web/models/ /srv/grue/models/
+COPY build/web/narration/ /srv/grue/narration/
 COPY build/web/vendor/ /srv/grue/vendor/
 COPY build/web/grue.wasm build/web/grue.js /srv/grue/
 COPY build/web/index.html build/web/app.js build/web/tts-worker.js /srv/grue/
