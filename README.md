@@ -1,5 +1,7 @@
 # Grue
 
+![Grue: Colossal Cave Adventure, as radio theatre](web/icons/card.png)
+
 An audio-only text adventure engine — dialog instead of text, speech
 instead of typing. Same underlying "source file" content model as
 classic interactive fiction, modern local voice I/O on top.
