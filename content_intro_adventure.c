@@ -31,7 +31,8 @@ void adventure_intro(void) {
              "Marion Jansen, who was blind and listened to books on records "
              "with him when he was a child.");
     io_speak("It is best played in a darkened, quiet room, with a "
-             "reasonable supply of tea, or your drink of choice.");
+             "reasonable supply of tea.");
+    io_speak("A paper and pencil for map making might help.");
     adventure_instructions();
     io_speak("Good luck. And mind the dwarves.");
 }
