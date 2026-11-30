@@ -45,7 +45,7 @@ void adventure_instructions(void) {
     io_speak("Here is how to play.");
     io_speak("I will tell you where you are and what you can see. When I "
              "have finished, you will hear a short chime. That is your "
-             "turn: say what you want to do, or type it.");
+             "turn: say what you want to do.");
     io_speak("Keep commands short, one or two words, such as: take lamp, "
              "open grate, or go north.");
     io_speak("To move, say a direction: north, south, east, west, up, or "
