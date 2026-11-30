@@ -16,13 +16,16 @@
 -- tapping to skip), which is the version people play; the Mac build has
 -- no chime and listens straight after speaking.
 
+-- The introduction: what this is, who made it, and how to get help. The
+-- instructions themselves are their own section below, heard on "help",
+-- so a new game starts in the cave within a minute.
 function intro()
   say("Welcome to Grue, an audio only video game.")
   say("It is based on Colossal Cave Adventure, the first adventure game, written by Will Crowther and Don Woods in the nineteen seventies, and kept alive today as Open Adventure by Eric Raymond.")
   say("Audio realization by Norm Sohl, dedicated to his mother, Dorothy Sohl, who loved radio theater, and to his grandmother, Marion Jansen, who was blind and listened to books on records with him when he was a child.")
   say("It is best played in a darkened, quiet room, with a reasonable supply of tea.")
   say("A paper and pencil for map making might help.")
-  how_to_play()
+  say("Say help at any time to hear how to play.")
   say("Good luck. And mind the dwarves.")
 end
 
@@ -30,6 +33,9 @@ function welcome_back()
   say("Welcome back to Grue. You are where you left off.")
   say("Say help to hear how to play again.")
 end
+
+------------------------------------------------------------------------
+-- How to play: the spoken controls, on "help".
 
 function how_to_play()
   say("Here is how to play.")
