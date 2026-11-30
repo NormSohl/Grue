@@ -16,17 +16,14 @@ upstream - and note that once someone edits the world file by hand,
 re-running it would overwrite their edits.
 
 Scope (see CLAUDE.md's "Open items" for what's deliberately deferred):
-  - Ported: locations (long/short desc, LIT/DEEP/NOARRR/NOBACK flags,
+  - Ported: locations (long/short desc, every condition bit as a tag,
     forced-room detection, travel rules with open-adventure's full
     condition language), objects (words, per-state descriptions,
-    state-change text, the treasure flag), motions and actions (as
+    state-change text, the treasure flag as a tag), motions and actions (as
     Verbs, with actions' default messages).
   - NOT ported (future work, not "room/object/motion data"): hints,
     scoring classes, turn-count thresholds, object
-    'sounds'/'texts' (listen/read verb flavor text), and the
-    ALLDIFFERENT/ALLALIKE/ABOVE condition bits (FLUID/OILY, NOBACK and
-    FOREST go to the names file as room sets for the scripts)
-    (grapher-only or not yet needed by any hook). Dual-room object
+    'sounds'/'texts' (listen/read verb flavor text). Dual-room object
     placement is simplified to the first listed room. Puzzle logic
     itself (dwarves, the maze, magic words, the pirate, endgame) is
     implemented separately as hooks, not by this generator — travel
@@ -304,9 +301,12 @@ def main():
         parts = [lua_str(name), f"long = {lua_str(long_d)}"]
         if short_d is not None and short_d != long_d:
             parts.append(f"short = {lua_str(short_d)}")
-        for flag in ("LIT", "DEEP", "NOARRR", "NOBACK"):
-            if cond.get(flag):
-                parts.append(f"{flag.lower()} = true")
+        # Every open-adventure room condition becomes a tag ("lit",
+        # "deep", "noback", "forest", "fluid", "oily", ...): the engine
+        # stores them without knowing them; hooks and scripts ask.
+        tags = [k.lower() for k, v in cond.items() if v]
+        if tags:
+            parts.append("tags = { " + ", ".join(lua_str(t) for t in tags) + " }")
         w.append("Room { " + ",\n  ".join(parts) + " }")
     w.append("")
 
@@ -323,7 +323,7 @@ def main():
         if body.get("immovable"):
             parts.append("immovable = true")
         if body.get("treasure"):
-            parts.append("treasure = true")
+            parts.append('tags = { "treasure" }')
         states = body.get("states") or []
         descs = body.get("descriptions") or []
         changes = body.get("changes") or []
@@ -379,7 +379,7 @@ def main():
             cond = rule.get("cond")
             if cond:
                 if cond[0] == "nodwarves":
-                    items.append("nodwarves = true")
+                    items.append('tags = { "nodwarves" }')
                 elif cond[0] == "pct":
                     items.append(f"pct = {cond[1]}")
                 elif cond[0] in ("carry", "with"):
@@ -418,22 +418,6 @@ def main():
     for prefix, names in (("LOC", loc_enum), ("OBJ", obj_enum), ("VERB", verb_enum), ("MSG", msg_enum)):
         lua += [f"{ident(prefix, n)} = {i}" for n, i in names.items()] + [""]
     lua += [f"{label} = {value}" for label, value in state_label_value.items()] + [""]
-    lua.append("-- room id -> \"water\" | \"oil\" (rooms where a bottle can be filled)")
-    lua.append("LIQUID = {")
-    for name, body in locations:
-        cond = body.get("conditions") or {}
-        if cond.get("FLUID"):
-            lua.append(f"  [{ident('LOC', name)}] = \"{'oil' if cond.get('OILY') else 'water'}\",")
-    lua += ["}", ""]
-    # Room sets the scripts ask about: NOBACK (open-adventure's "back"
-    # won't work here - the forest and the mazes) and FOREST.
-    for setname, bit in (("NOBACK", "NOBACK"), ("FOREST", "FOREST")):
-        lua.append(f"-- rooms with open-adventure's {bit} condition")
-        lua.append(f"{setname} = {{")
-        for name, body in locations:
-            if (body.get("conditions") or {}).get(bit):
-                lua.append(f"  [{ident('LOC', name)}] = true,")
-        lua += ["}", ""]
     with open(OUT_LUA, "w") as f:
         f.write("\n".join(lua))
 

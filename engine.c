@@ -92,22 +92,22 @@ static void do_inventory(World *w) {
             any = true;
         }
     }
-    if (!any) io_speak("You are carrying nothing.");
+    if (!any) io_speak(w->replies[REPLY_CARRYING_NOTHING]);
 }
 
 static void do_take(World *w, const char *noun) {
     Object *o = world_find_object_in_room(w, w->current_room, noun);
-    if (!o) { io_speak("I don't see that here."); return; }
-    if (!o->takeable) { io_speak("You can't take that."); return; }
+    if (!o) { io_speak(w->replies[REPLY_NOT_HERE]); return; }
+    if (!o->takeable) { io_speak(w->replies[REPLY_CANT_TAKE]); return; }
     o->location = INVENTORY;
-    io_speak("Taken.");
+    io_speak(w->replies[REPLY_TAKEN]);
 }
 
 static void do_drop(World *w, const char *noun) {
     Object *o = world_find_object_in_inventory(w, noun);
-    if (!o) { io_speak("You aren't carrying that."); return; }
+    if (!o) { io_speak(w->replies[REPLY_NOT_CARRYING]); return; }
     o->location = w->current_room;
-    io_speak("Dropped.");
+    io_speak(w->replies[REPLY_DROPPED]);
 }
 
 /* Evaluates one exit's condition. False means "this rule doesn't
@@ -152,7 +152,7 @@ static void fire_exit(World *w, Exit *e) {
         return;
     case ACTION_SPECIAL:
         if (!try_special(w, e->special))
-            io_speak("Nothing happens.");
+            io_speak(w->replies[REPLY_NOTHING_HAPPENS]);
         return;
     }
 }
@@ -426,7 +426,7 @@ bool engine_turn(World *w) {
     split_command(line, verb_word, noun_word);
 
     if (verb_word[0] == '\0') {
-        io_speak("I didn't catch that.");
+        io_speak(w->replies[REPLY_NOT_HEARD]);
         return true;
     }
 
@@ -434,7 +434,7 @@ bool engine_turn(World *w) {
 
     VerbId verb = parse_verb(w, verb_word);
     if (verb == -1) {
-        io_speak("I don't know that word.");
+        io_speak(w->replies[REPLY_UNKNOWN_WORD]);
         return true;
     }
 
@@ -470,7 +470,7 @@ bool engine_turn(World *w) {
     else if (verb_is(vptr, "take"))        do_take(w, noun_word);
     else if (verb_is(vptr, "drop"))        do_drop(w, noun_word);
     else if (vptr->default_message[0])     io_speak(vptr->default_message);
-    else io_speak("Nothing happens.");
+    else io_speak(w->replies[REPLY_NOTHING_HAPPENS]);
 
     w->turn_count++;
     run_turn_hooks(w);

@@ -13,6 +13,7 @@
 --   state(o) / set_state(o, n) / state_line(o, n)
 --   move(o, room | INVENTORY | NOWHERE) / travel(room)
 --   set_takeable(o, b) / set_scenery(o, b) / flag(i) / set_flag(i, v)
+--   room_has(r, tag) / object_has(o, tag) (the world file's tags)
 --   carried() (list of objects held) / game_over() / rewind() (to this
 --   turn's start: the autosave)
 --   on(verb | {verbs}, object | nil, fn(verb, object))
@@ -20,7 +21,7 @@
 -- fn returning false means "not mine": the engine carries on as if no
 -- script existed (usually the verb's own canned reply).
 --
--- Names (LOC_x, OBJ_x, VERB_x, MSG_x, state labels, LIQUID) come from
+-- Names (LOC_x, OBJ_x, VERB_x, MSG_x, state labels) come from
 -- content_adventure_names.lua, generated from the same YAML as the C
 -- content, so they mean exactly what they mean in a C hook.
 --
@@ -168,10 +169,17 @@ local function bottle_liquid()
   return nil
 end
 
+-- What the bottle can be filled with here: rooms tagged "fluid" have
+-- water, or oil if also "oily" (open-adventure's FLUID/OILY).
+local function liquid_here()
+  if not room_has(room(), "fluid") then return nil end
+  return room_has(room(), "oily") and "oil" or "water"
+end
+
 on_both(VERB_FILL, OBJ_BOTTLE, function(_, obj)
   if obj ~= nil and obj ~= OBJ_BOTTLE then return false end
   if not carrying(OBJ_BOTTLE) then return say(MSG_NO_CONTAINER) end
-  local liquid = LIQUID[room()]
+  local liquid = liquid_here()
   if not liquid then return say(MSG_NO_LIQUID) end
   if bottle_liquid() then return say(MSG_BOTTLE_FULL) end
   local s = liquid == "oil" and OIL_BOTTLE or WATER_BOTTLE
@@ -204,7 +212,7 @@ end)
 -- Drinking from the bottle empties it; at a stream the verb's own reply
 -- ("You have taken a drink from the stream...") still applies.
 on(VERB_DRINK, nil, function(_, obj)
-  if LIQUID[room()] == "water" then return false end
+  if liquid_here() == "water" then return false end
   if obj ~= nil and obj ~= OBJ_BOTTLE then return false end
   if bottle_liquid() ~= "water" then return false end
   set_state(OBJ_BOTTLE, EMPTY_BOTTLE)
@@ -320,7 +328,7 @@ end
 -- run both ways, which is the point of them.
 
 on(VERB_BACK, nil, function()
-  if NOBACK[room()] then return say(MSG_TWIST_TURN) end
+  if room_has(room(), "noback") then return say(MSG_TWIST_TURN) end
   local result = go_back()
   if result == "forgotten" then say(MSG_FORGOT_PATH)
   elseif result == "no_route" then say(MSG_NOT_CONNECTED) end
@@ -338,7 +346,7 @@ end)
 FLAG_FOREST_TURNS = 27   -- consecutive turns in the forest (this script's)
 
 each_turn(function()
-  if not FOREST[room()] then return set_flag(FLAG_FOREST_TURNS, 0) end
+  if not room_has(room(), "forest") then return set_flag(FLAG_FOREST_TURNS, 0) end
   local turns = flag(FLAG_FOREST_TURNS) + 1
   set_flag(FLAG_FOREST_TURNS, turns)
   if turns == 4 then

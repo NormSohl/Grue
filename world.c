@@ -105,12 +105,47 @@ static void copy_text(char *dst, const char *src, size_t cap) {
     dst[cap - 1] = '\0';
 }
 
+/* The engine's replies as it says them unless a world file rewords
+ * them, and the names a world file uses to do that. */
+static const struct { const char *name, *text; } REPLY_DEFAULTS[N_REPLIES] = {
+    [REPLY_CARRYING_NOTHING] = { "carrying_nothing", "You are carrying nothing." },
+    [REPLY_NOT_HERE]         = { "not_here",         "I don't see that here." },
+    [REPLY_CANT_TAKE]        = { "cant_take",        "You can't take that." },
+    [REPLY_TAKEN]            = { "taken",            "Taken." },
+    [REPLY_NOT_CARRYING]     = { "not_carrying",     "You aren't carrying that." },
+    [REPLY_DROPPED]          = { "dropped",          "Dropped." },
+    [REPLY_NOTHING_HAPPENS]  = { "nothing_happens",  "Nothing happens." },
+    [REPLY_NOT_HEARD]        = { "not_heard",        "I didn't catch that." },
+    [REPLY_UNKNOWN_WORD]     = { "unknown_word",     "I don't know that word." },
+};
+
+int world_find_reply(const char *name) {
+    for (int i = 0; i < N_REPLIES; i++)
+        if (strcmp(REPLY_DEFAULTS[i].name, name) == 0) return i;
+    return -1;
+}
+
+int world_find_tag(const World *w, const char *name) {
+    for (int i = 0; i < w->n_tags; i++)
+        if (strcmp(w->tag_names[i], name) == 0) return i;
+    return -1;
+}
+
+int world_tag(World *w, const char *name) {
+    int t = world_find_tag(w, name);
+    if (t >= 0 || w->n_tags >= MAX_TAGS) return t;
+    copy_text(w->tag_names[w->n_tags], name, MAX_NAME_LEN);
+    return w->n_tags++;
+}
+
 void world_reset(World *w) {
     w->n_rooms = w->n_objects = w->n_verbs = w->n_messages = 0;
+    w->n_tags = 0;
+    for (int i = 0; i < N_REPLIES; i++)
+        copy_text(w->replies[i], REPLY_DEFAULTS[i].text, MAX_TEXT_LEN);
     w->current_room = 0;
     w->previous_room = w->prompt_room = -1;
     w->turn_count = 0;
-    w->score = 0;
     w->game_over = false;
     memset(w->flags, 0, sizeof w->flags);
 }
@@ -140,7 +175,7 @@ RoomId world_add_room(World *w, const char *name, const char *long_d, const char
 
 ObjectId world_add_object(World *w, const char *key, const char *name,
                           const char *const *syns, int n_syn,
-                          int location, bool takeable, bool treasure) {
+                          int location, bool takeable) {
     if (w->n_objects >= MAX_OBJECTS || n_syn > MAX_SYNONYMS) return -1;
     Object *o = &w->objects[w->n_objects];
     memset(o, 0, sizeof *o);
@@ -151,7 +186,6 @@ ObjectId world_add_object(World *w, const char *key, const char *name,
     for (int i = 0; i < n_syn; i++) copy_text(o->synonyms[i], syns[i], MAX_NAME_LEN);
     o->location = location;
     o->takeable = takeable;
-    o->treasure = treasure;
     return w->n_objects++;
 }
 

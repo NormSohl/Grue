@@ -151,5 +151,7 @@ int main(int argc, char **argv) {
     }
     for (int i = 0; i < w.n_verbs; i++) emit(w.verbs[i].default_message);
     for (int i = 0; i < w.n_messages; i++) emit_formatted(w.messages[i]);
+    /* The engine's own replies, as this world words them (world.h). */
+    for (int i = 0; i < N_REPLIES; i++) emit(w.replies[i]);
     return 0;
 }

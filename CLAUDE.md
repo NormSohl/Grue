@@ -233,7 +233,7 @@ have. Try it and see how the accuracy/latency feels.
   store name collision check. Resolve before any public launch or
   store listing — flag to Norm if this comes up in a launch-adjacent
   task and it's still unresolved.
-- Darkness isn't enforced: `Room.lit` is ported but nothing reads it,
+- Darkness isn't enforced: rooms carry a "lit" tag but nothing reads it,
   so the lamp ("light lamp", hook_lamp) is atmosphere only and the cave
   is playable unlit. A darkness hook (open-adventure's "It is now pitch
   dark. If you proceed you will likely fall into a pit.") is the
@@ -247,11 +247,8 @@ have. Try it and see how the accuracy/latency feels.
   vending machine, reservoir/urn/amber/cavity, reading texts. Port them
   to content_adventure.lua the same way.
 - The Adventure content port deliberately left out hints, scoring
-  classes, turn-count thresholds, object `sounds`/`texts`
-  flavor text, and the ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY
-  per-room condition bits (LIT/DEEP/NOARRR/NOBACK were ported and are
-  used by the dwarf/pirate hooks; the rest are grapher-only or not
-  yet needed). Dual-room object placement (e.g. the grate, visible
+  classes, turn-count thresholds, and object `sounds`/`texts`
+  flavor text. Dual-room object placement (e.g. the grate, visible
   from both sides) was simplified to the first listed room. Revisit
   if/when hints or scoring get implemented.
 - Death (since 2026-11-30, Norm's call): unlimited lives. The C hooks
@@ -268,6 +265,16 @@ have. Try it and see how the accuracy/latency feels.
   (FLAG_LAST_SAFE). From the second death on: "You are now on your
   third life." Flags 28/29 are shared by number between the C hooks
   and the script.
+- Tags and replies (since 2026-11-30): the engine has no Adventure
+  fields left. Rooms, objects and travel rules carry `Tags` - named
+  bits the world file declares (`tags = { "deep", "noback" }`) and the
+  engine only stores; the C hooks look them up by name
+  (world_find_tag) and scripts ask room_has()/object_has(). Every
+  open-adventure room condition is a tag (lit, deep, noarrr, noback,
+  forest, fluid, oily, above, allalike, alldifferent), plus "treasure"
+  on objects and "nodwarves" on rules. The engine's own lines
+  ("Taken.", "I don't know that word.") are World.replies, defaults in
+  world.c, reworded by `Reply { "taken", "OK." }` in a world file.
 - "back" (since 2026-11-30): the engine keeps the previous room (the
   last one you were prompted in; World.previous_room, saved) and
   engine_go_back() finds an exit that leads there; the script's

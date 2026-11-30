@@ -18,6 +18,7 @@
 #define MAX_SYNONYMS   10
 #define MAX_STATES      4
 #define MAX_MESSAGES  256
+#define MAX_TAGS       32   /* distinct tag names in one world (bits of Tags) */
 
 #define NOWHERE      (-1)   /* object location: doesn't exist / destroyed */
 #define INVENTORY    (-2)   /* object location: carried by player */
@@ -25,6 +26,17 @@
 typedef int RoomId;
 typedef int ObjectId;
 typedef int VerbId;
+
+/* ---------------------------------------------------------------
+ * Tags: named yes/no properties the engine knows nothing about.
+ * A game marks its rooms, objects and exit rules with whatever words
+ * its own logic needs - Adventure's "deep" (dwarves roam here),
+ * "noback", "treasure", "nodwarves" - and its hooks and scripts ask
+ * for them by name. The engine only stores them: one bit per name,
+ * the names numbered in World.tag_names in order of first use, so a
+ * second game brings its own words without touching this file.
+ * ------------------------------------------------------------- */
+typedef unsigned int Tags;
 
 /* Sentinel Exit.verb value: this rule fires no matter what the
  * player types (or without prompting at all - see Room.forced).
@@ -79,10 +91,7 @@ typedef struct {
     CondType   cond_type;
     int        cond_arg1;
     int        cond_arg2;
-    /* Reserved for a future dwarf-movement hook: true means this
-     * rule is off-limits when picking a dwarf's own path, even
-     * though it's fine for the player. Not consulted anywhere yet. */
-    bool       nodwarves;
+    Tags       tags;      /* content's own marks (Adventure: "nodwarves") */
     ExitAction action;
     RoomId     dest;      /* ACTION_GOTO */
     int        message;   /* ACTION_SPEAK */
@@ -102,22 +111,12 @@ typedef struct {
     Exit   exits[MAX_EXITS];
     int    n_exits;
     bool   visited;
-    /* Ported from open-adventure's LIT condition; not consulted by
-     * the engine yet, reserved for a future darkness/grue hook. */
-    bool   lit;
     /* True if this room has no real choice: engine_turn executes its
      * VERB_FORCED exit(s) without even prompting for input. Computed
      * by the content loader from open-adventure's empty-verb travel
      * rules, not typed by hand. */
     bool   forced;
-    /* Ported open-adventure per-room conditions consulted by the
-     * dwarf/pirate movement hook (see content_dwarves.c): DEEP is
-     * "dwarves are active down here", NOARRR is "the pirate won't
-     * come here unless already following the player", NOBACK is
-     * "can't retreat with the BACK verb". */
-    bool   deep;
-    bool   noarrr;
-    bool   noback;
+    Tags   tags;   /* content's own marks (Adventure: "lit", "deep", "noback", ...) */
 } Room;
 
 /* ---------------------------------------------------------------
@@ -142,11 +141,27 @@ typedef struct {
     int      location;                /* RoomId, INVENTORY, or NOWHERE */
     bool     takeable;
     bool     scenery;                 /* mentioned in room desc, not a separate item */
-    /* Ported open-adventure 'treasure' flag: what the pirate steals
-     * and what (eventually) scoring counts. Not consulted outside
-     * the pirate hook yet. */
-    bool     treasure;
+    Tags     tags;                    /* content's own marks (Adventure: "treasure") */
 } Object;
+
+/* ---------------------------------------------------------------
+ * Replies: the engine's own lines - what its built-in verbs and its
+ * parser say ("Taken.", "I don't know that word."). Plain English
+ * defaults, which a world file may reword (Reply { "taken", "OK." }):
+ * the voice of the game is the content's, even for these.
+ * ------------------------------------------------------------- */
+typedef enum {
+    REPLY_CARRYING_NOTHING,   /* "inventory", empty-handed */
+    REPLY_NOT_HERE,           /* take: no such thing here */
+    REPLY_CANT_TAKE,          /* take: it's fixed in place */
+    REPLY_TAKEN,
+    REPLY_NOT_CARRYING,       /* drop: you don't have it */
+    REPLY_DROPPED,
+    REPLY_NOTHING_HAPPENS,    /* a verb with nothing to do here */
+    REPLY_NOT_HEARD,          /* an empty command */
+    REPLY_UNKNOWN_WORD,
+    N_REPLIES
+} ReplyId;
 
 /* ---------------------------------------------------------------
  * World: full mutable game state for one playthrough.
@@ -170,6 +185,11 @@ typedef struct {
     char     messages[MAX_MESSAGES][MAX_TEXT_LEN];
     int      n_messages;
 
+    char     tag_names[MAX_TAGS][MAX_NAME_LEN];
+    int      n_tags;
+
+    char     replies[N_REPLIES][MAX_TEXT_LEN];
+
     RoomId   current_room;
     /* Where "back" leads: the room you last stood in and were asked
      * for a command (forced rooms passed through don't count), and the
@@ -178,7 +198,6 @@ typedef struct {
     RoomId   prompt_room;
     int      flags[32];
     int      turn_count;
-    int      score;
     bool     game_over;
 } World;
 
@@ -200,17 +219,31 @@ const char *world_object_desc(Object *o);
 /* Message pool lookup for ACTION_SPEAK exits; "" if id is out of range. */
 const char *world_get_message(World *w, int id);
 
+/* ---- tags ----
+ * world_tag: the bit for a tag name, numbering it on first use (-1 once
+ * MAX_TAGS names are taken) - for loaders. world_find_tag: the same, but
+ * -1 for a name no room, object or rule has - for hooks, which then
+ * simply never match it. */
+int  world_tag(World *w, const char *name);
+int  world_find_tag(const World *w, const char *name);
+static inline bool world_has_tag(Tags tags, int tag) {
+    return tag >= 0 && ((tags >> tag) & 1u);
+}
+
+/* ---- replies ---- the id for a reply's name ("taken"), or -1. */
+int  world_find_reply(const char *name);
+
 /* ---- building a world (content loaders call these; see world.c) ----
- * world_reset empties it; then add verbs, rooms, objects (and their
- * description or states), messages, and finally exits. Room flags
- * (lit, deep, ...) are set directly on the Room afterwards. */
+ * world_reset empties it (and restores the default replies); then add
+ * verbs, rooms, objects (and their description or states), messages,
+ * and finally exits. Tags are set directly on the Room/Object/Exit. */
 void     world_reset(World *w);
 VerbId   world_add_verb(World *w, const char *name, const char *const *syns, int n_syn,
                         const char *default_msg);
 RoomId   world_add_room(World *w, const char *name, const char *long_d, const char *short_d);
 ObjectId world_add_object(World *w, const char *key, const char *name,
                           const char *const *syns, int n_syn,
-                          int location, bool takeable, bool treasure);
+                          int location, bool takeable);
 void     world_set_object_desc(Object *o, const char *desc);
 int      world_add_object_state(Object *o, const char *desc, const char *change_msg);
 int      world_add_message(World *w, const char *text);

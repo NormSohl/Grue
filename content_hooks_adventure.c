@@ -70,6 +70,14 @@ static void hook_death_turn(World *w) {
     if (!world_get_room(w, w->current_room)->forced) w->flags[FLAG_LAST_SAFE] = w->current_room;
 }
 
+/* The world file's tags these hooks read (see Tags in world.h), looked
+ * up by name once the world is loaded: "deep" - dwarves roam here;
+ * "noarrr" - the pirate won't come; "noback" - no retreating, which
+ * makes dwarves keener; "nodwarves" - a rule dwarves never take;
+ * "treasure" - what the pirate steals and the troll takes as a toll. */
+static int tag_deep = -1, tag_noarrr = -1, tag_noback = -1, tag_nodwarves = -1,
+           tag_treasure = -1;
+
 typedef struct { RoomId loc, oldloc; bool seen; } DwarfState;
 static DwarfState dwarf[N_DWARVES];
 
@@ -174,13 +182,13 @@ static RoomId dwarf_pick_move(World *w, int i) {
         if (e->action != ACTION_GOTO) continue;
         RoomId dest = e->dest;
         Room *rd = world_get_room(w, dest);
-        if (!rd->deep) continue;
+        if (!world_has_tag(rd->tags, tag_deep)) continue;
         if (dest == dwarf[i].oldloc) continue;
         if (n > 0 && dest == last) continue;
         if (dest == dwarf[i].loc) continue;
         if (rd->forced) continue;
-        if (i == PIRATE && rd->noarrr) continue;
-        if (e->nodwarves) continue;
+        if (i == PIRATE && world_has_tag(rd->tags, tag_noarrr)) continue;
+        if (world_has_tag(e->tags, tag_nodwarves)) continue;
         candidates[n++] = dest;
         last = dest;
     }
@@ -203,7 +211,7 @@ static bool pirate_turn(World *w) {
     bool robbed = false;
     for (int i = 0; i < w->n_objects; i++) {
         Object *o = &w->objects[i];
-        if (!o->treasure) continue;
+        if (!world_has_tag(o->tags, tag_treasure)) continue;
         if (o->location == INVENTORY || o->location == w->current_room) {
             o->location = LOC_MAZEEND12;
             robbed = true;
@@ -225,15 +233,16 @@ static bool pirate_turn(World *w) {
 static void hook_dwarves_turn(World *w) {
     if (w->current_room == LOC_NOWHERE) return;  /* you're dead: hook_death_turn has it */
     Room *r = world_get_room(w, w->current_room);
-    if (r->forced || r->noarrr) return;
+    if (r->forced || world_has_tag(r->tags, tag_noarrr)) return;
 
     if (w->flags[FLAG_DWARF_LEVEL] == 0) {
-        if (r->deep) w->flags[FLAG_DWARF_LEVEL] = 1;
+        if (world_has_tag(r->tags, tag_deep)) w->flags[FLAG_DWARF_LEVEL] = 1;
         return;
     }
 
     if (w->flags[FLAG_DWARF_LEVEL] == 1) {
-        if (!r->deep || (pct(95) && (!r->noback || pct(85)))) return;
+        if (!world_has_tag(r->tags, tag_deep) ||
+            (pct(95) && (!world_has_tag(r->tags, tag_noback) || pct(85)))) return;
         w->flags[FLAG_DWARF_LEVEL] = 2;
         for (int n = 0; n < 2; n++) {
             int j = randrange(N_DWARVES - 1); /* one of the 5 ordinary dwarves */
@@ -256,7 +265,7 @@ static void hook_dwarves_turn(World *w) {
 
         dwarf[i].oldloc = dwarf[i].loc;
         dwarf[i].loc = dwarf_pick_move(w, i);
-        dwarf[i].seen = (dwarf[i].seen && r->deep) ||
+        dwarf[i].seen = (dwarf[i].seen && world_has_tag(r->tags, tag_deep)) ||
                         (dwarf[i].loc == w->current_room || dwarf[i].oldloc == w->current_room);
         if (!dwarf[i].seen) continue;
         dwarf[i].loc = w->current_room;
@@ -313,7 +322,8 @@ static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
     Object *o = world_get_object(w, obj);
     if (!o) return false;
 
-    if (o->treasure && world_get_object(w, OBJ_TROLL)->location == w->current_room) {
+    if (world_has_tag(o->tags, tag_treasure) &&
+        world_get_object(w, OBJ_TROLL)->location == w->current_room) {
         o->location = NOWHERE; /* lost for good - that's the toll */
         world_get_object(w, OBJ_TROLL)->location = NOWHERE;
         io_speak(world_get_message(w, MSG_TROLL_SATISFIED));
@@ -338,6 +348,12 @@ static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
 }
 
 void register_adventure_hooks(World *w) {
+    tag_deep = world_find_tag(w, "deep");
+    tag_noarrr = world_find_tag(w, "noarrr");
+    tag_noback = world_find_tag(w, "noback");
+    tag_nodwarves = world_find_tag(w, "nodwarves");
+    tag_treasure = world_find_tag(w, "treasure");
+
     /* The dwarves' positions live here rather than in the World, so
      * they're registered to travel with a saved game (save.c). */
     engine_register_saved("dwarves", dwarf, sizeof dwarf);

@@ -36,11 +36,8 @@ static RoomId add_room(World *w, const char *name, const char *long_d, const cha
     strncpy(r->short_desc, short_d, MAX_TEXT_LEN - 1);
     r->n_exits = 0;
     r->visited = false;
-    r->lit = true;
     r->forced = false;
-    r->deep = false;
-    r->noarrr = false;
-    r->noback = false;
+    r->tags = 0;
     return w->n_rooms++;
 }
 
@@ -75,7 +72,7 @@ static ObjectId add_object(World *w, const char *name, const char *desc,
     o->location = location;
     o->takeable = takeable;
     o->scenery = scenery;
-    o->treasure = false;
+    o->tags = 0;
     return w->n_objects++;
 }
 
@@ -98,12 +95,8 @@ static bool hook_unlock_grate(World *w, VerbId verb, ObjectId obj) {
 }
 
 void world_load_sample(World *w) {
-    w->n_rooms = w->n_objects = w->n_verbs = w->n_messages = 0;
+    world_reset(w);
     w->current_room = R_CLEARING;
-    w->turn_count = 0;
-    w->score = 0;
-    w->game_over = false;
-    memset(w->flags, 0, sizeof w->flags);
 
     add_verb(w, "north", "n");
     add_verb(w, "south", "s");

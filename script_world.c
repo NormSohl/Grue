@@ -8,7 +8,7 @@
  * A world file (content_adventure_world.lua) is a list of calls like
  *
  *   Room { "LOC_START", long = [[You are standing at the end of a
- *          road ...]], short = [[You're at end of road again.]], lit = true }
+ *          road ...]], short = [[You're in front of building.]], tags = { "lit" } }
  *
  *   Travel { LOC_START,
  *     { VERB_MOT_2, VERB_UP, go = LOC_HILL },
@@ -108,6 +108,27 @@ static int field_words(lua_State *L, int t, const char **out, int max) {
     return n;
 }
 
+/* t.tags: a list of tag names (see Tags in world.h), as bits. Names are
+ * numbered as they're first met; any word will do - they mean whatever
+ * the game's hooks and scripts take them to mean. */
+static Tags field_tags(lua_State *L, int t) {
+    Tags tags = 0;
+    if (lua_getfield(L, t, "tags") == LUA_TNIL) { lua_pop(L, 1); return 0; }
+    if (!lua_istable(L, -1)) luaL_error(L, "'tags' must be a list of words");
+    int list = lua_gettop(L);
+    for (int i = 1; i <= (int)luaL_len(L, list); i++) {
+        lua_rawgeti(L, list, i);
+        const char *name = lua_tostring(L, -1);
+        if (!name) luaL_error(L, "each tag must be a word in quotes");
+        int bit = world_tag(world, name);
+        if (bit < 0) luaL_error(L, "too many different tags (MAX_TAGS in world.h)");
+        tags |= 1u << bit;
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+    return tags;
+}
+
 /* Verb { "VERB_X", words = { "take", "get" }, reply = "..." } */
 static int l_verb(lua_State *L) {
     const char *name = first_name(L);
@@ -120,8 +141,7 @@ static int l_verb(lua_State *L) {
     return 0;
 }
 
-/* Room { "LOC_X", long = [[...]], short = [[...]], lit = true,
- *        deep = true, noarrr = true, noback = true }
+/* Room { "LOC_X", long = [[...]], short = [[...]], tags = { "lit", "deep" } }
  * short defaults to long. */
 static int l_room(lua_State *L) {
     const char *name = first_name(L);
@@ -130,10 +150,7 @@ static int l_room(lua_State *L) {
     RoomId id = world_add_room(world, name, long_d, short_d ? short_d : long_d);
     if (id < 0) luaL_error(L, "too many rooms (MAX_ROOMS in world.h)");
     Room *r = &world->rooms[id];
-    r->lit = field_bool(L, 1, "lit");
-    r->deep = field_bool(L, 1, "deep");
-    r->noarrr = field_bool(L, 1, "noarrr");
-    r->noback = field_bool(L, 1, "noback");
+    r->tags = field_tags(L, 1);
     bind_name(L, name, id);
     return 0;
 }
@@ -161,7 +178,7 @@ static void object_states(lua_State *L, Object *o) {
 }
 
 /* Object { "OBJ_X", words = { "lamp", "lante" }, at = LOC_HOUSE,
- *          immovable = true, treasure = true,
+ *          immovable = true, tags = { "treasure" },
  *          desc = [[...]]  or  states = { ... } }
  * No `at` means it starts nowhere (brought into play by a script). */
 static int l_object(lua_State *L) {
@@ -172,9 +189,10 @@ static int l_object(lua_State *L) {
     if (at != NOWHERE && at != INVENTORY && (at < 0 || at >= world->n_rooms))
         luaL_error(L, "'at' is not a room");
     ObjectId id = world_add_object(world, name, words[0], words + 1, n - 1, (int)at,
-                                   !field_bool(L, 1, "immovable"), field_bool(L, 1, "treasure"));
+                                   !field_bool(L, 1, "immovable"));
     if (id < 0) luaL_error(L, "too many objects (MAX_OBJECTS in world.h)");
     Object *o = &world->objects[id];
+    o->tags = field_tags(L, 1);
     world_set_object_desc(o, field_string(L, 1, "desc"));
     object_states(L, o);
     bind_name(L, name, id);
@@ -199,9 +217,9 @@ static lua_Integer check_id(lua_State *L, lua_Integer v, int limit, const char *
 }
 
 /* One rule's condition: at most one of pct / carry / with / unless,
- * plus nodwarves. Leaves e->cond_* set. */
+ * and the rule's tags (Adventure: "nodwarves"). Leaves e->cond_* set. */
 static void rule_condition(lua_State *L, int rule, Exit *e) {
-    e->nodwarves = field_bool(L, rule, "nodwarves");
+    e->tags = field_tags(L, rule);
     lua_Integer v;
     int conds = 0;
     if ((v = field_int(L, rule, "pct", -1)) >= 0) {
@@ -288,6 +306,20 @@ static int l_travel(lua_State *L) {
     return 0;
 }
 
+/* Reply { "taken", "OK." }: reword one of the engine's own lines (the
+ * names are in world.c; ReplyId in world.h). */
+static int l_reply(lua_State *L) {
+    const char *name = first_name(L);
+    int id = world_find_reply(name);
+    if (id < 0) luaL_error(L, "no engine reply called '%s' (see ReplyId in world.h)", name);
+    lua_rawgeti(L, 1, 2);
+    const char *text = lua_tostring(L, -1);
+    if (!text) luaL_error(L, "a reply needs its text after the name");
+    strncpy(world->replies[id], text, MAX_TEXT_LEN - 1);
+    world->replies[id][MAX_TEXT_LEN - 1] = '\0';
+    return 0;
+}
+
 /* Start(LOC_X): where the player begins. */
 static int l_start(lua_State *L) {
     world->current_room = (RoomId)check_id(L, luaL_checkinteger(L, 1), world->n_rooms, "room");
@@ -298,6 +330,7 @@ void script_world_open(lua_State *L, World *w) {
     static const luaL_Reg API[] = {
         { "Verb", l_verb }, { "Room", l_room }, { "Object", l_object },
         { "Message", l_message }, { "Travel", l_travel }, { "Start", l_start },
+        { "Reply", l_reply },
         { NULL, NULL },
     };
     world = w;

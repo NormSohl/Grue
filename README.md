@@ -43,7 +43,7 @@ The world file is plain Lua table constructors, loaded at startup by
 
 ```lua
 Room { "LOC_START", long = [[You are standing at the end of a road ...]],
-  short = "You're in front of building.", lit = true }
+  short = "You're in front of building.", tags = { "fluid", "above", "lit" } }
 Object { "OBJ_LAMP", words = { "lamp", "lantern" }, at = LOC_BUILDING,
   states = {
     { "LAMP_DARK", desc = "There is a shiny brass lamp nearby.", change = "Your lamp is now off." },
@@ -56,14 +56,21 @@ Travel { LOC_START,
 ```
 
 A rule's condition is one of `pct = 35`, `carry = OBJ_X`, `with = OBJ_X`,
-`unless = { OBJ_X, STATE }` (plus `nodwarves = true`); its action one of
-`go = LOC_X`, `say = MSG_X`, `special = n` (a C SpecialHook). A rule with
-no verbs fires whatever is said, and makes the room forced.
+`unless = { OBJ_X, STATE }`; its action one of `go = LOC_X`,
+`say = MSG_X`, `special = n` (a C SpecialHook). A rule with no verbs
+fires whatever is said, and makes the room forced.
 
-Ported: room descriptions, the LIT/DEEP/NOARRR/NOBACK flags, full
+`tags` (on a Room, an Object or a rule) are words the engine stores but
+doesn't interpret: Adventure's hooks and scripts give them meaning
+("deep": dwarves roam here; "treasure": the pirate steals it;
+"nodwarves": a rule dwarves never take). A different game uses its own.
+The engine's own replies can be reworded too: `Reply { "taken", "OK." }`
+(the names are in `world.c`).
+
+Ported: room descriptions, every room condition (as tags), full
 travel rules (including open-adventure's `pct`/`carry`/`with`/
 `not-state` conditions and speak/goto/special actions), objects with
-per-state descriptions and the `treasure` flag, and all motion/action
+per-state descriptions and the `treasure` tag, and all motion/action
 vocabulary (with actions' canned default replies).
 
 The puzzle logic that needs real code lives in

@@ -218,52 +218,51 @@ Room { "LOC_START",
 Around you is a forest.  A small stream flows out of the building and
 down a gully.]],
   short = "You're in front of building.",
-  lit = true }
+  tags = { "fluid", "above", "lit" } }
 Room { "LOC_HILL",
   long = [[You have walked up a hill, still in the forest.  The road slopes back
 down the other side of the hill.  There is a building in the distance.]],
   short = "You're at hill in road.",
-  lit = true }
+  tags = { "above", "lit" } }
 Room { "LOC_BUILDING",
   long = "You are inside a building, a well house for a large spring.",
   short = "You're inside building.",
-  lit = true }
+  tags = { "fluid", "above", "lit" } }
 Room { "LOC_VALLEY",
   long = [[You are in a valley in the forest beside a stream tumbling along a
 rocky bed.]],
   short = "You're in valley.",
-  lit = true }
+  tags = { "fluid", "above", "lit" } }
 Room { "LOC_ROADEND",
   long = [[The road, which approaches from the east, ends here amid the trees.]],
   short = "You're at end of road.",
-  lit = true }
+  tags = { "above", "lit" } }
 Room { "LOC_CLIFF",
   long = [[The forest thins out here to reveal a steep cliff.  There is no way
 down, but a small ledge can be seen to the west across the chasm.]],
   short = "You're at cliff.",
-  lit = true,
-  noback = true }
+  tags = { "above", "noback", "lit" } }
 Room { "LOC_SLIT",
   long = [[At your feet all the water of the stream splashes into a 2-inch slit
 in the rock.  Downstream the streambed is bare rock.]],
   short = "You're at slit in streambed.",
-  lit = true }
+  tags = { "fluid", "above", "lit" } }
 Room { "LOC_GRATE",
   long = [[You are in a 20-foot depression floored with bare dirt.  Set into the
 dirt is a strong steel grate mounted in concrete.  A dry streambed
 leads into the depression.]],
   short = "You're outside grate.",
-  lit = true }
+  tags = { "above", "lit" } }
 Room { "LOC_BELOWGRATE",
   long = [[You are in a small chamber beneath a 3x3 steel grate to the surface.
 A low crawl over cobbles leads inward to the west.]],
   short = "You're below the grate.",
-  lit = true }
+  tags = { "lit" } }
 Room { "LOC_COBBLE",
   long = [[You are crawling over cobbles in a low passage.  There is a dim light
 at the east end of the passage.]],
   short = "You're in cobble crawl.",
-  lit = true }
+  tags = { "lit" } }
 Room { "LOC_DEBRIS",
   long = [[You are in a debris room filled with stuff washed in from the surface.
 A low wide passage with cobbles becomes plugged with mud and debris
@@ -288,85 +287,85 @@ staircase leads downward.  The hall is filled with wisps of white mist
 swaying to and fro almost as if alive.  A cold wind blows up the
 staircase.  There is a passage at the top of a dome behind you.]],
   short = "You're in Hall of Mists.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CRACK",
   long = [[The crack is far too small for you to follow.  At its widest it is
 barely wide enough to admit your foot.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_EASTBANK",
   long = [[You are on the east bank of a fissure slicing clear across the hall.
 The mist is quite thick here, and the fissure is too wide to jump.]],
   short = "You're on east bank of fissure.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_NUGGET",
   long = [[This is a low room with a crude note on the wall.  The note says,
 "You won't get it up the steps".]],
   short = "You're in nugget-of-gold room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_KINGHALL",
   long = [[You are in the Hall of the Mountain King, with passages off in all
 directions.]],
   short = "You're in Hall of Mt King.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_NECKBROKE",
   long = "You are at the bottom of the pit with a broken neck.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_NOMAKE",
   long = "You didn't make it.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_DOME",
   long = "The dome is unclimbable.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WESTEND",
   long = [[You are at the west end of the Twopit Room.  There is a large hole in
 the wall above the pit at this end of the room.]],
   short = "You're at west end of Twopit Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_EASTPIT",
   long = [[You are at the bottom of the eastern pit in the Twopit Room.  There is
 a small pool of oil in one corner of the pit.]],
   short = "You're in east pit.",
-  deep = true }
+  tags = { "fluid", "deep", "oily" } }
 Room { "LOC_WESTPIT",
   long = [[You are at the bottom of the western pit in the Twopit Room.  There is
 a large hole in the wall about 25 feet above you.]],
   short = "You're in west pit.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CLIMBSTALK",
   long = [[You clamber up the plant and scurry through the hole at the top.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WESTBANK",
   long = [[You are on the west side of the fissure in the Hall of Mists.]],
   short = "You're on west bank of fissure.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_FLOORHOLE",
   long = [[You are in a low n/s passage at a hole in the floor.  The hole goes
 down to an e/w passage.]],
   short = "You're in n/s passage above e/w passage.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SOUTHSIDE",
   long = "You are in the south side chamber.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WESTSIDE",
   long = [[You are in the west side chamber of the Hall of the Mountain King.
 A passage continues west and up here.]],
   short = "You're in the west side chamber.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_BUILDING1",
   long = "",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SNAKEBLOCK",
   long = "You can't get by the snake.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_Y2",
   long = [[You are in a large room, with a passage to the south, a passage to the
 west, and a wall of broken rock to the east.  There is a large "Y2" on
 a rock in the room's center.]],
   short = "You're at \"Y2\".",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_JUMBLE",
   long = "You are in a jumble of rock, with cracks everywhere.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WINDOW1",
   long = [[You're at a low window overlooking a huge pit, which extends up out of
 sight.  A floor is indistinctly visible over 50 feet below.  Traces of
@@ -376,146 +375,129 @@ someone has been here recently.  Directly across the pit from you and
 25 feet away there is a similar window looking into a lighted room.  A
 shadowy figure can be seen there peering back at you.]],
   short = "You're at window on pit.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_BROKEN",
   long = [[You are in a dirty broken passage.  To the east is a crawl.  To the
 west is a large passage.  Above you is a hole to another passage.]],
   short = "You're in dirty passage.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SMALLPITBRINK",
   long = [[You are on the brink of a small clean climbable pit.  A crawl leads
 west.]],
   short = "You're at brink of small pit.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SMALLPIT",
   long = [[You are in the bottom of a small pit with a little stream, which
 enters and exits through tiny slits.]],
   short = "You're at bottom of pit with stream.",
-  deep = true }
+  tags = { "fluid", "deep" } }
 Room { "LOC_DUSTY",
   long = [[You are in a large room full of dusty rocks.  There is a big hole in
 the floor.  There are cracks everywhere, and a passage leading east.]],
   short = "You're in dusty rock room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_PARALLEL1",
   long = [[You have crawled through a very low wide passage parallel to and north
 of the Hall of Mists.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_MISTWEST",
   long = [[You are at the west end of the Hall of Mists.  A low wide crawl
 continues west and another goes north.  To the south is a little
 passage 6 feet off the floor.]],
   short = "You're at west end of Hall of Mists.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_ALIKE1",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE2",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE3",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE4",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_MAZEEND1",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "deep", "noarrr", "allalike" } }
 Room { "LOC_MAZEEND2",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "deep", "noarrr", "allalike" } }
 Room { "LOC_MAZEEND3",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "deep", "noarrr", "allalike" } }
 Room { "LOC_ALIKE5",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE6",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE7",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE8",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE9",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_MAZEEND4",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "deep", "noarrr", "allalike" } }
 Room { "LOC_ALIKE10",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_MAZEEND5",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "deep", "noarrr", "allalike" } }
 Room { "LOC_PITBRINK",
   long = [[You are on the brink of a thirty foot pit with a massive orange column
 down one wall.  You could climb down here but you could not get back
 up.  The maze continues at this level.]],
   short = "You're at brink of pit.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_MAZEEND6",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep", "allalike" } }
 Room { "LOC_PARALLEL2",
   long = [[You have crawled through a very low wide passage parallel to and north
 of the Hall of Mists.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_LONGEAST",
   long = [[You are at the east end of a very long hall apparently without side
 chambers.  To the east a low wide crawl slants up.  To the north a
 round two foot hole slants down.]],
   short = "You're at east end of long hall.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_LONGWEST",
   long = [[You are at the west end of a very long featureless hall.  The hall
 joins up with a narrow north/south passage.]],
   short = "You're at west end of long hall.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CROSSOVER",
   long = [[You are at a crossover of a high n/s passage and a low e/w one.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_DEADEND7",
   long = "Dead end",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_COMPLEX",
   long = [[You are at a complex junction.  A low hands and knees passage from the
 north joins a higher crawl from the east to make a walking passage
 going west.  There is also a large room above.  The air is damp here.]],
   short = "You're at complex junction.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_BEDQUILT",
   long = [[You are in Bedquilt, a long east/west passage with holes everywhere.
 To explore at random select north, south, up, or down.]],
   short = "You're in Bedquilt.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SWISSCHEESE",
   long = [[You are in a room whose walls resemble Swiss cheese.  Obvious passages
 go west, east, ne, and nw.  Part of the room is occupied by a large
 bedrock block.]],
   short = "You're in Swiss Cheese Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_EASTEND",
   long = [[You are at the east end of the Twopit Room.  The floor here is
 littered with thin rock slabs, which make it easy to descend the pits.
@@ -523,7 +505,7 @@ There is a path here bypassing the pits to connect passages from east
 and west.  There are holes all over, but the only big one is on the
 wall directly over the west pit where you can't get to it.]],
   short = "You're at east end of Twopit Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SLAB",
   long = [[You are in a large low circular chamber whose floor is an immense slab
 fallen from the ceiling (Slab Room).  East and west there once were
@@ -531,184 +513,174 @@ large passages, but they are now filled with boulders.  Low small
 passages go north and south, and the south one quickly bends west
 around the boulders.]],
   short = "You're in Slab Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SECRET1",
   long = "You are in a secret n/s canyon above a large room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SECRET2",
   long = "You are in a secret n/s canyon above a sizable passage.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_THREEJUNCTION",
   long = [[You are in a secret canyon at a junction of three canyons, bearing
 north, south, and se.  The north one is as tall as the other two
 combined.]],
   short = "You're at junction of three secret canyons.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_LOWROOM",
   long = "You are in a large low room.  Crawls lead north, se, and sw.",
   short = "You're in large low room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_DEADCRAWL",
   long = "Dead end crawl.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SECRET3",
   long = [[You are in a secret canyon which here runs e/w.  It crosses over a
 very tight canyon 15 feet below.  If you go down you may not be able
 to get back up.]],
   short = "You're in secret e/w canyon above tight canyon.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WIDEPLACE",
   long = "You are at a wide place in a very tight n/s canyon.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_TIGHTPLACE",
   long = "The canyon here becomes too tight to go further south.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_TALL",
   long = [[You are in a tall e/w canyon.  A low tight crawl goes 3 feet north and
 seems to open up.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_BOULDERS1",
   long = "The canyon runs into a mass of boulders -- dead end.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SEWER",
   long = [[The stream flows out through a pair of 1 foot diameter sewer pipes.
 It would be advisable to use the exit.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_ALIKE11",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_MAZEEND8",
   long = "Dead end",
-  deep = true }
+  tags = { "deep", "allalike" } }
 Room { "LOC_MAZEEND9",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "deep", "noarrr", "allalike" } }
 Room { "LOC_ALIKE12",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_ALIKE13",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_MAZEEND10",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep", "allalike" } }
 Room { "LOC_MAZEEND11",
   long = "Dead end",
-  deep = true,
-  noarrr = true }
+  tags = { "deep", "noarrr", "allalike" } }
 Room { "LOC_ALIKE14",
   long = "You are in a maze of twisty little passages, all alike.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "allalike" } }
 Room { "LOC_NARROW",
   long = [[You are in a long, narrow corridor stretching out of sight to the
 west.  At the eastern end is a hole through which you can see a
 profusion of leaves.]],
   short = "You're in narrow corridor.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_NOCLIMB",
   long = [[There is nothing here to climb.  Use "up" or "out" to leave the pit.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_PLANTTOP",
   long = "You have climbed up the plant and out of the pit.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_INCLINE",
   long = [[You are at the top of a steep incline above a large room.  You could
 climb down here, but you would not be able to climb up.  There is a
 passage leading back to the north.]],
   short = "You're at steep incline above large room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_GIANTROOM",
   long = [[You are in the Giant Room.  The ceiling here is too high up for your
 lamp to show it.  Cavernous passages lead east, north, and south.  On
 the west wall is scrawled the inscription, "FEE FIE FOE FOO" [sic].]],
   short = "You're in Giant Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CAVEIN",
   long = "The passage here is blocked by a recent cave-in.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_IMMENSE",
   long = "You are at one end of an immense north/south passage.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WATERFALL",
   long = [[You are in a magnificent cavern with a rushing stream, which cascades
 over a sparkling waterfall into a roaring whirlpool which disappears
 through a hole in the floor.  Passages exit to the south and west.]],
   short = "You're in cavern with waterfall.",
-  deep = true }
+  tags = { "fluid", "deep" } }
 Room { "LOC_SOFTROOM",
   long = [[You are in the Soft Room.  The walls are covered with heavy curtains,
 the floor with a thick pile carpet.  Moss covers the ceiling.]],
   short = "You're in Soft Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_ORIENTAL",
   long = [[This is the Oriental Room.  Ancient oriental cave drawings cover the
 walls.  A gently sloping passage leads upward to the north, another
 passage leads se, and a hands and knees crawl leads west.]],
   short = "You're in Oriental Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_MISTY",
   long = [[You are following a wide path around the outer edge of a large cavern.
 Far below, through a heavy white mist, strange splashing noises can be
 heard.  The mist rises up through a fissure in the ceiling.  The path
 exits to the south and west.]],
   short = "You're in misty cavern.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_ALCOVE",
   long = [[You are in an alcove.  A small nw path seems to widen after a short
 distance.  An extremely tight tunnel leads east.  It looks like a very
 tight squeeze.  An eerie light can be seen at the other end.]],
   short = "You're in alcove.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_PLOVER",
   long = [[You're in a small chamber lit by an eerie green light.  An extremely
 narrow tunnel exits to the west.  A dark corridor leads ne.]],
   short = "You're in Plover Room.",
-  lit = true,
-  deep = true }
+  tags = { "deep", "lit" } }
 Room { "LOC_DARKROOM",
   long = [[You're in the dark-room.  A corridor leading south is the only exit.]],
   short = "You're in dark-room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_ARCHED",
   long = [[You are in an arched hall.  A coral passage once continued up and east
 from here, but is now blocked by debris.  The air smells of sea water.]],
   short = "You're in arched hall.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SHELLROOM",
   long = [[You're in a large room carved out of sedimentary rock.  The floor and
 walls are littered with bits of shells embedded in the stone.  A
 shallow passage proceeds downward, and a somewhat steeper one leads
 up.  A low hands and knees passage enters from the south.]],
   short = "You're in Shell Room.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SLOPING1",
   long = "You are in a long sloping corridor with ragged sharp walls.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CULDESAC",
   long = "You are in a cul-de-sac about eight feet across.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_ANTEROOM",
   long = [[You are in an anteroom leading to a large passage to the east.  Small
 passages go west and up.  The remnants of recent digging are evident.
 A sign in midair here says "Cave under construction beyond this point.
 Proceed at own risk.  [Witt Construction Company]"]],
   short = "You're in anteroom.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_DIFFERENT1",
   long = "You are in a maze of twisty little passages, all different.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_WITTSEND",
   long = [[You are at Witt's End.  Passages lead off in *ALL* directions.]],
   short = "You're at Witt's End.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback" } }
 Room { "LOC_MIRRORCANYON",
   long = [[You are in a north/south canyon about 25 feet across.  The floor is
 covered by white mist seeping in from the north.  The walls extend
@@ -718,7 +690,7 @@ midway between the canyon walls.  (The mirror is obviously provided
 for the use of the dwarves who, as you know, are extremely vain.)  A
 small window can be seen in either wall, some fifty feet up.]],
   short = "You're in Mirror Canyon.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WINDOW2",
   long = [[You're at a low window overlooking a huge pit, which extends up out of
 sight.  A floor is indistinctly visible over 50 feet below.  Traces of
@@ -728,17 +700,16 @@ someone has been here recently.  Directly across the pit from you and
 25 feet away there is a similar window looking into a lighted room.  A
 shadowy figure can be seen there peering back at you.]],
   short = "You're at window on pit.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_TOPSTALACTITE",
   long = [[A large stalactite extends from the roof and almost reaches the floor
 below.  You could climb down it, and jump from it to the floor, but
 having done so you would be unable to reach it to climb back up.]],
   short = "You're at top of stalactite.",
-  deep = true }
+  tags = { "deep", "allalike" } }
 Room { "LOC_DIFFERENT2",
   long = [[You are in a little maze of twisting passages, all different.]],
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_RESERVOIR",
   long = [[You are at the edge of a large underground reservoir.  An opaque cloud
 of white mist fills the room and rises rapidly upward.  The lake is
@@ -746,10 +717,10 @@ fed by a stream, which tumbles out of a hole in the wall about 10 feet
 overhead and splashes noisily into the water somewhere within the
 mist.  There is a passage going back toward the south.]],
   short = "You're at reservoir.",
-  deep = true }
+  tags = { "fluid", "deep" } }
 Room { "LOC_MAZEEND12",
   long = "Dead end",
-  deep = true }
+  tags = { "deep", "allalike" } }
 Room { "LOC_NE",
   long = [[You are at the northeast end of an immense room, even larger than the
 Giant Room.  It appears to be a repository for the "Adventure"
@@ -763,8 +734,7 @@ not disturb the dwarves!"  An immense mirror is hanging against one
 wall, and stretches to the other end of the room, where various other
 sundry objects can be glimpsed dimly in the distance.]],
   short = "You're at ne end.",
-  lit = true,
-  deep = true }
+  tags = { "deep", "lit" } }
 Room { "LOC_SW",
   long = [[You are at the southwest end of the repository.  To one side is a pit
 full of fierce green snakes.  On the other side is a row of small
@@ -775,54 +745,49 @@ vast mirror stretches off to the northeast.  At your feet is a large
 steel grate, next to which is a sign that reads, "Treasure Vault.
 Keys in main office."]],
   short = "You're at sw end.",
-  lit = true,
-  deep = true }
+  tags = { "deep", "lit" } }
 Room { "LOC_SWCHASM",
   long = [[You are on one side of a large, deep chasm.  A heavy white mist rising
 up from below obscures all view of the far side.  A sw path leads away
 from the chasm into a winding corridor.]],
   short = "You're on sw side of chasm.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_WINDING",
   long = [[You are in a long winding corridor sloping out of sight in both
 directions.]],
   short = "You're in sloping corridor.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SECRET4",
   long = [[You are in a secret canyon which exits to the north and east.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SECRET5",
   long = [[You are in a secret canyon which exits to the north and east.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_SECRET6",
   long = [[You are in a secret canyon which exits to the north and east.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_NECHASM",
   long = [[You are on the far side of the chasm.  A ne path leads away from the
 chasm on this side.]],
   short = "You're on ne side of chasm.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_CORRIDOR",
   long = [[You're in a long east/west corridor.  A faint rumbling noise can be
 heard in the distance.]],
   short = "You're in corridor.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_FORK",
   long = [[The path forks here.  The left fork leads northeast.  A dull rumbling
 seems to get louder in that direction.  The right fork leads southeast
 down a gentle slope.  The main corridor enters from the west.]],
   short = "You're at fork in path.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_WARMWALLS",
   long = [[The walls are quite warm here.  From the north can be heard a steady
 roar, so loud that the entire cave seems to be trembling.  Another
 passage leads south, and a low crawl goes east.]],
   short = "You're at junction with warm walls.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_BREATHTAKING",
   long = [[You are on the edge of a breath-taking view.  Far below you is an
 active volcano, from which great gouts of molten lava come surging
@@ -844,243 +809,208 @@ ominously.  The far right wall is aflame with an incandescence of its
 own, which lends an additional infernal splendor to the already
 hellish scene.  A dark, foreboding passage exits to the south.]],
   short = "You're at breath-taking view.",
-  lit = true,
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "lit", "deep" } }
 Room { "LOC_BOULDERS2",
   long = [[You are in a small chamber filled with large boulders.  The walls are
 very warm, causing the air in the room to be almost stifling from the
 heat.  The only exit is a crawl heading west, through which is coming
 a low rumbling.]],
   short = "You're in Chamber of Boulders.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_LIMESTONE",
   long = [[You are walking along a gently sloping north/south passage lined with
 oddly shaped limestone formations.]],
   short = "You're in limestone passage.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_BARRENFRONT",
   long = [[You are standing at the entrance to a large, barren room.  A notice
 above the entrance reads:  "Caution!  Bear in room!"]],
   short = "You're in front of Barren Room.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_BARRENROOM",
   long = [[You are inside a barren room.  The center of the room is completely
 empty except for some dust.  Marks in the dust lead away toward the
 far end of the room.  The only exit is the way you came in.]],
   short = "You're in Barren Room.",
-  deep = true,
-  noarrr = true }
+  tags = { "noarrr", "deep" } }
 Room { "LOC_DIFFERENT3",
   long = [[You are in a maze of twisting little passages, all different.]],
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT4",
   long = "You are in a little maze of twisty passages, all different.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT5",
   long = [[You are in a twisting maze of little passages, all different.]],
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT6",
   long = [[You are in a twisting little maze of passages, all different.]],
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT7",
   long = "You are in a twisty little maze of passages, all different.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT8",
   long = "You are in a twisty maze of little passages, all different.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT9",
   long = "You are in a little twisty maze of passages, all different.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT10",
   long = [[You are in a maze of little twisting passages, all different.]],
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DIFFERENT11",
   long = "You are in a maze of little twisty passages, all different.",
-  deep = true,
-  noback = true }
+  tags = { "deep", "noback", "alldifferent" } }
 Room { "LOC_DEADEND13",
   long = "Dead end",
-  deep = true }
+  tags = { "deep", "alldifferent" } }
 Room { "LOC_ROUGHHEWN",
   long = "You are in a long, rough-hewn, north/south corridor.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_BADDIRECTION",
   long = "There is no way to go that direction.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_LARGE",
   long = [[You are in a large chamber with passages to the west and north.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_STOREROOM",
   long = [[You are in the ogre's storeroom.  The only exit is to the south.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_FOREST1",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST2",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST3",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST4",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST5",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST6",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST7",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST8",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST9",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST10",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST11",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST12",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST13",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST14",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST15",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST16",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST17",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST18",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST19",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST20",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST21",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_FOREST22",
   long = "You are wandering aimlessly through the forest.",
-  lit = true,
-  noback = true }
+  tags = { "forest", "noback", "lit" } }
 Room { "LOC_LEDGE",
   long = [[You are on a small ledge on one face of a sheer cliff.  There are no
 paths away from the ledge.  Across the chasm is a small clearing
 surrounded by forest.]],
   short = "You're on ledge.",
-  lit = true }
+  tags = { "above", "lit" } }
 Room { "LOC_RESBOTTOM",
   long = [[You are walking across the bottom of the reservoir.  Walls of water
 rear up on either side.  The roar of the water cascading past is
 nearly deafening, and the mist is so thick you can barely see.]],
   short = "You're at bottom of reservoir.",
-  deep = true }
+  tags = { "fluid", "deep" } }
 Room { "LOC_RESNORTH",
   long = [[You are at the northern edge of the reservoir.  A northwest passage
 leads sharply up from here.]],
   short = "You're north of reservoir.",
-  deep = true }
+  tags = { "fluid", "deep" } }
 Room { "LOC_TREACHEROUS",
   long = [[You are scrambling along a treacherously steep, rocky passage.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_STEEP",
   long = [[You are on a very steep incline, which widens at it goes upward.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CLIFFBASE",
   long = [[You are at the base of a nearly vertical cliff.  There are some
 slim footholds which would enable you to climb up, but it looks
 extremely dangerous.  Here at the base of the cliff lie the remains
 of several earlier adventurers who apparently failed to make it.]],
   short = "You're at base of cliff.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CLIFFACE",
   long = "You are climbing along a nearly vertical cliff.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_FOOTSLIP",
   long = [[Just as you reach the top, your foot slips on a loose rock and you
 tumble several hundred feet to join the other unlucky adventurers.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CLIFFTOP",
   long = [[Just as you reach the top, your foot slips on a loose rock and you
 make one last desperate grab.  Your luck holds, as does your grip.
 With an enormous heave, you lift yourself to the ledge above.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_CLIFFLEDGE",
   long = [[You are on a small ledge at the top of a nearly vertical cliff.
 There is a low crawl leading off to the northeast.]],
   short = "You're at top of cliff.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_REACHDEAD",
   long = "You have reached a dead end.",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_GRUESOME",
   long = [[There is now one more gruesome aspect to the spectacular vista.]],
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_FOOF1",
   long = ">>Foof!<<" }
 Room { "LOC_FOOF2",
-  long = ">>Foof!<<" }
+  long = ">>Foof!<<",
+  tags = { "above" } }
 Room { "LOC_FOOF3",
   long = ">>Foof!<<",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_FOOF4",
-  long = ">>Foof!<<" }
+  long = ">>Foof!<<",
+  tags = { "above" } }
 Room { "LOC_FOOF5",
   long = ">>Foof!<<",
-  deep = true }
+  tags = { "deep" } }
 Room { "LOC_FOOF6",
   long = ">>Foof!<<",
-  deep = true }
+  tags = { "deep" } }
 
 -- ---- objects (no 'at': starts nowhere) ----
 Object { "OBJ_KEYS",
@@ -1375,36 +1305,36 @@ Object { "OBJ_SIGN",
 Object { "OBJ_NUGGET",
   words = { "gold", "nugget" },
   at = LOC_NUGGET,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There is a large sparkling nugget of gold here!" }
 Object { "OBJ_51",
   words = { "diamonds" },
   at = LOC_WESTBANK,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There are diamonds here!" }
 Object { "OBJ_52",
   words = { "silver", "bars" },
   at = LOC_FLOORHOLE,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There are bars of silver here!" }
 Object { "OBJ_53",
   words = { "jewel" },
   at = LOC_SOUTHSIDE,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There is precious jewelry here!" }
 Object { "OBJ_COINS",
   words = { "coins" },
   at = LOC_WESTSIDE,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There are many coins here!" }
 Object { "OBJ_CHEST",
   words = { "chest", "box", "treasure" },
-  treasure = true,
+  tags = { "treasure" },
   desc = "The pirate's treasure chest is here!" }
 Object { "OBJ_EGGS",
   words = { "eggs", "egg", "nest" },
   at = LOC_GIANTROOM,
-  treasure = true,
+  tags = { "treasure" },
   states = {
     { "EGGS_HERE", desc = "There is a large nest here, full of golden eggs!" },
     { "EGGS_VANISHED", desc = "The nest of golden eggs has vanished!" },
@@ -1413,12 +1343,12 @@ Object { "OBJ_EGGS",
 Object { "OBJ_TRIDENT",
   words = { "trident" },
   at = LOC_WATERFALL,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There is a jewel-encrusted trident here!" }
 Object { "OBJ_VASE",
   words = { "vase", "ming", "shard", "pottery" },
   at = LOC_ORIENTAL,
-  treasure = true,
+  tags = { "treasure" },
   states = {
     { "VASE_WHOLE", desc = "There is a delicate, precious, ming vase here!", change = "The vase is now resting, delicately, on a velvet pillow." },
     { "VASE_DROPPED", desc = "The floor is littered with worthless shards of pottery.", change = "The ming vase drops with a delicate crash." },
@@ -1427,22 +1357,22 @@ Object { "OBJ_VASE",
 Object { "OBJ_EMERALD",
   words = { "emerald" },
   at = LOC_PLOVER,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There is an emerald here the size of a plover's egg!" }
 Object { "OBJ_PYRAMID",
   words = { "platinum", "pyramid" },
   at = LOC_DARKROOM,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There is a platinum pyramid here, 8 inches on a side!" }
 Object { "OBJ_PEARL",
   words = { "pearl" },
-  treasure = true,
+  tags = { "treasure" },
   desc = "Off to one side lies a glistening pearl!" }
 Object { "OBJ_RUG",
   words = { "rug", "persian" },
   at = LOC_SECRET4,
   immovable = true,
-  treasure = true,
+  tags = { "treasure" },
   states = {
     { "RUG_FLOOR", desc = "There is a Persian rug spread out on the floor!" },
     { "RUG_DRAGON", desc = "The dragon is sprawled out on a Persian rug!!" },
@@ -1451,13 +1381,13 @@ Object { "OBJ_RUG",
 Object { "OBJ_63",
   words = { "spices" },
   at = LOC_BOULDERS2,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There are rare spices here!" }
 Object { "OBJ_CHAIN",
   words = { "chain" },
   at = LOC_BARRENROOM,
   immovable = true,
-  treasure = true,
+  tags = { "treasure" },
   states = {
     { "CHAIN_HEAP", desc = "There is a golden chain lying in a heap on the floor!" },
     { "CHAINING_BEAR", desc = "The bear is locked to the wall with a golden chain!" },
@@ -1466,15 +1396,15 @@ Object { "OBJ_CHAIN",
 Object { "OBJ_RUBY",
   words = { "ruby" },
   at = LOC_STOREROOM,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There is an enormous ruby here!" }
 Object { "OBJ_JADE",
   words = { "jade", "necklace" },
-  treasure = true,
+  tags = { "treasure" },
   desc = "A precious jade necklace has been dropped here!" }
 Object { "OBJ_AMBER",
   words = { "amber", "gemstone" },
-  treasure = true,
+  tags = { "treasure" },
   states = {
     { "AMBER_IN_URN", desc = "There is a rare amber gemstone here!" },
     { "AMBER_IN_ROCK", desc = [[There is an amber gemstone resting in a small cavity in the rock!]] },
@@ -1482,12 +1412,12 @@ Object { "OBJ_AMBER",
 Object { "OBJ_SAPPH",
   words = { "sapphire" },
   at = LOC_LEDGE,
-  treasure = true,
+  tags = { "treasure" },
   desc = "A brilliant blue star sapphire is here!" }
 Object { "OBJ_69",
   words = { "ebony", "statuette" },
   at = LOC_REACHDEAD,
-  treasure = true,
+  tags = { "treasure" },
   desc = "There is a richly-carved ebony statuette here!" }
 
 -- ---- messages (what travel rules and scripts say) ----
@@ -2134,7 +2064,7 @@ Travel { LOC_LONGEAST,
 Travel { LOC_LONGWEST,
   { VERB_EAST, go = LOC_LONGEAST },
   { VERB_NORTH, go = LOC_CROSSOVER },
-  { VERB_SOUTH, go = LOC_DIFFERENT1, nodwarves = true },
+  { VERB_SOUTH, go = LOC_DIFFERENT1, tags = { "nodwarves" } },
 }
 Travel { LOC_CROSSOVER,
   { VERB_WEST, go = LOC_LONGEAST },

@@ -145,6 +145,27 @@ static int l_rewind(lua_State *s) {
     return 1;
 }
 
+/* room_has(room, "tag") / object_has(object, "tag"): the world file's
+ * tags (Tags in world.h). A name nothing has is a typo, so an error. */
+static int check_tag(lua_State *s, int i) {
+    const char *name = luaL_checkstring(s, i);
+    int tag = world_find_tag(world, name);
+    if (tag < 0) luaL_error(s, "no room, object or rule has the tag '%s'", name);
+    return tag;
+}
+
+static int l_room_has(lua_State *s) {
+    RoomId r = arg_room(s, 1);
+    luaL_argcheck(s, r >= 0, 1, "not a room");
+    lua_pushboolean(s, world_has_tag(world->rooms[r].tags, check_tag(s, 2)));
+    return 1;
+}
+
+static int l_object_has(lua_State *s) {
+    lua_pushboolean(s, world_has_tag(world->objects[arg_object(s, 1)].tags, check_tag(s, 2)));
+    return 1;
+}
+
 /* go_back(): "moved", "forgotten" or "no_route" (engine_go_back). */
 static int l_go_back(lua_State *s) {
     static const char *const names[] = { "moved", "forgotten", "no_route" };
@@ -260,6 +281,7 @@ static const luaL_Reg API[] = {
     { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery },
     { "carried", l_carried }, { "game_over", l_game_over }, { "rewind", l_rewind },
     { "go_back", l_go_back }, { "each_turn", l_each_turn },
+    { "room_has", l_room_has }, { "object_has", l_object_has },
     { NULL, NULL },
 };
 

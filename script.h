@@ -17,7 +17,8 @@
  *
  * What a script can do is a short, deliberate API onto the World -
  * say(), here(), carrying(), carried(), state()/set_state(), move(), travel(),
- * set_takeable()/set_scenery(), flags, game_over(), rewind(), go_back(),
+ * set_takeable()/set_scenery(), flags, room_has()/object_has() (tags),
+ * game_over(), rewind(), go_back(),
  * each_turn(fn),
  * on(verb, object, fn) to register an action, ask() to ask the player
  * a question and wait for the answer - and nothing else: no file, OS
