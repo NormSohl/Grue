@@ -66,6 +66,8 @@
   #menu input { width: 20px; height: 20px; accent-color: var(--lamp); }
   #start-over { display: block; width: calc(100% - 20px); margin: 6px 10px 4px; background: none;
     color: var(--dim); font-weight: 500; }
+  #menu a.feedback, #begin-wrap a { color: var(--dim); }
+  #menu a.feedback { display: block; padding-top: 8px; font-size: 15px; }
   #menu select { font: 15px -apple-system, system-ui, sans-serif; color: var(--fg);
     background: var(--bg); border: 1px solid var(--faint); border-radius: 8px; padding: 6px 8px; }
 
@@ -154,6 +156,7 @@
     <label>Lamp only <input type="checkbox" id="opt-lamp"></label>
     <label>Pocket mode <input type="checkbox" id="opt-pocket"></label>
     <button id="start-over" type="button">Start over</button>
+    <a class="feedback" href="mailto:feedback@sohl.com?subject=Feedback%3A%20Grue">Send feedback</a>
   </div>
 
   <div id="begin-wrap">
@@ -161,6 +164,7 @@
     <button id="begin" type="button">Begin</button>
     <button id="begin-pocket" type="button">Begin in pocket mode</button>
     <p>An audio adventure. Find a dark, quiet room. Speak after the chime.</p>
+    <p>Feedback: <a href="mailto:feedback@sohl.com?subject=Feedback%3A%20Grue">feedback@sohl.com</a></p>
   </div>
 
   <div id="stage" aria-hidden="true"><div id="lamp"></div></div>

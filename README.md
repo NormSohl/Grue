@@ -411,6 +411,10 @@ Page URL options, for testing on a device without a rebuild:
 the fp16 model on its GPU), `?log=1` (show the dialog), `?lamp=1` (lamp only), `?mic=0` (typing only) and `?mic=hold`
 (keep the mic open between turns instead of releasing it).
 
+## Feedback
+
+Questions, bug reports and ideas: **[feedback@sohl.com](mailto:feedback@sohl.com?subject=Feedback%3A%20Grue)**, or open an issue here.
+
 ## License
 
 BSD 2-Clause. See `LICENSE`. Free for anyone to use, modify, and
