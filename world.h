@@ -231,7 +231,7 @@ typedef struct {
      * of moving, as the original does - even one into a wall. */
     RoomId   previous_room;
     RoomId   previous_room2;
-    int      flags[64];
+    int      flags[96];
     int      turn_count;
     bool     game_over;
 } World;

@@ -65,8 +65,11 @@ FLAG_CLUE     = 16   -- took the oyster's clue
 FLAG_OBJ      = 17   -- the object of the last command, plus one (the bird hint)
 FLAG_HINT_ASKED = 18 -- a hint question was just asked
 FLAG_HINTS    = 32   -- 32-41: turns in each hint's rooms; 42-51: hints taken
-FLAG_KNIFE    = 26   -- content_hooks_adventure.c's: where a dwarf's knife fell
-FLAG_DEATHS, FLAG_LAST_SAFE, FLAG_DWARF_LEVEL = 28, 29, 30   -- content_hooks_adventure.c's
+FLAG_KNIFE    = 26   -- where a dwarf's knife last fell; -1 once they've vanished
+FLAG_DWARF_KILLS = 31   -- dwarves axed so far
+FLAG_DWARVES  = 64   -- 64-81: each dwarf's room, last room, and whether it's seen you
+FLAG_DEATHS, FLAG_LAST_SAFE = 28, 29   -- shared with content_hooks_adventure.c (the troll bridge)
+FLAG_DWARF_LEVEL = 30   -- 0 dormant, 1 armed, 2 just appeared, 3+ in full swing (the original's dflag)
 
 local GAMELIMIT, WARNTIME, FLASHTIME, PANICTIME, BATTERYLIFE = 330, 30, 50, 15, 2500
 local INVLIMIT, PIT_KILL_PROB = 7, 35
@@ -746,13 +749,18 @@ end
 verb(VERB_ATTACK, attack, {OBJ_DRAGON, OBJ_SNAKE, OBJ_BEAR, OBJ_TROLL, OBJ_OGRE})
 
 ------------------------------------------------------------------------
--- Throw. Throwing a treasure to the troll, and the axe at a dwarf, are
--- C (content_hooks_adventure.c, which runs first); the rest is here.
+-- Throw: a treasure to the troll, food to the bear, the axe at a dwarf
+-- (or the dragon, troll, ogre, bear); anything else is dropped.
 
 verb(VERB_THROW, function(obj, v)
   if obj == nil then return unknown() end
   if not carrying(obj) and not (obj == liquid() and carrying(OBJ_BOTTLE)) then
     return say(verb_reply(v))
+  end
+  if object_has(obj, "treasure") and at(OBJ_TROLL) then   -- the toll
+    move(obj, NOWHERE)
+    troll_away()
+    return say(MSG_TROLL_SATISFIED)
   end
   if obj == OBJ_FOOD and here(OBJ_BEAR) then return feed_bear() end
   if obj ~= OBJ_AXE then return discard(obj, VERB_DROP) end
@@ -761,6 +769,7 @@ verb(VERB_THROW, function(obj, v)
     move(OBJ_AXE, room())
     moved()
   end
+  if dwarf_here() then return axe_lands(axe_at_dwarf()) end
   if at(OBJ_DRAGON) and state(OBJ_DRAGON) == DRAGON_BARS then return axe_lands(MSG_DRAGON_SCALES) end
   if at(OBJ_TROLL) then return axe_lands(MSG_TROLL_RETURNS) end
   if at(OBJ_OGRE) then return axe_lands(MSG_OGRE_DODGE) end
@@ -1429,6 +1438,226 @@ before_prompt(function()
   end
   if flag(FLAG_HINT_ASKED) ~= 0 then return set_flag(FLAG_HINT_ASKED, 0) end
   check_hints()
+end)
+
+------------------------------------------------------------------------
+-- The dwarves and the pirate (open-adventure's dwarfmove and
+-- spotted_by_pirate). Five dwarves and the pirate, each a room, the room
+-- before, and whether it has seen you, kept in flags so they're saved.
+-- Dormant until you're deep in the cave; then, after each of your moves,
+-- each picks a way on from where it is (never straight back), and one
+-- that has seen you follows you and, if it was already there, throws a
+-- knife. The pirate instead steals your treasures and hides them with
+-- his chest. Every roll of the dice is the original's, in its order -
+-- make check would show a slip at once.
+
+local NDWARVES, PIRATE = 6, 6
+local DWARF_START = { LOC_KINGHALL, LOC_WESTBANK, LOC_Y2, LOC_ALIKE3, LOC_COMPLEX, LOC_MAZEEND12 }
+
+local function dwarf_flag(i, k) return FLAG_DWARVES + 3 * (i - 1) + k end
+local function dloc(i) return flag(dwarf_flag(i, 0)) end
+local function dold(i) return flag(dwarf_flag(i, 1)) end
+local function dseen(i) return flag(dwarf_flag(i, 2)) ~= 0 end
+local function set_dloc(i, r) set_flag(dwarf_flag(i, 0), r) end
+local function set_dold(i, r) set_flag(dwarf_flag(i, 1), r) end
+local function set_dseen(i, b) set_flag(dwarf_flag(i, 2), b and 1 or 0) end
+
+for i = 1, NDWARVES do      -- a new game (a restored one replaces these)
+  set_dloc(i, DWARF_START[i])
+  set_dold(i, DWARF_START[i])
+end
+
+-- The first dwarf (not the pirate) in your room, or nil - the original's
+-- atdwrf, which only counts once they're awake.
+function dwarf_here()
+  if flag(FLAG_DWARF_LEVEL) < 2 then return nil end
+  for i = 1, NDWARVES - 1 do if dloc(i) == room() then return i end end
+  return nil
+end
+
+function dwarves_here()
+  if flag(FLAG_DWARF_LEVEL) < 2 then return 0 end
+  local n = 0
+  for i = 1, NDWARVES - 1 do if dloc(i) == room() then n = n + 1 end end
+  return n
+end
+
+-- A dwarf who has seen you came from there, so won't let you past.
+function dwarf_blocks(to)
+  if to == room() or forced(room()) or room_has(room(), "noarrr") then return 0 end
+  for i = 1, NDWARVES - 1 do
+    if dold(i) == to and dseen(i) then return 1 end
+  end
+  return 0
+end
+
+-- The ogre's doing: the dwarves here flee to `to`.
+function scatter_dwarves(to)
+  local n = 0
+  for i = 1, NDWARVES - 1 do
+    if dloc(i) == room() then
+      set_dloc(i, to)
+      set_dseen(i, false)
+      n = n + 1
+    end
+  end
+  return n
+end
+
+-- The cave closing: all of them, pirate too, gone.
+function remove_dwarves()
+  for i = 1, NDWARVES do
+    set_dloc(i, LOC_NOWHERE)
+    set_dseen(i, false)
+  end
+end
+
+-- "throw axe" with a dwarf here: it may dodge; otherwise it dies.
+function axe_at_dwarf()
+  if random(NDWARVES + 1) < flag(FLAG_DWARF_LEVEL) then return MSG_DWARF_DODGES end
+  local i = dwarf_here()
+  set_dseen(i, false)
+  set_dloc(i, LOC_NOWHERE)
+  set_flag(FLAG_DWARF_KILLS, flag(FLAG_DWARF_KILLS) + 1)
+  return flag(FLAG_DWARF_KILLS) == 1 and MSG_DWARF_SMOKE or MSG_KILLED_DWARF
+end
+
+-- Where dwarf i goes next: any way on from its room to another deep,
+-- ordinary room it didn't just come from (the pirate shunning his
+-- forbidden rooms), else back where it came from.
+local function dwarf_way_on(i)
+  local ways = {}
+  for _, e in ipairs(exits(dloc(i))) do
+    local d = e.go
+    if d and room_has(d, "deep") and d ~= dold(i) and d ~= ways[#ways] and #ways < 19 and
+       d ~= dloc(i) and not forced(d) and not (i == PIRATE and room_has(d, "noarrr")) and
+       not e.tags.nodwarves then
+      ways[#ways + 1] = d
+    end
+  end
+  ways[#ways + 1] = dold(i)
+  local n = #ways
+  if n >= 2 then n = n - 1 end
+  return ways[1 + random(n)]
+end
+
+-- The pirate, once close: he grabs every treasure you carry (and any
+-- loose one here) and hides it with his chest in the maze. He leaves you
+-- alone once you've found the chest, spares the pyramid in its own room
+-- and the plover room, and shows himself if the chest is the only
+-- treasure you haven't found.
+local function pirate_spares(o)
+  return o == OBJ_PYRAMID and (room() == LOC_DARKROOM or room() == LOC_PLOVER)
+end
+
+local function pirate()
+  if room() == LOC_MAZEEND12 or seen(OBJ_CHEST) then return end
+  local snarfed, movechest, robplayer = 0, false, false
+  for o = 0, object_count() - 1 do
+    if object_has(o, "treasure") and not pirate_spares(o) then
+      if here(o) then snarfed = snarfed + 1 end
+      if carrying(o) then movechest, robplayer = true, true end
+    end
+  end
+  if tally() == 1 and snarfed == 0 and location(OBJ_CHEST) == NOWHERE and here(OBJ_LAMP) and
+     state(OBJ_LAMP) == LAMP_BRIGHT then
+    say(MSG_PIRATE_SPOTTED)
+    movechest = true
+  end
+  if movechest then
+    move(OBJ_CHEST, LOC_MAZEEND12)
+    move(OBJ_MESSAG, LOC_DEADEND13)
+    set_dloc(PIRATE, LOC_MAZEEND12)
+    set_dold(PIRATE, LOC_MAZEEND12)
+    set_dseen(PIRATE, false)
+  elseif dold(PIRATE) ~= dloc(PIRATE) and pct(20) then
+    say(MSG_PIRATE_RUSTLES)
+  end
+  if robplayer then
+    say(MSG_PIRATE_POUNCES)
+    for o = 0, object_count() - 1 do
+      if object_has(o, "treasure") and not pirate_spares(o) and
+         (carrying(o) or (location(o) == room() and takeable(o))) then
+        move(o, LOC_MAZEEND12)
+      end
+    end
+  end
+end
+
+-- After each move. Returns true if a knife got you.
+local function dwarves_move()
+  local here_ = room()
+  if here_ == LOC_NOWHERE or forced(here_) or room_has(here_, "noarrr") then return false end
+  local level = flag(FLAG_DWARF_LEVEL)
+  if level == 0 then
+    if room_has(here_, "deep") then set_flag(FLAG_DWARF_LEVEL, 1) end
+    return false
+  end
+  if level == 1 then            -- the first one shows himself
+    if not room_has(here_, "deep") or (pct(95) and (not room_has(here_, "noback") or pct(85))) then
+      return false
+    end
+    set_flag(FLAG_DWARF_LEVEL, 2)
+    for _ = 1, 2 do
+      local j = 1 + random(NDWARVES - 1)
+      if pct(50) then set_dloc(j, LOC_NOWHERE) end
+    end
+    for i = 1, NDWARVES - 1 do
+      if dloc(i) == here_ then set_dloc(i, LOC_NUGGET) end
+      set_dold(i, dloc(i))
+    end
+    say(MSG_DWARF_RAN)
+    move(OBJ_AXE, here_)
+    return false
+  end
+  local total, attack, stick = 0, 0, 0
+  for i = 1, NDWARVES do
+    if dloc(i) ~= LOC_NOWHERE then
+      local to = dwarf_way_on(i)
+      set_dold(i, dloc(i))
+      set_dloc(i, to)
+      local spotted = (dseen(i) and room_has(here_, "deep")) or dloc(i) == here_ or dold(i) == here_
+      set_dseen(i, spotted)
+      if spotted then
+        set_dloc(i, here_)
+        if i == PIRATE then
+          pirate()
+        else
+          total = total + 1
+          if dold(i) == here_ then          -- already here: it attacks
+            attack = attack + 1
+            if flag(FLAG_KNIFE) >= LOC_NOWHERE then set_flag(FLAG_KNIFE, here_) end
+            if random(1000) < 95 * (level - 2) then stick = stick + 1 end
+          end
+        end
+      end
+    end
+  end
+  if total == 0 then return false end
+  if total == 1 then say(MSG_DWARF_SINGLE) else sayf(MSG_DWARF_PACK, total) end
+  if attack == 0 then return false end
+  if level == 2 then set_flag(FLAG_DWARF_LEVEL, 3) end
+  if attack > 1 then
+    sayf(MSG_THROWN_KNIVES, attack)
+    if stick > 1 then sayf(MSG_MULTIPLE_HITS, stick)
+    else say(stick == 1 and MSG_ONE_HIT or MSG_NONE_HIT) end
+  else
+    say(MSG_KNIFE_THROWN)
+    say(stick > 0 and MSG_GETS_YOU or MSG_MISSES_YOU)
+  end
+  return stick > 0
+end
+
+-- After each move, as the original's do_move: the dwarves; then whether
+-- that, or the move itself (into LOC_NOWHERE - the falls), killed you;
+-- otherwise note this room as where your things would be left.
+after_move(function()
+  if dwarves_move() then
+    set_flag(FLAG_LAST_SAFE, room())
+    return die()
+  end
+  if room() == LOC_NOWHERE then return die() end
+  if not forced(room()) then set_flag(FLAG_LAST_SAFE, room()) end
 end)
 
 -- After each move (do_move): the easiest way to get killed is to fall

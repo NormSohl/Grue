@@ -64,10 +64,10 @@ decisions, don't just produce code silently.
   `content_hooks_adventure.c`), `SpecialHook` for a travel rule that
   branches into hand-written movement logic (`ACTION_SPECIAL` /
   `engine_register_special` in `engine.h`), or `TurnHook` for
-  something that acts on a fixed per-turn cadence regardless of the
-  player's verb (`engine_register_turn_hook`; the dwarves/pirate are
-  the only user so far) — keep these to genuine special cases, not a
-  dumping ground.
+  something that acts on its own each turn or each move
+  (`engine_register_turn_hook` / `engine_register_move_hook`; Adventure
+  now does all of that in its script instead) — keep these to genuine
+  special cases, not a dumping ground.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
   `io_suggest()` is the one addition: once per turn the engine hands
@@ -123,15 +123,10 @@ content_adventure_world.lua — the world as data (since 2026-11-29): every
 content_adventure.h       — GENERATED: LOC_/OBJ_/VERB_/MSG_ enums + state
                             labels for the C hooks; the world file checks
                             every id against these as it loads
-content_hooks_adventure.h/.c — the C part of Adventure's logic: the
-                            dwarves and pirate (move hooks, ports of the
-                            original's dwarfmove/spotted_by_pirate),
-                            death detection, plover passage, plover
-                            transport, troll bridge (SpecialHook), throwing
-                            the axe at a dwarf or a treasure to the troll,
-                            help (ActionHook); offers the script
-                            dwarves_here/dwarf_blocks/scatter_dwarves/
-                            remove_dwarves (script_register_function).
+content_hooks_adventure.h/.c — the C part of Adventure's logic, now
+                            small: the three special travel rules (plover
+                            passage, plover transport, troll bridge -
+                            SpecialHook) and help (ActionHook).
                             Never regenerated; freely references the
                             LOC_/OBJ_/VERB_/MSG_ ids and object-state
                             names content_adventure.h exposes.
@@ -179,7 +174,9 @@ script_world.h / .c       — the world-definition constructors (Verb, Room,
                             (and the web build, via dump_speech)
 content_adventure.lua     — Adventure's game logic in Lua: a port of
                             open-adventure's actions.c (every verb) and its
-                            main loop's darkness, lamp, closing, endgame,
+                            main loop: the dwarves and pirate (dwarfmove,
+                            spotted_by_pirate - they walk the map with
+                            exits()), darkness, lamp, closing, endgame,
                             scoring, hints; plus Grue's own death question,
                             "back" policy and forest hint
 content_adventure_names.lua — GENERATED with the world file by
@@ -211,9 +208,12 @@ content_adventure.lua - every verb, darkness and the pits, the lamp's
 batteries, the cave closing and the endgame (the repository, "blast"),
 scoring and ranks, the ten hints, fee fie foe foo, the reservoir, the
 rug, the urn and its gems, the bear and its chain, the clam and oyster,
-the vase, the vending machine, reading and listening; the dwarves, the
-pirate, the plover passage and the troll bridge are C
-(content_hooks_adventure.c). Fidelity needs the same dice: the engine
+the vase, the vending machine, reading and listening, and the dwarves
+and the pirate; only the plover passage and transport and the troll
+bridge (special travel rules) and "help" are C
+(content_hooks_adventure.c). Every character is scriptable: an Object
+with states, verb handlers, and after_move() for one that acts on its
+own; exits(room) lets a script walk the map, as the dwarves do. Fidelity needs the same dice: the engine
 uses open-adventure's LCG (engine_random, saved with the game), and
 everything random goes through it in the original's order; "seed N"
 sets it.
@@ -278,8 +278,9 @@ have. Try it and see how the accuracy/latency feels.
   original's reincarnation - the building, lamp off at the end of the
   road, the rest dropped where you died. While the cave is closing
   only going back is offered. From the second death on: "You are now
-  on your third life." World.flags 25-31 belong to the C hooks or are
-  shared with the script by number; 1-24 and 32+ are the script's.
+  on your third life." World.flags are the script's (content_adventure.
+  lua lists them; the dwarves are 64-81), except 29 (where you die),
+  shared with the C troll bridge by number.
 - Tags and replies (since 2026-11-30): the engine has no Adventure
   fields left. Rooms, objects and travel rules carry `Tags` - named
   bits the world file declares (`tags = { "deep", "noback" }`) and the

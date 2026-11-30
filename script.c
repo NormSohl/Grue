@@ -136,6 +136,34 @@ static int l_object_count(lua_State *s) {
     return 1;
 }
 
+/* exits(room): the room's travel rules, in order, one entry per verb as
+ * the engine keeps them: { verb = V, go = room | say = message |
+ * special = n, tags = { name = true, ... } } (no verb = forced). What a
+ * character needs to find its own way around - the dwarves. */
+static int l_exits(lua_State *s) {
+    RoomId r = arg_room(s, 1);
+    luaL_argcheck(s, r >= 0, 1, "not a room");
+    const Room *room = &world->rooms[r];
+    lua_createtable(s, room->n_exits, 0);
+    for (int i = 0; i < room->n_exits; i++) {
+        const Exit *e = &room->exits[i];
+        lua_createtable(s, 0, 3);
+        if (e->verb >= 0) { lua_pushinteger(s, e->verb); lua_setfield(s, -2, "verb"); }
+        if (e->action == ACTION_GOTO) lua_pushinteger(s, e->dest);
+        else lua_pushinteger(s, e->action == ACTION_SPEAK ? e->message : e->special);
+        lua_setfield(s, -2, e->action == ACTION_GOTO ? "go" : e->action == ACTION_SPEAK ? "say" : "special");
+        lua_newtable(s);
+        for (int t = 0; t < world->n_tags; t++) {
+            if (!world_has_tag(e->tags, t)) continue;
+            lua_pushboolean(s, 1);
+            lua_setfield(s, -2, world->tag_names[t]);
+        }
+        lua_setfield(s, -2, "tags");
+        lua_rawseti(s, -2, i + 1);
+    }
+    return 1;
+}
+
 /* previous_rooms(): where you were before the last move, and the one
  * before that (World.previous_room/previous_room2; -1 if none). */
 static int l_previous_rooms(lua_State *s) {
@@ -483,7 +511,7 @@ static const luaL_Reg API[] = {
     { "room_has", l_room_has }, { "object_has", l_object_has },
     { "also_at", l_also_at }, { "set_also_at", l_set_also_at }, { "seen", l_seen },
     { "set_seen", l_set_seen }, { "title", l_title }, { "object_count", l_object_count },
-    { "turns", l_turns }, { "previous_rooms", l_previous_rooms }, { "pct", l_pct }, { "random", l_random }, { "forced", l_forced }, { "verb_reply", l_verb_reply },
+    { "turns", l_turns }, { "previous_rooms", l_previous_rooms }, { "exits", l_exits }, { "pct", l_pct }, { "random", l_random }, { "forced", l_forced }, { "verb_reply", l_verb_reply },
     { "look", l_look }, { "noun", l_noun }, { "verb_word", l_verb_word },
     { "moved", l_moved }, { "expect_object", l_expect_object }, { "redescribe", l_redescribe },
     { "full_description", l_full_description }, { "set_brevity", l_set_brevity },
