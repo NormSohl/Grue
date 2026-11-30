@@ -74,8 +74,10 @@ bridge. The maze needed no hook at all - it's ordinary rooms with
 deliberately similar descriptions. That file's header comment lists
 the deliberate simplifications. Death is the original's reincarnation
 ("Do you want me to try to reincarnate you?", in `content_adventure.lua`)
-with unlimited lives; from the second death on you're told which
-life you're on.
+with unlimited lives, plus a second question: "Shall I put you back
+where you were, just before it happened?" (yes rewinds to that turn's
+autosave; no is the original - back at the building, your things left
+behind). From the second death on you're told which life you're on.
 
 Not yet ported: hints, scoring classes, turn-count thresholds, object `sounds`/`texts` flavor text, and the endgame.
 

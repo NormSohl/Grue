@@ -13,7 +13,8 @@
 --   state(o) / set_state(o, n) / state_line(o, n)
 --   move(o, room | INVENTORY | NOWHERE) / travel(room)
 --   set_takeable(o, b) / set_scenery(o, b) / flag(i) / set_flag(i, v)
---   carried() (list of objects held) / game_over()
+--   carried() (list of objects held) / game_over() / rewind() (to this
+--   turn's start: the autosave)
 --   on(verb | {verbs}, object | nil, fn(verb, object))
 --   spoken "text" (a line kept in a table: pre-rendered like say's)
 -- fn returning false means "not mine": the engine carries on as if no
@@ -238,11 +239,14 @@ end)
 -- hits, the bridge gives way under the bear, or a fall lands you in
 -- LOC_NOWHERE (content_hooks_adventure.c).
 --
--- As in the original (open-adventure's croak()): asked whether to try
--- reincarnating you, "yes" brings you back in the building, with the
--- lamp off and left at the end of the road where it can be found, the
--- bottle emptied, and everything else you carried dropped where you
--- last stood. "no" ends the game.
+-- Asked whether to try reincarnating you (the original's words), "no"
+-- ends the game. "Yes" asks one more thing: whether to put you back
+-- just before it happened - the turn's autosave, everything as it was
+-- (Norm's idea, 2026-11-30: walking back by ear takes minutes). If not,
+-- it's the original's reincarnation (open-adventure's croak()): back in
+-- the building, the lamp off and left at the end of the road where it
+-- can be found, the bottle emptied, everything else dropped where you
+-- last stood.
 --
 -- Unlike the original, lives are unlimited (it allowed three; Norm's
 -- call, 2026-11-30): the second question, "You clumsy oaf, you've done
@@ -283,16 +287,29 @@ local function reincarnate()
   travel(LOC_BUILDING)
 end
 
+-- Ask until the answer is yes or no; true for yes.
+local function yes_or_no(question)
+  local answer = ask(question)
+  while not (answer:match("^%s*y") or answer:match("^%s*n")) do
+    answer = ask("Please answer yes or no.")
+  end
+  return answer:match("^%s*y") ~= nil
+end
+
 function die()
   local deaths = flag(FLAG_DEATHS) + 1
   set_flag(FLAG_DEATHS, deaths)
   local first = deaths == 1
-  local answer = ask(first and MSG_DEATH_1_QUERY or MSG_DEATH_2_QUERY)
-  while not (answer:match("^%s*y") or answer:match("^%s*n")) do
-    answer = ask("Please answer yes or no.")
+  if not yes_or_no(first and MSG_DEATH_1_QUERY or MSG_DEATH_2_QUERY) then
+    return game_over()
   end
-  if answer:match("^%s*n") then return game_over() end
+  local back = yes_or_no("Shall I put you back where you were, just before it happened?")
   say(first and MSG_DEATH_1_YES or MSG_DEATH_2_YES)
-  reincarnate()
+  if back and rewind() then
+    set_flag(FLAG_DEATHS, deaths)   -- the rewind took the count back too
+    travel(room())
+  else
+    reincarnate()
+  end
   if deaths >= 2 then say(life_line(deaths + 1)) end
 end

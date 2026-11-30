@@ -344,9 +344,17 @@ static void offer_suggestions(World *w) {
  * phone, a call) loses at most the command being spoken. Not while a
  * script waits on an answer: a paused coroutine can't be saved, so the
  * save from the turn before stands. */
+static char last_save[32768];
+static bool have_save = false;
+
 static void autosave(World *w) {
-    static char buf[32768];
-    if (!script_waiting() && engine_save(w, buf, sizeof buf)) io_save_state(buf);
+    if (script_waiting()) return;
+    have_save = engine_save(w, last_save, sizeof last_save);
+    if (have_save) io_save_state(last_save);
+}
+
+bool engine_rewind(World *w) {
+    return have_save && engine_restore(w, last_save);
 }
 
 bool engine_turn(World *w) {

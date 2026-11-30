@@ -259,10 +259,13 @@ have. Try it and see how the accuracy/latency feels.
   bear on the bridge, or arriving in LOC_NOWHERE (where the falls'
   travel rules lead - previously a silent void you could never leave).
   It asks the original's obituary question (ask(), so a reload while
-  it's pending returns you to before the fatal move); "yes" puts you
-  in the building, lamp off at the end of the road, bottle emptied,
-  the rest dropped in the last ordinary room (FLAG_LAST_SAFE); "no"
-  ends the game. From the second death on: "You are now on your
+  it's pending returns you to before the fatal move); "no" ends the
+  game. "Yes" then asks "Shall I put you back where you were, just
+  before it happened?": yes rewinds to the turn's autosave
+  (engine_rewind, kept in memory; the death count survives it); no is
+  the original's reincarnation - the building, lamp off at the end of
+  the road, bottle emptied, the rest dropped in the last ordinary room
+  (FLAG_LAST_SAFE). From the second death on: "You are now on your
   third life." Flags 28/29 are shared by number between the C hooks
   and the script.
 - The pirate's robbery skips the tally-based "force the chest

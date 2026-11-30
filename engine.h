@@ -68,4 +68,9 @@ void engine_register_saved(const char *name, void *data, size_t size);
 bool engine_save(const World *w, char *buf, size_t cap);
 bool engine_restore(World *w, const char *text);
 
+/* Put the World back as it was at the start of this turn (the latest
+ * autosave, kept in memory) - "restore in place" after a death. False
+ * if there's nothing to go back to. */
+bool engine_rewind(World *w);
+
 #endif /* ENGINE_H */

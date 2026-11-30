@@ -17,7 +17,7 @@
  *
  * What a script can do is a short, deliberate API onto the World -
  * say(), here(), carrying(), carried(), state()/set_state(), move(), travel(),
- * set_takeable()/set_scenery(), flags, game_over(),
+ * set_takeable()/set_scenery(), flags, game_over(), rewind(),
  * on(verb, object, fn) to register an action, ask() to ask the player
  * a question and wait for the answer - and nothing else: no file, OS
  * or module access (see script.c for which Lua libraries are opened).

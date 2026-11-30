@@ -133,6 +133,13 @@ static int l_carried(lua_State *s) {
     return 1;
 }
 
+/* rewind(): back to the start of this turn (engine_rewind). True if it
+ * did; the room isn't described - travel(room()) does that. */
+static int l_rewind(lua_State *s) {
+    lua_pushboolean(s, engine_rewind(world));
+    return 1;
+}
+
 /* game_over(): the game ends after this turn (and its save is cleared). */
 static int l_game_over(lua_State *s) {
     (void)s;
@@ -214,7 +221,8 @@ static const luaL_Reg API[] = {
     { "set_state", l_set_state }, { "state_line", l_state_line }, { "room", l_room },
     { "flag", l_flag }, { "set_flag", l_set_flag }, { "on", l_on }, { "travel", l_travel },
     { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery },
-    { "carried", l_carried }, { "game_over", l_game_over }, { NULL, NULL },
+    { "carried", l_carried }, { "game_over", l_game_over }, { "rewind", l_rewind },
+    { NULL, NULL },
 };
 
 /* Only these libraries: no io, os, package or debug, so a script can't
