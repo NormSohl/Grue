@@ -5,10 +5,11 @@ instead of typing. Same underlying "source file" content model as
 classic interactive fiction, modern local voice I/O on top.
 
 - Fully offline, no paid services, no cloud APIs.
-- Written in C, compiled, no runtime interpreter.
+- Written in C, compiled; a game's logic is Lua, embedded and
+  compiled into the same binary.
 - Engine and content are separate: the engine knows nothing about
-  any specific game, `content.c` builds one game's rooms/objects/
-  verbs from data.
+  any specific game; a game is a world file (rooms, objects, verbs as
+  data) and a script.
 - Initial content target: a port of *Colossal Cave Adventure*, via
   Eric S. Raymond's [open-adventure](https://gitlab.com/esr/open-adventure)
   (BSD-2-Clause, used with the original authors' blessing).
@@ -19,9 +20,7 @@ The engine now loads a full mechanical port of open-adventure's world
 data (185 locations, 69 objects, all motion/action vocabulary) — see
 `content_adventure_world.lua` (the world as a data file - rooms,
 objects, exits; generated, see `tools/port_adventure.py`) and "Adventure content port" below for
-what is and isn't covered yet. The original 4-room hand-written
-sample world is still in `content.c` for reference but isn't wired
-into `main` by default.
+what is and isn't covered yet.
 
 Speech is real in both directions: `./advent` speaks its narration
 aloud through Piper, and listens for your spoken commands through the
@@ -34,8 +33,7 @@ model isn't set up.
 `tools/port_adventure.py` reads `third_party/open-adventure/adventure.yaml`
 (vendored from [open-adventure](https://gitlab.com/esr/open-adventure),
 BSD-2-Clause) and generates `content_adventure_world.lua` (the world),
-`content_adventure_names.lua` and `content_adventure.h` (the same ids
-for Lua and C). Re-run it if that YAML is ever updated; its output is
+`content_adventure_names.lua` (the same ids for the scripts). Re-run it if that YAML is ever updated; its output is
 checked in (in practice: don't hand-edit, regenerate instead).
 
 The world file is plain Lua table constructors, loaded at startup by
@@ -57,11 +55,11 @@ Travel { LOC_START,
 
 A rule's condition is one of `pct = 35`, `carry = OBJ_X`, `with = OBJ_X`,
 `unless = { OBJ_X, STATE }`; its action one of `go = LOC_X`,
-`say = MSG_X`, `special = n` (a C SpecialHook). A rule with no verbs
+`say = MSG_X`, `special = n` (the script's `special(n, fn)`). A rule with no verbs
 fires whatever is said, and makes the room forced.
 
 `tags` (on a Room, an Object or a rule) are words the engine stores but
-doesn't interpret: Adventure's hooks and scripts give them meaning
+doesn't interpret: Adventure's scripts give them meaning
 ("deep": dwarves roam here; "treasure": the pirate steals it;
 "nodwarves": a rule dwarves never take). A different game uses its own.
 The engine's own replies can be reworded too: `Reply { "taken", "OK." }`
@@ -77,8 +75,9 @@ The game's logic is a port of open-adventure's own C: its actions.c
 (what every verb does) and the parts of its main loop that act on their
 own - darkness and the pits, the lamp's batteries, the cave closing and
 the endgame, scoring and ranks, the ten hints - in
-`content_adventure.lua`, and the dwarves, the pirate, the plover
-passages and the troll bridge in `content_hooks_adventure.c`. The
+`content_adventure.lua`, along with the dwarves, the pirate, the plover
+passages and the troll bridge; the spoken introduction and help are
+`content_adventure_intro.lua`. None of the game is C. The
 engine rolls the original's dice (its LCG) in the original's order and
 follows its turn structure, so the game plays exactly as the original
 does: `make check` replays open-adventure's own seeded test games and

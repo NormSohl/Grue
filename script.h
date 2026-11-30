@@ -5,21 +5,21 @@
 #include "world.h"
 
 /* ---------------------------------------------------------------
- * Scripted actions: game logic written in Lua instead of C hooks.
+ * Game logic, in Lua: the only way a game's logic is written.
  *
  * Why: most puzzles are "when the player does VERB to OBJECT here,
- * check a few things, change some state, say something". Writing each
- * as a C ActionHook works, but it puts game content in compiled code
- * and keeps the engine from being authored by anyone but a C
- * programmer. Lua (vendored, third_party/lua) is the standard small
- * language for exactly this; it's plain C, so it builds for the native,
- * web and (future) iOS targets alike.
+ * check a few things, change some state, say something". In C that
+ * puts game content in compiled code and keeps the engine from being
+ * authored by anyone but a C programmer. Lua (vendored, third_party/
+ * lua) is the standard small language for exactly this; it's plain C,
+ * so it builds for the native, web and (future) iOS targets alike, and
+ * the scripts are compiled into the binary.
  *
  * What a script can do is a short, deliberate API onto the World -
  * say(), here(), carrying(), carried(), state()/set_state(), move(), travel(),
  * set_takeable()/set_scenery(), flags, room_has()/object_has() (tags),
  * game_over(), rewind(), go_back(),
- * each_turn(fn),
+ * each_turn(fn), special(n, fn) for a travel rule written `special = n`,
  * on(verb, object, fn) to register an action, ask() to ask the player
  * a question and wait for the answer - and nothing else: no file, OS
  * or module access (see script.c for which Lua libraries are opened).
@@ -43,15 +43,9 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
 bool script_try_action(World *w, VerbId verb, ObjectId obj,
                        const char *verb_word, const char *noun_word);
 
-/* Functions C content offers to scripts: fn(world, arg) -> int, called
- * from Lua as name(arg). For state a C hook keeps to itself (the
- * dwarves). Call after script_init. */
-typedef int (*ScriptFn)(World *w, int arg);
-void script_register_function(const char *name, ScriptFn fn);
-
 /* Run the script's global function fn (no arguments) the way actions
- * run, so it may ask() too: how C content hands an event to a script
- * (death, in Adventure). False if no such function. */
+ * run, so it may ask() too: how main.c starts a game (new_game, intro,
+ * welcome_back). False if no such function. */
 bool script_call(World *w, const char *fn);
 
 /* A script asked the player something (ask()) and is waiting: the next

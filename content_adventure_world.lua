@@ -5,8 +5,8 @@
 -- constructor takes.)
 --
 -- Ids are numbered in order of definition. Each name is checked
--- against content_adventure_names.lua (= content_adventure.h), so
--- the C hooks, the Lua actions and this file always agree.
+-- against content_adventure_names.lua, so the Lua actions and
+-- this file always agree.
 
 -- ---- verbs: motions first, then actions (with a default reply) ----
 Verb { "VERB_ROAD", words = { "road", "hill" }, motion = true }

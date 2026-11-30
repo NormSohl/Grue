@@ -556,6 +556,8 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
     lua_setfield(L, LUA_REGISTRYINDEX, "grue_after_move");
     lua_newtable(L);
     lua_setfield(L, LUA_REGISTRYINDEX, "grue_before_prompt");
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, "grue_specials");
     engine_set_script_hooks(script_turn, script_after_move, script_before_prompt);
     lua_pushinteger(L, INVENTORY); lua_setglobal(L, "INVENTORY");
     lua_pushinteger(L, NOWHERE);   lua_setglobal(L, "NOWHERE");
@@ -676,8 +678,9 @@ const ScriptAction *script_actions(int *count) {
  *   stay, nil for no change. on_no_exit(fn(verb)): a way of moving with
  *   no exit here; true if it answered. on_reword(fn(word1, word2)): a
  *   command with no verb; returns the command meant, as text, or nil.
+ *   special(code, fn): see below.
  *   One of each (the last set wins);
- *   see the matching C hooks in engine.h. */
+ *   see the matching hook types in engine.h. */
 static int describe_ref = LUA_NOREF, move_ref = LUA_NOREF, no_exit_ref = LUA_NOREF,
            reword_ref = LUA_NOREF, object_text_ref = LUA_NOREF;
 
@@ -770,8 +773,38 @@ static int l_on_object_text(lua_State *s) {
     return set_hook(s, &object_text_ref);
 }
 
+/* special(code, fn): a travel rule the world file writes as
+ * `special = code` runs fn() (the plover passage, a troll's bridge) -
+ * movement too particular for the exit conditions. It runs as a
+ * coroutine, as actions do, so it may ask() (or die, which asks).
+ * `return false` means it had nothing to do: "Nothing happens." */
+static bool lua_special_hook(World *w, int code) {
+    world = w;
+    lua_getfield(L, LUA_REGISTRYINDEX, "grue_specials");
+    lua_rawgeti(L, -1, code);
+    if (!lua_isfunction(L, -1)) { lua_pop(L, 2); return false; }
+    lua_State *co = lua_newthread(L);
+    lua_pushvalue(L, -2);
+    lua_xmove(L, co, 1);
+    bool handled = run(co, 0);
+    lua_pop(L, 3);                      /* thread, function, specials table */
+    return handled;
+}
+
+static int l_special(lua_State *s) {
+    lua_Integer code = luaL_checkinteger(s, 1);
+    luaL_checktype(s, 2, LUA_TFUNCTION);
+    lua_getfield(s, LUA_REGISTRYINDEX, "grue_specials");
+    lua_pushvalue(s, 2);
+    lua_rawseti(s, -2, code);           /* the last set wins */
+    lua_pop(s, 1);
+    engine_set_special_hook(lua_special_hook);
+    return 0;
+}
+
 static void script_open_hooks(lua_State *s) {
     static const luaL_Reg HOOKS[] = {
+        { "special", l_special },
         { "on_describe", l_on_describe }, { "on_move", l_on_move },
         { "on_no_exit", l_on_no_exit }, { "on_reword", l_on_reword },
         { "on_object_text", l_on_object_text }, { NULL, NULL },
@@ -779,23 +812,4 @@ static void script_open_hooks(lua_State *s) {
     lua_pushglobaltable(s);
     luaL_setfuncs(s, HOOKS, 0);
     lua_pop(s, 1);
-}
-
-/* ---- functions C content offers to scripts (script.h) ---- */
-#define MAX_SCRIPT_FNS 16
-static ScriptFn script_fns[MAX_SCRIPT_FNS];
-static int n_script_fns = 0;
-
-static int call_registered(lua_State *s) {
-    ScriptFn fn = script_fns[lua_tointeger(s, lua_upvalueindex(1))];
-    lua_pushinteger(s, fn(world, (int)luaL_optinteger(s, 1, 0)));
-    return 1;
-}
-
-void script_register_function(const char *name, ScriptFn fn) {
-    if (!L || n_script_fns >= MAX_SCRIPT_FNS) return;
-    script_fns[n_script_fns] = fn;
-    lua_pushinteger(L, n_script_fns++);
-    lua_pushcclosure(L, call_registered, 1);
-    lua_setglobal(L, name);
 }

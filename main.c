@@ -3,9 +3,6 @@
 #include <time.h>
 #include "world.h"
 #include "engine.h"
-#include "content.h"
-#include "content_hooks_adventure.h"
-#include "content_intro_adventure.h"
 #include "content_scripts.h"
 #include "script.h"
 #include "io.h"
@@ -14,13 +11,15 @@ int main(void) {
     World w;
     io_init();
     engine_init(&w);
-    /* The world is data (content_adventure_world.lua): loading the
-     * scripts builds it, then the C hooks attach to it. */
+    /* The game is its scripts, compiled in (Makefile's SCRIPTS): loading
+     * them builds the world (content_adventure_world.lua) and attaches
+     * its logic. main.c knows no more of the game than the names of the
+     * script functions it calls - new_game, intro, welcome_back - each
+     * optional. */
     if (!script_init(&w, content_script_names, content_scripts, content_script_count)) {
         fprintf(stderr, "advent: the game's scripts failed to load (see above)\n");
         return 1;
     }
-    register_adventure_hooks(&w);
     /* The dice, seeded from the clock (the "seed" command resets them, as
      * in the original); then the content sets up what a new game rolls
      * for - the reservoir's magic word. */
@@ -32,10 +31,10 @@ int main(void) {
      * welcome instead of the whole introduction. */
     static char saved[32768];
     if (io_load_state(saved, sizeof saved) && engine_restore(&w, saved)) {
-        adventure_welcome_back();
+        script_call(&w, "welcome_back");
         w.rooms[w.current_room].visits = 0; /* the full description, not "You're in..." */
     } else {
-        adventure_intro();
+        script_call(&w, "intro");
     }
     engine_describe_room(&w, w.current_room);
     while (engine_turn(&w)) { }

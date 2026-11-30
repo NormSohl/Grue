@@ -21,28 +21,17 @@
  *   visits 1 0 3 ...   times each room has been described (long every few)
  *   rng <n>            the dice
  *   obj <id> <location> <state> <takeable> <scenery> <seen> <also_at>
- *   blob <name> <hex>
  *
  * "shape" is a hash of the counts and the rooms' and objects' id names
  * (LOC_HILL, OBJ_LAMP) - what the save's numbers refer to. If those
  * change (rooms or objects added, removed, reordered), an old save no
  * longer fits and is ignored rather than misread; new wording or
- * vocabulary doesn't touch it. "blob" lines carry state
- * that lives outside the World - content code registers it with
- * engine_register_saved() (the dwarves' positions, for one).
+ * vocabulary doesn't touch it. Lines it doesn't know (older saves'
+ * "blob" lines, C state from before the game was all Lua) are skipped.
  *
  * Where the text goes is the front end's business (io_save_state() /
  * io_load_state() in io.h): a file, the browser's storage.
  * ------------------------------------------------------------- */
-
-#define MAX_SAVED_BLOBS 8
-typedef struct { const char *name; void *data; size_t size; } SavedBlob;
-static SavedBlob blobs[MAX_SAVED_BLOBS];
-static int n_blobs = 0;
-
-void engine_register_saved(const char *name, void *data, size_t size) {
-    if (n_blobs < MAX_SAVED_BLOBS) blobs[n_blobs++] = (SavedBlob){ name, data, size };
-}
 
 /* FNV-1a over the content's names and counts. */
 static unsigned long long shape(const World *w) {
@@ -84,12 +73,6 @@ bool engine_save(const World *w, char *buf, size_t cap) {
         const Object *o = &w->objects[i];
         ok = ok && put(buf, cap, &len, "obj %d %d %d %d %d %d %d %u\n", i, o->location,
                        o->current_state, o->takeable, o->scenery, o->seen, o->also_at, o->placed);
-    }
-    for (int b = 0; b < n_blobs; b++) {
-        ok = ok && put(buf, cap, &len, "blob %s ", blobs[b].name);
-        for (size_t i = 0; i < blobs[b].size; i++)
-            ok = ok && put(buf, cap, &len, "%02x", ((unsigned char *)blobs[b].data)[i]);
-        ok = ok && put(buf, cap, &len, "\n");
     }
     return ok;
 }
@@ -139,20 +122,6 @@ static bool restore_line(World *w, char *line) {
         o->current_state = state;
         o->takeable = takeable;
         o->scenery = scenery;
-    } else if (strcmp(word, "blob") == 0) {
-        char name[32];
-        int skip = 0;
-        if (sscanf(rest, "%31s %n", name, &skip) != 1) return false;
-        for (int b = 0; b < n_blobs; b++) {
-            if (strcmp(blobs[b].name, name) != 0) continue;
-            const char *hex = rest + skip;
-            if (strlen(hex) < blobs[b].size * 2) return false;
-            for (size_t i = 0; i < blobs[b].size; i++) {
-                unsigned v;
-                if (sscanf(hex + 2 * i, "%2x", &v) != 1) return false;
-                ((unsigned char *)blobs[b].data)[i] = (unsigned char)v;
-            }
-        }
     }
     return true;
 }
