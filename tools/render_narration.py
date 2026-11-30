@@ -66,14 +66,17 @@ C_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 # single- or double-quoted. Text built at runtime isn't caught (it's
 # synthesized live), and messages passed by id (say(MSG_...)) are World
 # strings already.
-LUA_SAY = re.compile(r"""\b(?:say|ask)\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)""")
+# say("..."), ask("...") and spoken "..." / spoken("...") (a line kept in
+# a table - see script.c's prelude).
+LUA_SAY = re.compile(r"""\b(?:(?:say|ask|spoken)\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)"""
+                     r"""|spoken\s+(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'))""")
 
 
 def lua_strings():
     found = []
     for path in sorted(glob.glob(os.path.join(ROOT, "*.lua"))):
         for m in LUA_SAY.finditer(open(path, encoding="utf-8").read()):
-            lit = m.group(1) if m.group(1) is not None else m.group(2)
+            lit = next(g for g in m.groups() if g is not None)
             found.append(lit.encode().decode("unicode_escape"))
     return found
 

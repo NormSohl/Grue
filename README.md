@@ -72,12 +72,12 @@ dwarves' and pirate's per-turn movement/attacks/robbery, the
 plover-alcove passage, the plover-transport magic word, and the troll
 bridge. The maze needed no hook at all - it's ordinary rooms with
 deliberately similar descriptions. That file's header comment lists
-the deliberate simplifications (mainly: death just ends the game, no
-resurrection/lives, since scoring and obituaries are still out of
-scope).
+the deliberate simplifications. Death is the original's reincarnation
+("Do you want me to try to reincarnate you?", in `content_adventure.lua`)
+with unlimited lives; from the second death on you're told which
+life you're on.
 
-Not yet ported: hints, scoring classes, turn-count thresholds,
-obituaries, object `sounds`/`texts` flavor text, and the endgame.
+Not yet ported: hints, scoring classes, turn-count thresholds, object `sounds`/`texts` flavor text, and the endgame.
 
 Working app name: **Grue**. "Grue" itself doesn't appear to be a
 registered trademark (only "Zork" was, and that lapsed), but this

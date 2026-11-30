@@ -6,6 +6,7 @@
 #include "content_adventure.h"
 #include "content_hooks_adventure.h"
 #include "content_intro_adventure.h"
+#include "script.h"
 
 /* ---------------------------------------------------------------
  * Hand-written puzzle logic for the open-adventure content ported
@@ -19,10 +20,10 @@
  * the dwarves'/pirate's per-turn movement, attacks, and robbery -
  * the "handful of puzzles that need real hook logic" from
  * CLAUDE.md's step 2. Deliberately simplified vs. the original:
- *   - No resurrection/multiple lives or obituaries: a dwarf's knife
- *     or the bear-and-bridge death ends the game outright (game_over),
- *     matching engine_turn's existing "false = stop, e.g. on death"
- *     contract rather than adding a whole reincarnation system.
+ *   - Death (a dwarf's knife, the bear on the bridge, or any travel
+ *     rule into LOC_NOWHERE - the falls) is handed to the Lua script's
+ *     die() (content_adventure.lua), which asks whether to reincarnate
+ *     you. Lives are unlimited, unlike the original's three.
  *   - The pirate's robbery skips the tally-based "force the chest
  *     out before your last treasure" nudge and the pyramid/plover-
  *     room exception, both tied to the scoring system (out of scope
@@ -40,12 +41,34 @@
 #define N_DWARVES 6   /* indices 0-4 are ordinary dwarves, 5 is the pirate */
 #define PIRATE    5
 
-/* world->flags[] slots for dwarf-encounter state. Picked from the top
- * of the array (unused by the ported content - it has no COND_FLAG
- * travel rules at all yet) to stay clear of whatever low indices a
- * future content port assigns its own puzzle flags. */
+/* world->flags[] slots this file owns: death and dwarf-encounter state.
+ * Picked from the top of the array (unused by the ported content - it
+ * has no COND_FLAG travel rules at all yet) to stay clear of whatever
+ * low indices a future content port assigns its own puzzle flags.
+ * content_adventure.lua uses FLAG_DEATHS and FLAG_LAST_SAFE by the same
+ * numbers: keep them in step. */
+#define FLAG_DEATHS      28  /* times died so far (written by the script) */
+#define FLAG_LAST_SAFE   29  /* last ordinary room you stood in: where you drop things on death */
 #define FLAG_DWARF_LEVEL 30  /* 0 dormant, 1 armed, 2 just appeared, 3+ full swing */
 #define FLAG_DWARF_KILLS 31  /* dwarves the player has axed to death so far */
+
+/* Death: the script decides what happens (die() in
+ * content_adventure.lua - the reincarnation question). Without one,
+ * death simply ends the game. */
+static void kill_player(World *w) {
+    if (script_waiting()) return;   /* already dying (being asked about it) */
+    if (!script_call(w, "die")) w->game_over = true;
+}
+
+/* Runs first every turn. Adventure's falls and other fatal moves are
+ * travel rules into LOC_NOWHERE (via a room like "the bottom of the pit
+ * with a broken neck"): arriving there is death. Otherwise remember the
+ * room, if it's an ordinary one, as where your things would land. */
+static void hook_death_turn(World *w) {
+    if (script_waiting()) return;
+    if (w->current_room == LOC_NOWHERE) { kill_player(w); return; }
+    if (!world_get_room(w, w->current_room)->forced) w->flags[FLAG_LAST_SAFE] = w->current_room;
+}
 
 typedef struct { RoomId loc, oldloc; bool seen; } DwarfState;
 static DwarfState dwarf[N_DWARVES];
@@ -123,7 +146,7 @@ static bool hook_troll_bridge(World *w, int code) {
         io_speak("The bridge, unable to bear the bear's weight, buckles and "
                  "collapses under you both. You and the bear tumble into the "
                  "chasm together.");
-        w->game_over = true;
+        kill_player(w);
     }
     return true;
 }
@@ -200,6 +223,7 @@ static bool pirate_turn(World *w) {
 }
 
 static void hook_dwarves_turn(World *w) {
+    if (w->current_room == LOC_NOWHERE) return;  /* you're dead: hook_death_turn has it */
     Room *r = world_get_room(w, w->current_room);
     if (r->forced || r->noarrr) return;
 
@@ -262,7 +286,7 @@ static void hook_dwarves_turn(World *w) {
         io_speak(world_get_message(w, MSG_KNIFE_THROWN));
         io_speak(world_get_message(w, stick ? MSG_GETS_YOU : MSG_MISSES_YOU));
     }
-    if (stick > 0) w->game_over = true; /* no resurrection - see file header */
+    if (stick > 0) kill_player(w);
 }
 
 /* "throw axe" at a dwarf either kills it (message + axe left behind
@@ -328,6 +352,7 @@ void register_adventure_hooks(World *w) {
     engine_register_special(1, hook_plover_passage);
     engine_register_special(2, hook_plover_transport);
     engine_register_special(3, hook_troll_bridge);
+    engine_register_turn_hook(hook_death_turn);   /* before the dwarves: a dead man isn't stabbed */
     engine_register_turn_hook(hook_dwarves_turn);
     engine_register_hook(VERB_THROW, -1, -1, hook_throw);
     engine_register_hook(VERB_HELP, -1, -1, hook_help);

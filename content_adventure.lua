@@ -13,7 +13,9 @@
 --   state(o) / set_state(o, n) / state_line(o, n)
 --   move(o, room | INVENTORY | NOWHERE) / travel(room)
 --   set_takeable(o, b) / set_scenery(o, b) / flag(i) / set_flag(i, v)
+--   carried() (list of objects held) / game_over()
 --   on(verb | {verbs}, object | nil, fn(verb, object))
+--   spoken "text" (a line kept in a table: pre-rendered like say's)
 -- fn returning false means "not mine": the engine carries on as if no
 -- script existed (usually the verb's own canned reply).
 --
@@ -230,3 +232,67 @@ on_both(VERB_ATTACK, OBJ_DRAGON, function(_, obj)
   set_scenery(OBJ_RUG, false)
   travel(LOC_SECRET5)
 end)
+
+------------------------------------------------------------------------
+-- Death and reincarnation. The C hooks call die() when a dwarf's knife
+-- hits, the bridge gives way under the bear, or a fall lands you in
+-- LOC_NOWHERE (content_hooks_adventure.c).
+--
+-- As in the original (open-adventure's croak()): asked whether to try
+-- reincarnating you, "yes" brings you back in the building, with the
+-- lamp off and left at the end of the road where it can be found, the
+-- bottle emptied, and everything else you carried dropped where you
+-- last stood. "no" ends the game.
+--
+-- Unlike the original, lives are unlimited (it allowed three; Norm's
+-- call, 2026-11-30): the second question, "You clumsy oaf, you've done
+-- it again!", keeps coming, and from the second death on you're told
+-- which life you're on.
+
+FLAG_DEATHS = 28      -- these two numbers are content_hooks_adventure.c's
+FLAG_LAST_SAFE = 29
+
+local LIFE = {
+  [3] = spoken "You are now on your third life.",
+  [4] = spoken "You are now on your fourth life.",
+  [5] = spoken "You are now on your fifth life.",
+  [6] = spoken "You are now on your sixth life.",
+  [7] = spoken "You are now on your seventh life.",
+  [8] = spoken "You are now on your eighth life.",
+  [9] = spoken "You are now on your ninth life.",
+  [10] = spoken "You are now on your tenth life.",
+  [11] = spoken "You are now on your eleventh life.",
+  [12] = spoken "You are now on your twelfth life.",
+}
+
+local function life_line(n)
+  return LIFE[n] or ("You are now on life number " .. n .. ".")
+end
+
+local function reincarnate()
+  local where = flag(FLAG_LAST_SAFE)
+  for _, o in ipairs(carried()) do
+    if o == OBJ_LAMP then
+      set_state(OBJ_LAMP, LAMP_DARK)
+      move(OBJ_LAMP, LOC_START)
+    else
+      if o == OBJ_BOTTLE then set_state(OBJ_BOTTLE, EMPTY_BOTTLE) end
+      move(o, where)
+    end
+  end
+  travel(LOC_BUILDING)
+end
+
+function die()
+  local deaths = flag(FLAG_DEATHS) + 1
+  set_flag(FLAG_DEATHS, deaths)
+  local first = deaths == 1
+  local answer = ask(first and MSG_DEATH_1_QUERY or MSG_DEATH_2_QUERY)
+  while not (answer:match("^%s*y") or answer:match("^%s*n")) do
+    answer = ask("Please answer yes or no.")
+  end
+  if answer:match("^%s*n") then return game_over() end
+  say(first and MSG_DEATH_1_YES or MSG_DEATH_2_YES)
+  reincarnate()
+  if deaths >= 2 then say(life_line(deaths + 1)) end
+end

@@ -16,8 +16,8 @@
  * web and (future) iOS targets alike.
  *
  * What a script can do is a short, deliberate API onto the World -
- * say(), here(), carrying(), state()/set_state(), move(), travel(),
- * set_takeable()/set_scenery(), flags,
+ * say(), here(), carrying(), carried(), state()/set_state(), move(), travel(),
+ * set_takeable()/set_scenery(), flags, game_over(),
  * on(verb, object, fn) to register an action, ask() to ask the player
  * a question and wait for the answer - and nothing else: no file, OS
  * or module access (see script.c for which Lua libraries are opened).
@@ -39,6 +39,11 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
 /* Run the action registered for verb+object (or verb + any object), if
  * any. True if a script handled the command. */
 bool script_try_action(World *w, VerbId verb, ObjectId obj);
+
+/* Run the script's global function fn (no arguments) the way actions
+ * run, so it may ask() too: how C content hands an event to a script
+ * (death, in Adventure). False if no such function. */
+bool script_call(World *w, const char *fn);
 
 /* A script asked the player something (ask()) and is waiting: the next
  * line typed or said is its answer, not a command. */

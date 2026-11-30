@@ -22,7 +22,7 @@ Scope (see CLAUDE.md's "Open items" for what's deliberately deferred):
     state-change text, the treasure flag), motions and actions (as
     Verbs, with actions' default messages).
   - NOT ported (future work, not "room/object/motion data"): hints,
-    scoring classes, turn-count thresholds, obituaries, object
+    scoring classes, turn-count thresholds, object
     'sounds'/'texts' (listen/read verb flavor text), and the
     ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY condition bits
     (grapher-only or not yet needed by any hook). Dual-room object
@@ -184,6 +184,11 @@ def main():
     actions = [(n if n is not False else "NO", b) for n, b in db["actions"]
                if (b or {}).get("words")]
     messages = [(n, t) for n, t in db["arbitrary_messages"]]
+    # Death and reincarnation (content_adventure.lua's die()): the
+    # original's question and its "yes" reply for each death, appended
+    # after the ordinary messages so their ids don't move.
+    for i, ob in enumerate(db["obituaries"], 1):
+        messages += [(f"DEATH_{i}_QUERY", ob["query"]), (f"DEATH_{i}_YES", ob["yes_response"])]
 
     loc_enum = {name: i for i, (name, _) in enumerate(locations)}
     obj_enum = {name: i for i, (name, _) in enumerate(objects)}

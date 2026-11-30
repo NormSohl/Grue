@@ -121,6 +121,25 @@ static int l_set_scenery(lua_State *s) {
     return 0;
 }
 
+/* carried(): a list of the objects the player has, in id order. */
+static int l_carried(lua_State *s) {
+    lua_newtable(s);
+    int n = 0;
+    for (int i = 0; i < world->n_objects; i++) {
+        if (world->objects[i].location != INVENTORY) continue;
+        lua_pushinteger(s, i);
+        lua_rawseti(s, -2, ++n);
+    }
+    return 1;
+}
+
+/* game_over(): the game ends after this turn (and its save is cleared). */
+static int l_game_over(lua_State *s) {
+    (void)s;
+    world->game_over = true;
+    return 0;
+}
+
 static int l_room(lua_State *s) {
     lua_pushinteger(s, world->current_room);
     return 1;
@@ -176,6 +195,10 @@ static int l_on(lua_State *s) {
  * with the player's next line. */
 static const char *PRELUDE =
     "function ask(question) say(question) return coroutine.yield() end\n"
+    /* spoken "text": marks a line kept in a table rather than passed
+     * straight to say(), so tools/render_narration.py still finds it
+     * and the web build pre-renders it. Returns the text unchanged. */
+    "function spoken(text) return text end\n"
     /* Names in capitals (LOC_HILL, OBJ_LAMP, LAMP_DARK) are ids. Reading
      * one that was never defined is a typo, so say so - otherwise it's
      * a silent nil and the error surfaces somewhere confusing. */
@@ -190,7 +213,8 @@ static const luaL_Reg API[] = {
     { "location", l_location }, { "move", l_move }, { "state", l_state },
     { "set_state", l_set_state }, { "state_line", l_state_line }, { "room", l_room },
     { "flag", l_flag }, { "set_flag", l_set_flag }, { "on", l_on }, { "travel", l_travel },
-    { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery }, { NULL, NULL },
+    { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery },
+    { "carried", l_carried }, { "game_over", l_game_over }, { NULL, NULL },
 };
 
 /* Only these libraries: no io, os, package or debug, so a script can't
@@ -288,6 +312,18 @@ bool script_try_action(World *w, VerbId verb, ObjectId obj) {
     bool handled = run(co, 2);
     lua_pop(L, 3);                      /* thread, function, actions table */
     return handled;
+}
+
+bool script_call(World *w, const char *fn) {
+    if (!L) return false;
+    world = w;
+    if (lua_getglobal(L, fn) != LUA_TFUNCTION) { lua_pop(L, 1); return false; }
+    lua_State *co = lua_newthread(L);
+    lua_pushvalue(L, -2);
+    lua_xmove(L, co, 1);
+    run(co, 0);
+    lua_pop(L, 2);                      /* thread, function */
+    return true;
 }
 
 bool script_waiting(void) { return waiting_ref != LUA_NOREF; }

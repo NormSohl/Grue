@@ -1794,6 +1794,20 @@ out which way to go to get back.]] }
 Message { "MSG_GO_UNNEEDED", [[You don't have to say "go" every time; just specify a direction or, if
 it's nearby, name the place to which you wish to move.]] }
 Message { "MSG_NUMERIC_REQUIRED", "This command requires a numeric argument." }
+Message { "MSG_DEATH_1_QUERY", [[Oh dear, you seem to have gotten yourself killed.  I might be able to
+help you out, but I've never really done this before.  Do you want me
+to try to reincarnate you?]] }
+Message { "MSG_DEATH_1_YES", [[All right.  But don't blame me if something goes wr......
+                    --- POOF!! ---
+You are engulfed in a cloud of orange smoke.  Coughing and gasping,
+you emerge from the smoke and find....]] }
+Message { "MSG_DEATH_2_QUERY", [[You clumsy oaf, you've done it again!  I don't know how long I can
+keep this up.  Do you want me to try reincarnating you again?]] }
+Message { "MSG_DEATH_2_YES", [[Okay, now where did I put my orange smoke?....  >POOF!<
+Everything disappears in a dense cloud of orange smoke.]] }
+Message { "MSG_DEATH_3_QUERY", [[Now you've really done it!  I'm out of orange smoke!  You don't expect
+me to do a decent reincarnation without any orange smoke, do you?]] }
+Message { "MSG_DEATH_3_YES", "Okay, if you're so smart, do it yourself!  I'm leaving!" }
 
 -- ---- travel: tried in order, first match wins; no verbs = forced ----
 Travel { LOC_START,

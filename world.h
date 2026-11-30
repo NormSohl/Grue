@@ -17,7 +17,7 @@
 #define MAX_TEXT_LEN 1400
 #define MAX_SYNONYMS   10
 #define MAX_STATES      4
-#define MAX_MESSAGES  220
+#define MAX_MESSAGES  256
 
 #define NOWHERE      (-1)   /* object location: doesn't exist / destroyed */
 #define INVENTORY    (-2)   /* object location: carried by player */

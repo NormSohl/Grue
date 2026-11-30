@@ -186,9 +186,9 @@ The engine loads a full mechanical port of open-adventure's world data
 — see README.md's "Adventure content port" section for exactly what's
 ported vs. deferred. The puzzle logic identified in step 2 is now
 implemented in `content_hooks_adventure.c`: dwarves and the pirate
-move, attack, and rob on their own per-turn cadence (a knife hit or
-the bear/bridge combo ends the game outright — no resurrection/lives,
-see that file's header comment for the full list of simplifications);
+move, attack, and rob on their own per-turn cadence (a knife hit, the
+bear/bridge combo, or a fall kills you - see "Death" below; that file's
+header comment lists the other simplifications);
 the plover-alcove passage, plover-transport magic word, and troll
 bridge (pay him by throwing a treasure) all work. The maze needed no
 hook at all — it's plain rooms with deliberately similar descriptions,
@@ -247,18 +247,25 @@ have. Try it and see how the accuracy/latency feels.
   vending machine, reservoir/urn/amber/cavity, reading texts. Port them
   to content_adventure.lua the same way.
 - The Adventure content port deliberately left out hints, scoring
-  classes, turn-count thresholds, obituaries, object `sounds`/`texts`
+  classes, turn-count thresholds, object `sounds`/`texts`
   flavor text, and the ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY
   per-room condition bits (LIT/DEEP/NOARRR/NOBACK were ported and are
   used by the dwarf/pirate hooks; the rest are grapher-only or not
   yet needed). Dual-room object placement (e.g. the grate, visible
   from both sides) was simplified to the first listed room. Revisit
   if/when hints or scoring get implemented.
-- The dwarf/pirate/troll-bridge hooks (`content_hooks_adventure.c`)
-  simplify death to a single permanent game-over — no resurrection,
-  obituaries, or multiple lives, since none of that infrastructure
-  exists yet and it's tied to the still-out-of-scope scoring system.
-  The pirate's robbery also skips the tally-based "force the chest
+- Death (since 2026-11-30, Norm's call): unlimited lives. The C hooks
+  call the Lua `die()` (content_adventure.lua) on a knife hit, the
+  bear on the bridge, or arriving in LOC_NOWHERE (where the falls'
+  travel rules lead - previously a silent void you could never leave).
+  It asks the original's obituary question (ask(), so a reload while
+  it's pending returns you to before the fatal move); "yes" puts you
+  in the building, lamp off at the end of the road, bottle emptied,
+  the rest dropped in the last ordinary room (FLAG_LAST_SAFE); "no"
+  ends the game. From the second death on: "You are now on your
+  third life." Flags 28/29 are shared by number between the C hooks
+  and the script.
+- The pirate's robbery skips the tally-based "force the chest
   out before your last treasure" nudge and the pyramid/plover-room
   exception (both scoring-tied). See that file's header comment for
   the full list.
