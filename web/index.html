@@ -141,6 +141,9 @@
   body:not(.playing) #dialog { display: none !important; }
   body.playing #begin-wrap { display: none; }
 </style>
+<!-- Umami analytics (stats.sohl.com). crossorigin is required: this page
+     sends COEP require-corp, and Umami answers with CORS headers. -->
+<script defer crossorigin="anonymous" src="https://stats.sohl.com/insight" data-website-id="deca8144-6535-40fd-ab2e-b03c7bac04be" data-domains="grue.sohl.com"></script>
 </head>
 <body>
   <header>
