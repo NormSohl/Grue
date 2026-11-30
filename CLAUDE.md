@@ -135,6 +135,9 @@ tools/dump_speech.c, render_narration.py — pre-rendered clip bank
 tools/fetch_kokoro_model.sh, fetch_vosk_model.sh, serve_web.py — fetch
                             the pinned TTS / speech-recognition models;
                             serve build/web with the COOP/COEP headers
+tools/render_art.js       — the icons and share card (web/icons/, committed):
+                            the screen's own lamp, the same CSS gradient,
+                            rendered in Chromium; re-run if the lamp changes
 tools/make_grammar.py     — Vosk grammar for the web build: the parser's
                             words (dump_speech --vocab, whole words) that
                             the model can hear, + web/speech-aliases.json

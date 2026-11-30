@@ -14,4 +14,5 @@ COPY build/web/narration/ /srv/grue/narration/
 COPY build/web/vendor/ /srv/grue/vendor/
 COPY build/web/grue.wasm build/web/grue.js /srv/grue/
 COPY build/web/speech/ /srv/grue/speech/
+COPY build/web/icons/ /srv/grue/icons/
 COPY build/web/index.html build/web/app.js build/web/tts-worker.js /srv/grue/

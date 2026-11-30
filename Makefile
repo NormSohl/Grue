@@ -97,6 +97,7 @@ web: $(WEB_SRCS) build/dump_speech web/index.html web/app.js web/tts-worker.js
 	mkdir -p $(WEB_OUT)/vendor $(WEB_OUT)/models
 	$(EMCC) $(WEB_FLAGS) -o $(WEB_OUT)/grue.js $(WEB_SRCS)
 	cp web/index.html web/app.js web/tts-worker.js $(WEB_OUT)/
+	cp -R web/icons $(WEB_OUT)/
 	cp $(WEB_VENDOR) $(WEB_OUT)/vendor/
 	cp -R web/models/kokoro $(WEB_OUT)/models/
 	# Speech input: vosk-browser loads its model as one .tar.gz, and
