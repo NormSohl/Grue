@@ -313,3 +313,35 @@ function die()
   end
   if deaths >= 2 then say(life_line(deaths + 1)) end
 end
+
+------------------------------------------------------------------------
+-- "back": retrace your last move (engine_go_back finds the way). As in
+-- the original, not in the forest or the mazes - the paths there don't
+-- run both ways, which is the point of them.
+
+on(VERB_BACK, nil, function()
+  if NOBACK[room()] then return say(MSG_TWIST_TURN) end
+  local result = go_back()
+  if result == "forgotten" then say(MSG_FORGOT_PATH)
+  elseif result == "no_route" then say(MSG_NOT_CONNECTED) end
+end)
+
+------------------------------------------------------------------------
+-- The forest: 22 rooms that all sound the same ("You are wandering
+-- aimlessly through the forest."), with paths that don't lead back the
+-- way they came. On paper players mapped it; by ear there's nothing to
+-- go on, so after a few turns lost in it, a hint. (Not in the cave's
+-- mazes: those are a real puzzle, with a known way to solve them.)
+-- Saying east repeatedly gets out from 17 of the 22 forest rooms.
+-- Delete this block to play the forest as the original intended.
+
+FLAG_FOREST_TURNS = 27   -- consecutive turns in the forest (this script's)
+
+each_turn(function()
+  if not FOREST[room()] then return set_flag(FLAG_FOREST_TURNS, 0) end
+  local turns = flag(FLAG_FOREST_TURNS) + 1
+  set_flag(FLAG_FOREST_TURNS, turns)
+  if turns == 4 then
+    say("You seem to be lost. In this forest, heading east usually gets you out.")
+  end
+end)

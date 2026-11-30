@@ -20,6 +20,11 @@ static int n_actions = 0;
  * (a registry reference, or LUA_NOREF). */
 static int waiting_ref = LUA_NOREF;
 
+static void report(void) {
+    fprintf(stderr, "script error: %s\n", lua_tostring(L, -1));
+    lua_pop(L, 1);
+}
+
 /* ---- argument helpers ---- */
 
 static ObjectId arg_object(lua_State *s, int i) {
@@ -140,6 +145,38 @@ static int l_rewind(lua_State *s) {
     return 1;
 }
 
+/* go_back(): "moved", "forgotten" or "no_route" (engine_go_back). */
+static int l_go_back(lua_State *s) {
+    static const char *const names[] = { "moved", "forgotten", "no_route" };
+    lua_pushstring(s, names[engine_go_back(world)]);
+    return 1;
+}
+
+/* each_turn(fn): run fn after every turn, the way a C TurnHook runs.
+ * For things that happen on their own - a hint, a timer - rather than
+ * in answer to a command. */
+static int l_each_turn(lua_State *s) {
+    luaL_checktype(s, 1, LUA_TFUNCTION);
+    lua_getfield(s, LUA_REGISTRYINDEX, "grue_each_turn");
+    lua_pushvalue(s, 1);
+    lua_rawseti(s, -2, (lua_Integer)luaL_len(s, -2) + 1);
+    lua_pop(s, 1);
+    return 0;
+}
+
+/* The TurnHook behind each_turn(). Plain calls, not coroutines: a
+ * per-turn function can't stop to ask(). Skipped while one is asking. */
+static void script_turn(World *w) {
+    if (!L || script_waiting()) return;
+    world = w;
+    lua_getfield(L, LUA_REGISTRYINDEX, "grue_each_turn");
+    for (lua_Integer i = 1; i <= luaL_len(L, -1); i++) {
+        lua_rawgeti(L, -1, i);
+        if (lua_pcall(L, 0, 0, 0) != LUA_OK) report();
+    }
+    lua_pop(L, 1);
+}
+
 /* game_over(): the game ends after this turn (and its save is cleared). */
 static int l_game_over(lua_State *s) {
     (void)s;
@@ -222,6 +259,7 @@ static const luaL_Reg API[] = {
     { "flag", l_flag }, { "set_flag", l_set_flag }, { "on", l_on }, { "travel", l_travel },
     { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery },
     { "carried", l_carried }, { "game_over", l_game_over }, { "rewind", l_rewind },
+    { "go_back", l_go_back }, { "each_turn", l_each_turn },
     { NULL, NULL },
 };
 
@@ -244,10 +282,6 @@ static void open_safe_libs(lua_State *s) {
     lua_pushnil(s); lua_setglobal(s, "loadfile");
 }
 
-static void report(void) {
-    fprintf(stderr, "script error: %s\n", lua_tostring(L, -1));
-    lua_pop(L, 1);
-}
 
 bool script_init(World *w, const char *const *names, const char *const *sources, int n) {
     world = w;
@@ -256,6 +290,9 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
     open_safe_libs(L);
     lua_newtable(L);
     lua_setfield(L, LUA_REGISTRYINDEX, "grue_actions");
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, "grue_each_turn");
+    engine_register_turn_hook(script_turn);
     lua_pushinteger(L, INVENTORY); lua_setglobal(L, "INVENTORY");
     lua_pushinteger(L, NOWHERE);   lua_setglobal(L, "NOWHERE");
     lua_pushglobaltable(L);

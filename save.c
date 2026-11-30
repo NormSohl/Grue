@@ -15,6 +15,7 @@
  *   grue-save 1
  *   shape <fingerprint of the content>
  *   room 12
+ *   back 11 12      previous room, room of the last prompt ("back")
  *   turn 230
  *   flags 0 3 1 0 ...
  *   visited 1101000...
@@ -70,8 +71,8 @@ static bool put(char *buf, size_t cap, size_t *len, const char *fmt, ...) {
 
 bool engine_save(const World *w, char *buf, size_t cap) {
     size_t len = 0;
-    bool ok = put(buf, cap, &len, "grue-save 1\nshape %llx\nroom %d\nturn %d\nflags",
-                  shape(w), w->current_room, w->turn_count);
+    bool ok = put(buf, cap, &len, "grue-save 1\nshape %llx\nroom %d\nback %d %d\nturn %d\nflags",
+                  shape(w), w->current_room, w->previous_room, w->prompt_room, w->turn_count);
     for (size_t i = 0; i < sizeof w->flags / sizeof w->flags[0]; i++)
         ok = ok && put(buf, cap, &len, " %d", w->flags[i]);
     ok = ok && put(buf, cap, &len, "\nvisited ");
@@ -102,6 +103,12 @@ static bool restore_line(World *w, char *line) {
         int r = atoi(rest);
         if (r < 0 || r >= w->n_rooms) return false;
         w->current_room = r;
+    } else if (strcmp(word, "back") == 0) {
+        int prev, prompt;
+        if (sscanf(rest, "%d %d", &prev, &prompt) != 2) return false;
+        if (prev < -1 || prev >= w->n_rooms || prompt < -1 || prompt >= w->n_rooms) return false;
+        w->previous_room = prev;
+        w->prompt_room = prompt;
     } else if (strcmp(word, "turn") == 0) {
         w->turn_count = atoi(rest);
     } else if (strcmp(word, "flags") == 0) {

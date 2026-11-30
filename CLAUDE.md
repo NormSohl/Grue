@@ -268,6 +268,16 @@ have. Try it and see how the accuracy/latency feels.
   (FLAG_LAST_SAFE). From the second death on: "You are now on your
   third life." Flags 28/29 are shared by number between the C hooks
   and the script.
+- "back" (since 2026-11-30): the engine keeps the previous room (the
+  last one you were prompted in; World.previous_room, saved) and
+  engine_go_back() finds an exit that leads there; the script's
+  on(VERB_BACK) decides policy - open-adventure's NOBACK rooms (the
+  forest, the mazes) refuse with MSG_TWIST_TURN, as the original did.
+  The forest (22 identical rooms, one-way paths) also gets a hint
+  after 4 turns lost in it ("heading east usually gets you out" -
+  true from 17 of 22 rooms), via the script's each_turn(); delete that
+  block in content_adventure.lua for the original's forest. Flag 27
+  belongs to the script.
 - The pirate's robbery skips the tally-based "force the chest
   out before your last treasure" nudge and the pyramid/plover-room
   exception (both scoring-tied). See that file's header comment for

@@ -108,6 +108,7 @@ static void copy_text(char *dst, const char *src, size_t cap) {
 void world_reset(World *w) {
     w->n_rooms = w->n_objects = w->n_verbs = w->n_messages = 0;
     w->current_room = 0;
+    w->previous_room = w->prompt_room = -1;
     w->turn_count = 0;
     w->score = 0;
     w->game_over = false;

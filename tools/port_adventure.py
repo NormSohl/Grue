@@ -24,7 +24,8 @@ Scope (see CLAUDE.md's "Open items" for what's deliberately deferred):
   - NOT ported (future work, not "room/object/motion data"): hints,
     scoring classes, turn-count thresholds, object
     'sounds'/'texts' (listen/read verb flavor text), and the
-    ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY condition bits
+    ALLDIFFERENT/ALLALIKE/ABOVE condition bits (FLUID/OILY, NOBACK and
+    FOREST go to the names file as room sets for the scripts)
     (grapher-only or not yet needed by any hook). Dual-room object
     placement is simplified to the first listed room. Puzzle logic
     itself (dwarves, the maze, magic words, the pirate, endgame) is
@@ -424,6 +425,15 @@ def main():
         if cond.get("FLUID"):
             lua.append(f"  [{ident('LOC', name)}] = \"{'oil' if cond.get('OILY') else 'water'}\",")
     lua += ["}", ""]
+    # Room sets the scripts ask about: NOBACK (open-adventure's "back"
+    # won't work here - the forest and the mazes) and FOREST.
+    for setname, bit in (("NOBACK", "NOBACK"), ("FOREST", "FOREST")):
+        lua.append(f"-- rooms with open-adventure's {bit} condition")
+        lua.append(f"{setname} = {{")
+        for name, body in locations:
+            if (body.get("conditions") or {}).get(bit):
+                lua.append(f"  [{ident('LOC', name)}] = true,")
+        lua += ["}", ""]
     with open(OUT_LUA, "w") as f:
         f.write("\n".join(lua))
 

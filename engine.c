@@ -177,6 +177,34 @@ static bool try_movement(World *w, VerbId verb) {
     return try_exits(w, verb);
 }
 
+/* Does exit e lead to room `to` - directly, or through a forced room
+ * (a ledge you slide down) that sends you on there? */
+static bool leads_to(World *w, const Exit *e, RoomId to) {
+    if (e->action != ACTION_GOTO) return false;
+    if (e->dest == to) return true;
+    Room *via = world_get_room(w, e->dest);
+    if (!via || !via->forced) return false;
+    for (int i = 0; i < via->n_exits; i++)
+        if (via->exits[i].action == ACTION_GOTO && via->exits[i].dest == to) return true;
+    return false;
+}
+
+/* "back", as open-adventure does it: find a verb that leads from here
+ * to the previous room and make that move, conditions and all. Whether
+ * a place allows it, and what to say when it can't, is the content's
+ * business (see engine.h). */
+BackResult engine_go_back(World *w) {
+    RoomId to = w->previous_room;
+    if (to < 0 || to == w->current_room) return BACK_FORGOTTEN;
+    Room *r = world_get_room(w, w->current_room);
+    for (int i = 0; i < r->n_exits; i++) {
+        Exit *e = &r->exits[i];
+        if (e->verb == VERB_FORCED || !leads_to(w, e, to)) continue;
+        return try_movement(w, e->verb) ? BACK_MOVED : BACK_NO_ROUTE;
+    }
+    return BACK_NO_ROUTE;
+}
+
 /* A forced room (see Room.forced in world.h) has no real choice, so
  * this is called instead of reading input at all - see engine_turn. */
 static bool try_forced(World *w) {
@@ -344,6 +372,15 @@ static void offer_suggestions(World *w) {
  * phone, a call) loses at most the command being spoken. Not while a
  * script waits on an answer: a paused coroutine can't be saved, so the
  * save from the turn before stands. */
+/* Before each prompt: if you've moved since the last one, the room you
+ * were in becomes where "back" leads. Not while a script is asking
+ * something (dying in the void is not a room to go back to). */
+static void note_room(World *w) {
+    if (script_waiting() || w->current_room == w->prompt_room) return;
+    w->previous_room = w->prompt_room;
+    w->prompt_room = w->current_room;
+}
+
 static char last_save[32768];
 static bool have_save = false;
 
@@ -370,6 +407,7 @@ bool engine_turn(World *w) {
     }
 
     offer_suggestions(w);
+    note_room(w);
     autosave(w);
     char line[MAX_TEXT_LEN];
     if (!io_listen(line, sizeof line)) return false;

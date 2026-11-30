@@ -57,6 +57,14 @@ bool engine_turn(World *w);
  * whether it's been visited) and any non-scenery objects in it. */
 void engine_describe_room(World *w, RoomId id);
 
+/* "back": move to the previous room by whichever of this room's exits
+ * leads there. BACK_FORGOTTEN: there's no previous room to go to (the
+ * start, or you've only just arrived by magic). BACK_NO_ROUTE: no exit
+ * from here leads there. The content decides which rooms forbid it and
+ * what each result sounds like (a script's go_back(), for Adventure). */
+typedef enum { BACK_MOVED, BACK_FORGOTTEN, BACK_NO_ROUTE } BackResult;
+BackResult engine_go_back(World *w);
+
 /* ---- saving a game in progress (save.c) ----
  * engine_save() writes the parts of the World that change in play as
  * short text; engine_restore() reads it back, or returns false and

@@ -171,6 +171,11 @@ typedef struct {
     int      n_messages;
 
     RoomId   current_room;
+    /* Where "back" leads: the room you last stood in and were asked
+     * for a command (forced rooms passed through don't count), and the
+     * room you're being asked in now. Kept by engine_turn. */
+    RoomId   previous_room;
+    RoomId   prompt_room;
     int      flags[32];
     int      turn_count;
     int      score;
