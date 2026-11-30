@@ -64,6 +64,70 @@ Some tips from the original: the cave's passages twist, so leaving
 north doesn't mean you'll arrive from the south; there's always a way
 back unless you're warned otherwise; and you'll need light.
 
+## Making your own game
+
+The engine knows nothing about Colossal Cave: a game is Lua, a world
+file describing the place (rooms, objects, words, travel rules) and a
+script saying what happens in it. Here is a whole game, in
+`examples/bell.lua`:
+
+```lua
+Verb { "VERB_NORTH", words = { "north" }, motion = true }
+Verb { "VERB_SOUTH", words = { "south" }, motion = true }
+Verb { "VERB_RING", words = { "ring" }, reply = "Ring what?" }
+
+Room { "LOC_HALL", long = [[You are in a long hall. There is a door to the north.]],
+       short = [[You're in the hall.]] }
+Room { "LOC_GARDEN", long = [[You are in a quiet garden, behind the house.]] }
+
+Object { "OBJ_BELL", words = { "bell" }, at = LOC_HALL, immovable = true,
+         desc = [[A brass bell hangs by the door.]] }
+
+Travel { LOC_HALL, { VERB_NORTH, go = LOC_GARDEN } }
+Travel { LOC_GARDEN, { VERB_SOUTH, go = LOC_HALL } }
+Start(LOC_HALL)
+
+on(VERB_RING, OBJ_BELL, function()
+  say("The bell rings out, and somewhere in the garden a bird answers.")
+end)
+
+function intro()
+  say("Welcome to a very small game.")
+end
+```
+
+Build and play it in place of Adventure (`make clean` first: the
+compiled-in scripts are rebuilt only when their own files change):
+
+```sh
+make clean && make advent-text SCRIPTS=examples/bell.lua
+./advent-text
+```
+
+```
+Welcome to a very small game.
+You are in a long hall. There is a door to the north.
+A brass bell hangs by the door.
+> ring bell
+The bell rings out, and somewhere in the garden a bird answers.
+> north
+You are in a quiet garden, behind the house.
+```
+
+A game declares every word it understands: here "look" or "quit" would
+get "I don't know that word." The engine does the generic work -
+parsing, moving by the travel rules, describing rooms and what's in
+them, the dice, saving every turn. The script does the rest through a
+small API (`script.h`): `on(verb, object, fn)` for an action, `ask()`
+for a question that waits for the answer, `each_turn` / `after_move`
+for things that act on their own, `special(n, fn)` for travel too odd
+for a rule. The constructors and their fields are documented at the
+top of each one in `script_world.c`; `content_adventure_world.lua` and
+`content_adventure.lua` are the full-size example. `make web
+SCRIPTS=...` builds the same game for the browser, with a speech grammar
+made from its own words; its lines are spoken live, or instantly once
+`tools/render_narration.py` has recorded them.
+
 ## Status
 
 The engine now loads a full mechanical port of open-adventure's world
