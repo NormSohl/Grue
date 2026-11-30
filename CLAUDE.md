@@ -112,9 +112,11 @@ web/                      — browser front end: app.js (playback, input),
                             and models/ are generated/fetched, gitignored)
 content_adventure_intro.lua — spoken welcome, credits (Crowther, Woods,
                             Raymond's open-adventure), Norm's dedication,
-                            and how-to-play (intro(), welcome_back(),
-                            how_to_play()); "help" replays the how-to, then
-                            the original game's advice
+                            and "say help" (intro(), welcome_back()); the
+                            how-to-play is its own section, heard only on
+                            "help" (since 2026-11-30, Norm's call: the
+                            intro was getting wordy), then the original
+                            game's advice
 content_adventure_world.lua — the world as data (since 2026-11-29): every
                             Verb, Room, Object (+ states), Message and Travel
                             rule, as Lua table constructors. GENERATED from
