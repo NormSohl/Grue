@@ -39,7 +39,7 @@ const card = page(1200, 630, `
     ${sphere(300)}
     <div>
       <div style="color:${LAMP};font-weight:600;font-size:112px;letter-spacing:.3em;line-height:1">GRUE</div>
-      <div style="color:${FG};font-size:38px;margin-top:28px;line-height:1.3">Colossal Cave Adventure,<br>as radio theatre</div>
+      <div style="color:${FG};font-size:38px;margin-top:28px;line-height:1.3">Colossal Cave Adventure,<br>as radio theater</div>
       <div style="color:${DIM};font-size:26px;margin-top:28px">grue.sohl.com</div>
     </div>
   </div>`);
