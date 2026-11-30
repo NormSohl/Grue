@@ -424,10 +424,16 @@ static void script_turn(World *w) { run_list(w, "grue_each_turn"); }
 static void script_after_move(World *w) { run_list(w, "grue_after_move"); }
 static void script_before_prompt(World *w) { run_list(w, "grue_before_prompt"); }
 
-/* game_over(): the game ends after this turn (and its save is cleared). */
+/* game_over(): the game ends after this turn (and its save is cleared).
+ * restart(): ... and a new one starts, from scratch (main.c). */
 static int l_game_over(lua_State *s) {
     (void)s;
     world->game_over = true;
+    return 0;
+}
+static int l_restart(lua_State *s) {
+    (void)s;
+    world->game_over = world->restart = true;
     return 0;
 }
 
@@ -505,7 +511,7 @@ static const luaL_Reg API[] = {
     { "set_state", l_set_state }, { "state_line", l_state_line }, { "room", l_room },
     { "flag", l_flag }, { "set_flag", l_set_flag }, { "on", l_on }, { "travel", l_travel },
     { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery },
-    { "carried", l_carried }, { "game_over", l_game_over }, { "rewind", l_rewind },
+    { "carried", l_carried }, { "game_over", l_game_over }, { "restart", l_restart }, { "rewind", l_rewind },
     { "go_back", l_go_back }, { "each_turn", l_each_turn }, { "after_move", l_after_move },
     { "before_prompt", l_before_prompt },
     { "room_has", l_room_has }, { "object_has", l_object_has },
@@ -543,7 +549,15 @@ static void open_safe_libs(lua_State *s) {
 }
 
 
+static void reset_hook_refs(void);
+
 bool script_init(World *w, const char *const *names, const char *const *sources, int n) {
+    /* A restart loads everything again into a fresh Lua: nothing of the
+     * last game's scripts survives. */
+    if (L) lua_close(L);
+    n_actions = 0;
+    waiting_ref = LUA_NOREF;
+    reset_hook_refs();
     world = w;
     world_reset(w);
     L = luaL_newstate();
@@ -683,6 +697,10 @@ const ScriptAction *script_actions(int *count) {
  *   see the matching hook types in engine.h. */
 static int describe_ref = LUA_NOREF, move_ref = LUA_NOREF, no_exit_ref = LUA_NOREF,
            reword_ref = LUA_NOREF, object_text_ref = LUA_NOREF;
+
+static void reset_hook_refs(void) {
+    describe_ref = move_ref = no_exit_ref = reword_ref = object_text_ref = LUA_NOREF;
+}
 
 static bool call_hook(int ref, int nargs, int *result_type) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);

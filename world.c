@@ -230,6 +230,7 @@ void world_reset(World *w) {
     w->previous_room = w->previous_room2 = -1;
     w->turn_count = 0;
     w->game_over = false;
+    w->restart = false;
     memset(w->flags, 0, sizeof w->flags);
 }
 

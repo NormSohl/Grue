@@ -234,6 +234,7 @@ typedef struct {
     int      flags[96];
     int      turn_count;
     bool     game_over;
+    bool     restart;      /* ...and a new one begins (main.c) */
 } World;
 
 /* Whole-word, case-insensitive comparison. (The find functions also

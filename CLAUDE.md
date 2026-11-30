@@ -180,7 +180,9 @@ third_party/lua           — vendored Lua 5.4.7 core + safe libs (MIT)
 main.c                    — wires io_init → engine_init → script_init (loads
                             names, world, actions, intro) → the script's
                             new_game → restore (welcome_back) or intro →
-                            turn loop; knows nothing else of the game
+                            turn loop; a script's restart() goes round
+                            again from engine_init (a fresh Lua, a new
+                            world); knows nothing else of the game
 ```
 
 ## Current state
@@ -229,7 +231,8 @@ Deliberate differences from the original: unlimited lives (with
 "Shall I put you back where you were, just before it happened?" after
 a death, and "You are now on your third life."); a speakable reservoir
 word; the forest hint; "help" is Grue's how-to-play, the original's
-help is "details";
+help is "details"; "restart" (or "start over") asks, then starts a new
+game from the intro - the original's "restart" meant "resume";
 no tip about typing "w"; the game saves itself every turn instead of
 "save"/"resume". Builds clean with `-Wall -Wextra -std=c11`.
 

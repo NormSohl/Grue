@@ -88,7 +88,8 @@ a death it offers to put you back just before it happened ("no" gives
 the original's reincarnation at the building); from the second death on
 you're told which life you're on. The reservoir's magic word is a real
 word you can say. Lost in the forest, you get a hint. "help" is
-Grue's own how-to-play; "details" is the original's long help. The game saves itself every turn, so
+Grue's own how-to-play; "details" is the original's long help.
+"restart" (or "start over") begins a new game, after asking. The game saves itself every turn, so
 there's no "save" or "resume".
 
 Working app name: **Grue**. "Grue" itself doesn't appear to be a
