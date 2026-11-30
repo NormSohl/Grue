@@ -410,7 +410,7 @@ async function startListening(onCommand) {
   try {
     stream = await openMic();
   } catch (e) {
-    micUnavailable(`microphone unavailable (${e.name}); type commands instead`);
+    micUnavailable(`microphone unavailable (${e.name}): allow it for this site, then turn Microphone back on in the menu`);
     return;
   }
   const rec = new vosk.model.KaldiRecognizer(audioCtx.sampleRate, JSON.stringify(vosk.grammar.words));
@@ -950,7 +950,7 @@ $("begin").addEventListener("click", async () => {
   if (!ready) note("loading the live voice in the background (about 160 MB the first time)");
   if (micOn) {
     // Ask for the mic now, inside the tap: Safari prompts once per page.
-    openMic().then(releaseMic).catch((e) => micUnavailable(`no microphone (${e.name}); type commands instead`));
+    openMic().then(releaseMic).catch((e) => micUnavailable(`no microphone (${e.name}): allow it for this site, then turn Microphone back on in the menu`));
     loadRecognizer()
       .then(() => {
         note("listening for spoken commands (chime = your turn)");
