@@ -62,11 +62,12 @@ decisions, don't just produce code silently.
   (`content_adventure.lua`, over the API in `script.h`): `on(verb, obj,
   fn)` for an action, `special(n, fn)` for a travel rule written
   `special = n`, `each_turn`/`after_move`/`before_prompt` for something
-  that acts on its own. Since 2026-11-30 Adventure has no C at all;
-  main.c only calls the script's `new_game`, `intro` and `welcome_back`.
-  The C hook types (`ActionHook`, `SpecialHook`, `TurnHook` in
-  `engine.h`) remain for a game that needs C - keep those to genuine
-  special cases.
+  that acts on its own. Since 2026-11-30 games are Lua only: there is
+  no C content and no way to register C game code. The engine's hooks
+  (`engine.h`) are single slots that only `script.c` installs, and
+  main.c only calls the script's `new_game`, `intro` and
+  `welcome_back`. Something a script can't yet do is a new, generic
+  script API in `script.c`, not C game code.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
   `io_suggest()` is the one addition: once per turn the engine hands
@@ -87,8 +88,9 @@ world.h / world.c        — data structures: Room, Object, Verb, Exit,
                             language (COND_FLAG/CARRY/WITH/PCT/
                             NOT_STATE) that content data is expressed in
 engine.h / engine.c       — turn loop, generic verb handling (movement,
-                            take/drop/look/inventory), ActionHook and
-                            SpecialHook dispatch
+                            take/drop/look/inventory), and the hook slots
+                            script.c fills (special rules, turn/move/prompt,
+                            describe, move, no-exit, reword, object text)
 io.h                      — io_speak() / io_listen() — the only I/O boundary;
                             plus optional io_suggest() (engine offers every
                             command possible this turn; front ends that
@@ -273,8 +275,7 @@ have. Try it and see how the accuracy/latency feels.
 - Tags and replies (since 2026-11-30): the engine has no Adventure
   fields left. Rooms, objects and travel rules carry `Tags` - named
   bits the world file declares (`tags = { "deep", "noback" }`) and the
-  engine only stores; C hooks would look them up by name
-  (world_find_tag); scripts ask room_has()/object_has(). Every
+  engine only stores; scripts ask room_has()/object_has(). Every
   open-adventure room condition is a tag (lit, deep, noarrr, noback,
   forest, fluid, oily, above, allalike, alldifferent), plus "treasure"
   on objects and "nodwarves" on rules. The engine's own lines

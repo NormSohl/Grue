@@ -680,7 +680,7 @@ const ScriptAction *script_actions(int *count) {
  *   command with no verb; returns the command meant, as text, or nil.
  *   special(code, fn): see below.
  *   One of each (the last set wins);
- *   see the matching C hooks in engine.h. */
+ *   see the matching hook types in engine.h. */
 static int describe_ref = LUA_NOREF, move_ref = LUA_NOREF, no_exit_ref = LUA_NOREF,
            reword_ref = LUA_NOREF, object_text_ref = LUA_NOREF;
 
@@ -795,12 +795,10 @@ static int l_special(lua_State *s) {
     lua_Integer code = luaL_checkinteger(s, 1);
     luaL_checktype(s, 2, LUA_TFUNCTION);
     lua_getfield(s, LUA_REGISTRYINDEX, "grue_specials");
-    bool first = lua_rawgeti(s, -1, code) == LUA_TNIL;
-    lua_pop(s, 1);
     lua_pushvalue(s, 2);
     lua_rawseti(s, -2, code);           /* the last set wins */
     lua_pop(s, 1);
-    if (first) engine_register_special((int)code, lua_special_hook);
+    engine_set_special_hook(lua_special_hook);
     return 0;
 }
 
@@ -814,23 +812,4 @@ static void script_open_hooks(lua_State *s) {
     lua_pushglobaltable(s);
     luaL_setfuncs(s, HOOKS, 0);
     lua_pop(s, 1);
-}
-
-/* ---- functions C content offers to scripts (script.h) ---- */
-#define MAX_SCRIPT_FNS 16
-static ScriptFn script_fns[MAX_SCRIPT_FNS];
-static int n_script_fns = 0;
-
-static int call_registered(lua_State *s) {
-    ScriptFn fn = script_fns[lua_tointeger(s, lua_upvalueindex(1))];
-    lua_pushinteger(s, fn(world, (int)luaL_optinteger(s, 1, 0)));
-    return 1;
-}
-
-void script_register_function(const char *name, ScriptFn fn) {
-    if (!L || n_script_fns >= MAX_SCRIPT_FNS) return;
-    script_fns[n_script_fns] = fn;
-    lua_pushinteger(L, n_script_fns++);
-    lua_pushcclosure(L, call_registered, 1);
-    lua_setglobal(L, name);
 }

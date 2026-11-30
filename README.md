@@ -59,7 +59,7 @@ A rule's condition is one of `pct = 35`, `carry = OBJ_X`, `with = OBJ_X`,
 fires whatever is said, and makes the room forced.
 
 `tags` (on a Room, an Object or a rule) are words the engine stores but
-doesn't interpret: Adventure's hooks and scripts give them meaning
+doesn't interpret: Adventure's scripts give them meaning
 ("deep": dwarves roam here; "treasure": the pirate steals it;
 "nodwarves": a rule dwarves never take). A different game uses its own.
 The engine's own replies can be reworded too: `Reply { "taken", "OK." }`

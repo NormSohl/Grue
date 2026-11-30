@@ -4,57 +4,38 @@
 #include "world.h"
 
 /* ---------------------------------------------------------------
- * Special-case puzzle hooks. Most Adventure puzzles are NOT one
- * of these — "take lamp" or "go north" are handled generically
- * by the engine using world data alone. Hooks exist for the
- * handful of puzzles that need real code: the dwarves' attacks,
- * "plugh" teleporting you between two specific rooms, the grate
- * needing a key, etc.
+ * The engine plays any game whose world is data and whose logic is a
+ * Lua script. It does everything generic itself - parsing, moving by
+ * the world's travel rules, take/drop/look/inventory, describing
+ * rooms, the dice, saving - and hands the rest to the script through
+ * the hooks below. Each hook is a single slot, installed by script.c
+ * (which turns it into a call into Lua); with none installed the
+ * engine just does the generic thing. There is no C content: a game
+ * is its scripts, compiled into the binary.
  *
- * A hook returns true if it fully handled the command (engine
- * does nothing further) or false to let generic handling proceed.
- * verb/object/room of -1 in the registration means "any".
+ * Actions ("unlock grate") aren't a hook here: the engine asks the
+ * script directly (script_try_action) before its own handling.
  * ------------------------------------------------------------- */
-typedef bool (*ActionHook)(World *w, VerbId verb, ObjectId obj);
-
-#define MAX_HOOKS 64
-
-typedef struct {
-    VerbId     verb;    /* -1 = any verb */
-    ObjectId   object;  /* -1 = any object */
-    RoomId     room;    /* -1 = any room (checked against w->current_room) */
-    ActionHook fn;
-} HookEntry;
 
 void engine_init(World *w);
-void engine_register_hook(VerbId verb, ObjectId object, RoomId room, ActionHook fn);
 
-/* Dispatch for ACTION_SPECIAL exits (see world.h): open-adventure
- * travel rules that branch into hand-written movement logic (the
- * plover passage, the mirror room, ...) rather than a plain goto or
- * speak. `code` is the special's numeric id, ported as-is from the
- * YAML. Register a handler per code; an unhandled code just speaks
- * a generic fallback rather than doing nothing silently. */
+/* ACTION_SPECIAL exits (see world.h): a travel rule written
+ * `special = n` that branches into movement too particular for the
+ * exit conditions (Adventure's plover passage and troll bridge). The
+ * hook gets the rule's code; false (or no hook) says "Nothing
+ * happens." rather than doing nothing silently. */
 typedef bool (*SpecialHook)(World *w, int code);
-#define MAX_SPECIALS 16
-void engine_register_special(int code, SpecialHook fn);
+void engine_set_special_hook(SpecialHook fn);
 
 /* A turn, as open-adventure's main loop has it: the player's command
- * is read; turn hooks run (each command - a lamp burning down); the
- * command is carried out; and if it was a move - any way of moving,
- * even into a wall, or an action that says it moved (engine_moved) -
- * the move hooks run (roaming dwarves act only when you move), then
- * the room is described, then any forced rooms are passed through.
- * Hooks that shouldn't fire on every turn belong in ActionHook or
- * SpecialHook instead. Content's own hooks run first, a script's
- * after them (engine_set_script_hooks). */
+ * is read; the turn hook runs (each command - a lamp burning down);
+ * the command is carried out; and if it was a move - any way of
+ * moving, even into a wall, or an action that says it moved
+ * (engine_moved) - the move hook runs (roaming dwarves act only when
+ * you move), then the room is described, then any forced rooms are
+ * passed through. `prompt` runs just before the player is asked for a
+ * command (not for an answer) - where the original offers its hints. */
 typedef void (*TurnHook)(World *w);
-#define MAX_TURN_HOOKS 8
-void engine_register_turn_hook(TurnHook fn);
-void engine_register_move_hook(TurnHook fn);
-/* A script's hooks: per command and per move as above, and `prompt`,
- * just before the player is asked for a command (not for an answer) -
- * where the original offers its hints. */
 void engine_set_script_hooks(TurnHook turn, TurnHook move, TurnHook prompt);
 
 /* Called during a command: it counts as a move (dwarves act, the room
@@ -81,7 +62,7 @@ bool engine_turn(World *w);
  * whether it's been visited) and any non-scenery objects in it. */
 void engine_describe_room(World *w, RoomId id);
 
-/* ---- content hooks (one of each; script.c installs them for Lua) ----
+/* ---- the script's other hooks (one of each; script.c installs them) ----
  * DescribeHook: stage 0, before a room is described - true = the
  *   content has described it itself (in the dark, Adventure says only
  *   "It is now pitch dark"), so the engine says nothing more; stage 1,
@@ -125,11 +106,9 @@ BackResult engine_go_back(World *w, bool refuse);
 /* ---- saving a game in progress (save.c) ----
  * engine_save() writes the parts of the World that change in play as
  * short text; engine_restore() reads it back, or returns false and
- * leaves the World untouched if it doesn't fit this content. State a
- * content module keeps outside the World (static arrays in a hook
- * file) is registered once so it travels with the save. Lua scripts
- * should keep anything that must survive in object states and flags. */
-void engine_register_saved(const char *name, void *data, size_t size);
+ * leaves the World untouched if it doesn't fit this content. A script
+ * keeps anything that must survive in object states and flags - its
+ * own Lua variables aren't saved. */
 bool engine_save(const World *w, char *buf, size_t cap);
 bool engine_restore(World *w, const char *text);
 

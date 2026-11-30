@@ -5,15 +5,7 @@
 #include "io.h"
 #include "script.h"
 
-static HookEntry hooks[MAX_HOOKS];
-static int n_hooks = 0;
-
-typedef struct { int code; SpecialHook fn; } SpecialEntry;
-static SpecialEntry specials[MAX_SPECIALS];
-static int n_specials = 0;
-
-static TurnHook turn_hooks[MAX_TURN_HOOKS], move_hooks[MAX_TURN_HOOKS];
-static int n_turn_hooks = 0, n_move_hooks = 0;
+static SpecialHook special_hook = NULL;
 static TurnHook script_turn_hook = NULL, script_move_hook = NULL, script_prompt_hook = NULL;
 
 /* What the command being carried out asked for afterwards. */
@@ -30,9 +22,8 @@ void engine_cancel_command(void) { cancelled = true; }
 
 void engine_init(World *w) {
     (void)w;
-    n_hooks = 0;
-    n_specials = 0;
-    n_turn_hooks = n_move_hooks = 0;
+    special_hook = NULL;
+    script_turn_hook = script_move_hook = script_prompt_hook = NULL;
 }
 
 /* open-adventure's linear congruential generator (misc.c), exactly. */
@@ -51,42 +42,7 @@ int engine_random(World *w, int range) {
     return (int)(range * x / LCG_M);
 }
 
-void engine_register_hook(VerbId verb, ObjectId object, RoomId room, ActionHook fn) {
-    if (n_hooks >= MAX_HOOKS) return; /* silently drop; bump MAX_HOOKS if this fires */
-    hooks[n_hooks++] = (HookEntry){ verb, object, room, fn };
-}
-
-void engine_register_special(int code, SpecialHook fn) {
-    if (n_specials >= MAX_SPECIALS) return; /* silently drop; bump MAX_SPECIALS if this fires */
-    specials[n_specials++] = (SpecialEntry){ code, fn };
-}
-
-static bool try_hooks(World *w, VerbId verb, ObjectId obj) {
-    for (int i = 0; i < n_hooks; i++) {
-        HookEntry *h = &hooks[i];
-        if (h->verb   != -1 && h->verb   != verb) continue;
-        if (h->object != -1 && h->object != obj)  continue;
-        if (h->room   != -1 && h->room   != w->current_room) continue;
-        if (h->fn(w, verb, obj)) return true;
-    }
-    return false;
-}
-
-static bool try_special(World *w, int code) {
-    for (int i = 0; i < n_specials; i++)
-        if (specials[i].code == code) return specials[i].fn(w, code);
-    return false;
-}
-
-void engine_register_turn_hook(TurnHook fn) {
-    if (n_turn_hooks >= MAX_TURN_HOOKS) return; /* silently drop; bump MAX_TURN_HOOKS if this fires */
-    turn_hooks[n_turn_hooks++] = fn;
-}
-
-void engine_register_move_hook(TurnHook fn) {
-    if (n_move_hooks >= MAX_TURN_HOOKS) return;
-    move_hooks[n_move_hooks++] = fn;
-}
+void engine_set_special_hook(SpecialHook fn) { special_hook = fn; }
 
 void engine_set_script_hooks(TurnHook turn, TurnHook move, TurnHook prompt) {
     script_turn_hook = turn;
@@ -107,17 +63,12 @@ void engine_set_move_hook(MoveHook fn) { move_hook = fn; }
 void engine_set_no_exit_hook(NoExitHook fn) { no_exit_hook = fn; }
 
 static void run_turn_hooks(World *w) {
-    for (int i = 0; i < n_turn_hooks; i++) turn_hooks[i](w);
     if (script_turn_hook) script_turn_hook(w);
 }
 
-/* Stops at a death: while a script is asking about it, or the game is
+/* False at a death: while a script is asking about it, or the game is
  * over, nothing else should happen this turn. */
 static bool run_move_hooks(World *w) {
-    for (int i = 0; i < n_move_hooks; i++) {
-        move_hooks[i](w);
-        if (w->game_over || script_waiting()) return false;
-    }
     if (script_move_hook) script_move_hook(w);
     return !w->game_over && !script_waiting();
 }
@@ -234,7 +185,7 @@ static void fire_exit(World *w, Exit *e) {
         io_speak(world_get_message(w, e->message));
         return;
     case ACTION_SPECIAL:
-        if (!try_special(w, e->special))
+        if (!special_hook || !special_hook(w, e->special))
             io_speak(w->replies[REPLY_NOTHING_HAPPENS]);
         return;
     }
@@ -548,12 +499,10 @@ static int carry_out(World *w, VerbId verb, const char *verb_word, char *noun_wo
     Object *obj = noun_word[0] ? world_find_object_here(w, w->current_room, noun_word) : NULL;
     ObjectId obj_id = obj ? obj->id : -1;
 
-    /* special-case puzzle hooks get first refusal: C hooks, then
-     * scripted actions (script.h), both ahead of movement and the
-     * built-in verbs so either can take over "take bird" */
+    /* the script's actions (script.h) get first refusal, ahead of
+     * movement and the built-in verbs, so one can take over "take bird" */
     requested = PHASE_NONE;
-    if (try_hooks(w, verb, obj_id) ||
-        script_try_action(w, verb, obj_id, verb_word, noun_word))
+    if (script_try_action(w, verb, obj_id, verb_word, noun_word))
         return requested;
 
     /* Moving - whether or not there's a way that way. */
