@@ -25,6 +25,7 @@ function intro()
   say("Audio realization by Norm Sohl, dedicated to his mother, Dorothy Sohl, who loved radio theater, and to his grandmother, Marion Jansen, who was blind and listened to books on records with him when he was a child.")
   say("It is best played in a darkened, quiet room, with a reasonable supply of tea, or your beverage of choice.")
   say("A paper and pencil for map making might help.")
+  say("When you hear a chime, it is your turn to speak.")
   say("Say help at any time to hear how to play.")
   say("Good luck. And mind the dwarves.")
 end
