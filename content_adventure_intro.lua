@@ -50,12 +50,19 @@ function how_to_play()
   say("Say help at any time to hear these instructions again.")
 end
 
--- "help": the how-to-play (the spoken controls) first, then the original
--- game's own advice on exploring, which is the help verb's canned reply.
--- Both matter to a new player; the original alone says nothing about
--- chimes or speaking.
+-- "help": the how-to-play (the spoken controls), and where to find more.
+-- The original game's own advice on exploring - the help verb's canned
+-- reply - is long (well over a minute aloud) and partly repeats the
+-- how-to-play, so it's offered rather than read every time: "details"
+-- (or "help details") gives it whole.
+Verb { "VERB_DETAILS", words = { "details", "detail" } }
+
 on(VERB_HELP, nil, function()
   how_to_play()
-  say("And here is the original game's advice on exploring.")
+  say("For the original game's detailed advice on exploring, say details.")
+end)
+
+on(VERB_DETAILS, nil, function()
+  say("Here is the original game's advice on exploring.")
   say(verb_reply(VERB_HELP))
 end)

@@ -112,11 +112,11 @@ web/                      — browser front end: app.js (playback, input),
                             and models/ are generated/fetched, gitignored)
 content_adventure_intro.lua — spoken welcome, credits (Crowther, Woods,
                             Raymond's open-adventure), Norm's dedication,
-                            and "say help" (intro(), welcome_back()); the
-                            how-to-play is its own section, heard only on
-                            "help" (since 2026-11-30, Norm's call: the
-                            intro was getting wordy), then the original
-                            game's advice
+                            the chime and "say help" (intro(),
+                            welcome_back()). "help" is the how-to-play and
+                            offers "details": the original game's long help,
+                            whole (since 2026-11-30, Norm's call: the
+                            intro and help were getting wordy)
 content_adventure_world.lua — the world as data (since 2026-11-29): every
                             Verb, Room, Object (+ states), Message and Travel
                             rule, as Lua table constructors. GENERATED from
@@ -228,7 +228,8 @@ answered by the next word; "lamp" alone asks what to do with it.
 Deliberate differences from the original: unlimited lives (with
 "Shall I put you back where you were, just before it happened?" after
 a death, and "You are now on your third life."); a speakable reservoir
-word; the forest hint; Grue's how-to-play before the original's help;
+word; the forest hint; "help" is Grue's how-to-play, the original's
+help is "details";
 no tip about typing "w"; the game saves itself every turn instead of
 "save"/"resume". Builds clean with `-Wall -Wextra -std=c11`.
 

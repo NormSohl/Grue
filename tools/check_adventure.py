@@ -17,7 +17,8 @@ Grue differs on purpose in a few ways, and the comparison allows for
 exactly those:
   - the reservoir's magic word is a real word you can say, picked by the
     same dice (the log's word is swapped for Grue's);
-  - the forest hint, and how-to-play before the original's help;
+  - the forest hint; and "help" gives Grue's how-to-play, the original's
+    help is "details" (the driver sends that for "help");
   - after a death, "Shall I put you back where you were?" (the driver
     answers no, so the original's reincarnation is what's checked), and
     "You are now on your third life." from the second death on;
@@ -117,13 +118,15 @@ def check(exe, name):
     ours_word = ZZWORDS[(ord(word[0]) - ord("a")) % len(ZZWORDS)] if word else None
     if word:
         commands = [re.sub(re.escape(word), ours_word, c, flags=re.I) for c in commands]
+    # The original's help is Grue's "details" ("help" is the how-to-play).
+    commands = ["details" if c.strip().lower() in ("help", "?") else c for c in commands]
     responses = play(exe, commands)
     parts = re.split(r"^> (.*)$", chk, flags=re.M)
     expected = [(parts[i], parts[i + 1]) for i in range(1, len(parts) - 1, 2)][1:]
     expected = expected[:len(commands)]   # the last prompt meets end of input
     for i, (command, want) in enumerate(expected):
         got = responses[i] if i < len(responses) else ""
-        got = re.sub(r"^.*And here is the original game's advice on exploring\.", "", norm(got))
+        got = re.sub(r"^.*Here is the original game's advice on exploring\.", "", norm(got))
         for pattern in GRUE_ONLY:
             got = re.sub(pattern, "", got)
         got = norm(re.sub(r"\s*Goodbye\.\s*$", "", got))

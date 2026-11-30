@@ -33,11 +33,13 @@
  * io_load_state() in io.h): a file, the browser's storage.
  * ------------------------------------------------------------- */
 
-/* FNV-1a over the content's names and counts. */
+/* FNV-1a over the content's names and counts. Rooms and objects only:
+ * a save names no verbs, so a game can gain a command without its
+ * players' games in progress being thrown away. */
 static unsigned long long shape(const World *w) {
     unsigned long long h = 0xcbf29ce484222325ULL;
-    const int counts[3] = { w->n_rooms, w->n_objects, w->n_verbs };
-    for (int i = 0; i < 3; i++) { h ^= (unsigned)counts[i]; h *= 0x100000001b3ULL; }
+    const int counts[2] = { w->n_rooms, w->n_objects };
+    for (int i = 0; i < 2; i++) { h ^= (unsigned)counts[i]; h *= 0x100000001b3ULL; }
     for (int i = 0; i < w->n_rooms; i++)
         for (const char *p = w->rooms[i].name; *p; p++) { h ^= (unsigned char)*p; h *= 0x100000001b3ULL; }
     for (int i = 0; i < w->n_objects; i++)
