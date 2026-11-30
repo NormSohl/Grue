@@ -38,6 +38,11 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      # The original's own test games, replayed and compared word for word:
+      # a change that makes the game play differently doesn't deploy.
+      - name: Check against open-adventure's tests
+        run: make check
+
       - name: Speech libraries
         working-directory: web
         # --ignore-scripts: onnxruntime-node's postinstall downloads native

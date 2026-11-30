@@ -73,25 +73,29 @@ travel rules (including open-adventure's `pct`/`carry`/`with`/
 per-state descriptions and the `treasure` tag, and all motion/action
 vocabulary (with actions' canned default replies).
 
-The puzzle logic that needs real code lives in
-`content_hooks_adventure.c` (hand-written, not generated): the
-dwarves' and pirate's per-turn movement/attacks/robbery, the
-plover-alcove passage, the plover-transport magic word, and the troll
-bridge. The maze needed no hook at all - it's ordinary rooms with
-deliberately similar descriptions. That file's header comment lists
-the deliberate simplifications. Death is the original's reincarnation
-("Do you want me to try to reincarnate you?", in `content_adventure.lua`)
-with unlimited lives, plus a second question: "Shall I put you back
-where you were, just before it happened?" (yes rewinds to that turn's
-autosave; no is the original - back at the building, your things left
-behind). From the second death on you're told which life you're on.
+The game's logic is a port of open-adventure's own C: its actions.c
+(what every verb does) and the parts of its main loop that act on their
+own - darkness and the pits, the lamp's batteries, the cave closing and
+the endgame, scoring and ranks, the ten hints - in
+`content_adventure.lua`, and the dwarves, the pirate, the plover
+passages and the troll bridge in `content_hooks_adventure.c`. The
+engine rolls the original's dice (its LCG) in the original's order and
+follows its turn structure, so the game plays exactly as the original
+does: `make check` replays open-adventure's own seeded test games and
+compares the output word for word.
 
-Not yet ported: hints, scoring classes, turn-count thresholds, object `sounds`/`texts` flavor text, and the endgame.
+Grue differs on purpose in a few places: lives are unlimited, and after
+a death it offers to put you back just before it happened ("no" gives
+the original's reincarnation at the building); from the second death on
+you're told which life you're on. The reservoir's magic word is a real
+word you can say. Lost in the forest, you get a hint. "help" starts
+with Grue's own how-to-play. The game saves itself every turn, so
+there's no "save" or "resume".
 
 Working app name: **Grue**. "Grue" itself doesn't appear to be a
 registered trademark (only "Zork" was, and that lapsed), but this
-hasn't been confirmed via a live USPTO TESS search or an app store
-name check — do both before any public launch or store listing.
+hasn't been confirmed via a USPTO search or an app store name check -
+to be done before any App Store listing.
 
 ## Voice plan
 

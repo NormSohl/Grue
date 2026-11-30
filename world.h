@@ -15,6 +15,7 @@
 #define MAX_INVENTORY  16
 #define MAX_NAME_LEN   32
 #define MAX_TEXT_LEN 1400
+#define MAX_REPLY_LEN 2048  /* a verb's canned reply: the original's "help" runs to 1945 */
 #define MAX_SYNONYMS   10
 #define MAX_STATES      4
 #define MAX_MESSAGES  320
@@ -56,11 +57,15 @@ typedef struct {
     /* Canned reply for verbs the engine has no specific handling for
      * (e.g. "wave" or "rub" before any hook exists for them). Empty
      * string means fall back to the engine's generic "Nothing happens." */
-    char   default_message[MAX_TEXT_LEN];
-    /* True if some room's exits use this verb: a way of moving, so a
-     * room without that exit says "you can't go that way" rather than
-     * the verb's canned reply. Set by world_add_exit. */
+    char   default_message[MAX_REPLY_LEN];
+    /* A way of moving (a direction, a place's name, a magic word): set
+     * by the world file, and by world_add_exit for any verb an exit
+     * uses. A room without that exit says "you can't go that way";
+     * and a second word after one is ignored ("north lamp" goes north,
+     * "look road" looks). */
     bool   motion;
+    /* Takes any second word, not only a thing's name ("say hello"). */
+    bool   takes_text;
 } Verb;
 
 /* ---------------------------------------------------------------
@@ -114,7 +119,11 @@ typedef struct {
     char   short_desc[MAX_TEXT_LEN];
     Exit   exits[MAX_EXITS];
     int    n_exits;
-    bool   visited;
+    /* Times described with its objects listed (open-adventure's
+     * "abbrev"): the long description is given on the first visit and
+     * every World.brevity visits after that, the short one otherwise.
+     * "look" resets it. */
+    int    visits;
     /* True if this room has no real choice: engine_turn executes its
      * VERB_FORCED exit(s) without even prompting for input. Computed
      * by the content loader from open-adventure's empty-verb travel
@@ -150,6 +159,9 @@ typedef struct {
      * leaves both ends of his bridge). */
     RoomId   also_at;
     bool     seen;                    /* described to the player at least once */
+    /* When it was last put down (World.place_clock): a room lists the
+     * most recently placed thing first, as open-adventure does. */
+    unsigned placed;
     char     title[64];               /* how inventory names it ("Brass lantern"); "" = name */
     bool     takeable;
     bool     scenery;                 /* mentioned in room desc, not a separate item */
@@ -204,13 +216,22 @@ typedef struct {
 
     char     replies[N_REPLIES][MAX_TEXT_LEN];
 
+    /* The long description every this many visits (0: only the first);
+     * Adventure's is 5. */
+    int      brevity;
+    unsigned place_clock;
+    /* The dice: open-adventure's linear congruential generator, its
+     * state saved with the game (engine_random() / engine_seed()). */
+    long     rng;
+
     RoomId   current_room;
-    /* Where "back" leads: the room you last stood in and were asked
-     * for a command (forced rooms passed through don't count), and the
-     * room you're being asked in now. Kept by engine_turn. */
+    /* Where you were before your last move, and before the one before
+     * that (open-adventure's oldloc and oldlc2): what "back" uses, and
+     * where your things land if a move kills you. Updated on every way
+     * of moving, as the original does - even one into a wall. */
     RoomId   previous_room;
-    RoomId   prompt_room;
-    int      flags[32];
+    RoomId   previous_room2;
+    int      flags[64];
     int      turn_count;
     bool     game_over;
 } World;
@@ -226,10 +247,16 @@ Verb   *world_find_verb(World *w, const char *word);
 Object *world_find_object_in_room(World *w, RoomId room, const char *word);
 Object *world_find_object_in_inventory(World *w, const char *word);
 Object *world_find_object_anywhere(World *w, const char *word);
+Object *world_find_object_here(World *w, RoomId room, const char *word);   /* carried or in the room */
 
 /* Text for an object's current state (or its plain desc, if it has
  * no states) - what engine_describe_room speaks. May be "". */
 const char *world_object_desc(Object *o);
+
+/* Move an object (a room, INVENTORY or NOWHERE): use this rather than
+ * setting location, so rooms list things in the order they were put
+ * down. */
+void world_place(World *w, Object *o, int location);
 
 /* In that room - lying there, or reachable from there (also_at). */
 static inline bool world_object_at(const Object *o, RoomId room) {
@@ -258,6 +285,7 @@ int  world_find_reply(const char *name);
  * verbs, rooms, objects (and their description or states), messages,
  * and finally exits. Tags are set directly on the Room/Object/Exit. */
 void     world_reset(World *w);
+void     world_finish_load(World *w);   /* after the last object: initial listing order */
 VerbId   world_add_verb(World *w, const char *name, const char *const *syns, int n_syn,
                         const char *default_msg);
 RoomId   world_add_room(World *w, const char *name, const char *long_d, const char *short_d);

@@ -15,10 +15,11 @@
  *   grue-save 1
  *   shape <fingerprint of the content>
  *   room 12
- *   back 11 12      previous room, room of the last prompt ("back")
+ *   back 11 12      the rooms before the last two moves ("back")
  *   turn 230
  *   flags 0 3 1 0 ...
- *   visited 1101000...
+ *   visits 1 0 3 ...   times each room has been described (long every few)
+ *   rng <n>            the dice
  *   obj <id> <location> <state> <takeable> <scenery> <seen> <also_at>
  *   blob <name> <hex>
  *
@@ -72,17 +73,17 @@ static bool put(char *buf, size_t cap, size_t *len, const char *fmt, ...) {
 bool engine_save(const World *w, char *buf, size_t cap) {
     size_t len = 0;
     bool ok = put(buf, cap, &len, "grue-save 1\nshape %llx\nroom %d\nback %d %d\nturn %d\nflags",
-                  shape(w), w->current_room, w->previous_room, w->prompt_room, w->turn_count);
+                  shape(w), w->current_room, w->previous_room, w->previous_room2, w->turn_count);
     for (size_t i = 0; i < sizeof w->flags / sizeof w->flags[0]; i++)
         ok = ok && put(buf, cap, &len, " %d", w->flags[i]);
-    ok = ok && put(buf, cap, &len, "\nvisited ");
+    ok = ok && put(buf, cap, &len, "\nvisits");
     for (int i = 0; i < w->n_rooms; i++)
-        ok = ok && put(buf, cap, &len, "%c", w->rooms[i].visited ? '1' : '0');
-    ok = ok && put(buf, cap, &len, "\n");
+        ok = ok && put(buf, cap, &len, " %d", w->rooms[i].visits);
+    ok = ok && put(buf, cap, &len, "\nrng %ld\nclock %u\n", w->rng, w->place_clock);
     for (int i = 0; i < w->n_objects; i++) {
         const Object *o = &w->objects[i];
-        ok = ok && put(buf, cap, &len, "obj %d %d %d %d %d %d %d\n", i, o->location,
-                       o->current_state, o->takeable, o->scenery, o->seen, o->also_at);
+        ok = ok && put(buf, cap, &len, "obj %d %d %d %d %d %d %d %u\n", i, o->location,
+                       o->current_state, o->takeable, o->scenery, o->seen, o->also_at, o->placed);
     }
     for (int b = 0; b < n_blobs; b++) {
         ok = ok && put(buf, cap, &len, "blob %s ", blobs[b].name);
@@ -108,23 +109,32 @@ static bool restore_line(World *w, char *line) {
         if (sscanf(rest, "%d %d", &prev, &prompt) != 2) return false;
         if (prev < -1 || prev >= w->n_rooms || prompt < -1 || prompt >= w->n_rooms) return false;
         w->previous_room = prev;
-        w->prompt_room = prompt;
+        w->previous_room2 = prompt;
     } else if (strcmp(word, "turn") == 0) {
         w->turn_count = atoi(rest);
     } else if (strcmp(word, "flags") == 0) {
         char *p = (char *)rest;
         for (size_t i = 0; i < sizeof w->flags / sizeof w->flags[0]; i++)
             w->flags[i] = (int)strtol(p, &p, 10);
-    } else if (strcmp(word, "visited") == 0) {
-        for (int i = 0; i < w->n_rooms && rest[i]; i++) w->rooms[i].visited = rest[i] == '1';
+    } else if (strcmp(word, "visited") == 0) {      /* older saves: been there or not */
+        for (int i = 0; i < w->n_rooms && rest[i]; i++) w->rooms[i].visits = rest[i] == '1';
+    } else if (strcmp(word, "visits") == 0) {
+        char *p = (char *)rest;
+        for (int i = 0; i < w->n_rooms; i++) w->rooms[i].visits = (int)strtol(p, &p, 10);
+    } else if (strcmp(word, "rng") == 0) {
+        w->rng = strtol(rest, NULL, 10);
+    } else if (strcmp(word, "clock") == 0) {
+        w->place_clock = (unsigned)strtoul(rest, NULL, 10);
     } else if (strcmp(word, "obj") == 0) {
         int id, loc, state, takeable, scenery, seen, also_at;
-        int n = sscanf(rest, "%d %d %d %d %d %d %d", &id, &loc, &state, &takeable, &scenery,
-                       &seen, &also_at);
-        if (n != 5 && n != 7) return false;   /* 5: a save from before seen/also_at */
+        unsigned placed;
+        int n = sscanf(rest, "%d %d %d %d %d %d %d %u", &id, &loc, &state, &takeable, &scenery,
+                       &seen, &also_at, &placed);
+        if (n != 5 && n != 7 && n != 8) return false;   /* 5, 7: older saves */
         if (id < 0 || id >= w->n_objects) return false;
         Object *o = &w->objects[id];
-        if (n == 7) { o->seen = seen; o->also_at = also_at; }
+        if (n >= 7) { o->seen = seen; o->also_at = also_at; }
+        if (n == 8) o->placed = placed;
         o->location = loc;
         o->current_state = state;
         o->takeable = takeable;

@@ -129,7 +129,8 @@ static Tags field_tags(lua_State *L, int t) {
     return tags;
 }
 
-/* Verb { "VERB_X", words = { "take", "get" }, reply = "..." } */
+/* Verb { "VERB_X", words = { "take", "get" }, reply = "...", motion = true }
+ * motion: a way of moving (see Verb.motion). */
 static int l_verb(lua_State *L) {
     const char *name = first_name(L);
     const char *words[MAX_SYNONYMS + 1];
@@ -137,6 +138,8 @@ static int l_verb(lua_State *L) {
     const char *reply = field_string(L, 1, "reply");
     VerbId id = world_add_verb(world, words[0], words + 1, n - 1, reply);
     if (id < 0) luaL_error(L, "too many verbs (MAX_VERBS in world.h)");
+    world->verbs[id].motion = field_bool(L, 1, "motion");
+    world->verbs[id].takes_text = field_bool(L, 1, "takes_text");
     bind_name(L, name, id);
     return 0;
 }

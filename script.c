@@ -104,10 +104,44 @@ static int l_title(lua_State *s) {
     return 1;
 }
 
+/* message(id): a message's text, for one with blanks to fill in
+ * ("I see no %s here.") - say(message(MSG_NO_SEE):format(word)). */
+static int l_message(lua_State *s) {
+    lua_pushstring(s, world_get_message(world, (int)luaL_checkinteger(s, 1)));
+    return 1;
+}
+
+/* state_desc(obj, n): how the object looks in state n (the room line). */
+static int l_state_desc(lua_State *s) {
+    Object *o = &world->objects[arg_object(s, 1)];
+    lua_Integer n = luaL_checkinteger(s, 2);
+    luaL_argcheck(s, n >= 0 && n < o->n_states, 2, "no such state");
+    lua_pushstring(s, o->state_desc[n]);
+    return 1;
+}
+
+static int l_scenery(lua_State *s) {
+    lua_pushboolean(s, world->objects[arg_object(s, 1)].scenery);
+    return 1;
+}
+
+static int l_takeable(lua_State *s) {
+    lua_pushboolean(s, world->objects[arg_object(s, 1)].takeable);
+    return 1;
+}
+
 /* object_count(): objects are numbered 0 .. object_count() - 1. */
 static int l_object_count(lua_State *s) {
     lua_pushinteger(s, world->n_objects);
     return 1;
+}
+
+/* previous_rooms(): where you were before the last move, and the one
+ * before that (World.previous_room/previous_room2; -1 if none). */
+static int l_previous_rooms(lua_State *s) {
+    lua_pushinteger(s, world->previous_room);
+    lua_pushinteger(s, world->previous_room2);
+    return 2;
 }
 
 /* turns(): commands so far. */
@@ -119,7 +153,16 @@ static int l_turns(lua_State *s) {
 /* pct(n): true n percent of the time - the engine's own dice, the same
  * the travel rules roll (so a test that fixes rand() fixes these too). */
 static int l_pct(lua_State *s) {
-    lua_pushboolean(s, (rand() % 100) < luaL_checkinteger(s, 1));
+    lua_pushboolean(s, engine_random(world, 100) < luaL_checkinteger(s, 1));
+    return 1;
+}
+
+/* random(n): 0..n-1, from the same dice as pct() (the original's
+ * randrange). */
+static int l_random(lua_State *s) {
+    lua_Integer n = luaL_checkinteger(s, 1);
+    luaL_argcheck(s, n > 0, 1, "needs a positive range");
+    lua_pushinteger(s, engine_random(world, (int)n));
     return 1;
 }
 
@@ -174,7 +217,7 @@ static int l_location(lua_State *s) {
 
 /* move(obj, room) - room may be INVENTORY (carried) or NOWHERE (gone). */
 static int l_move(lua_State *s) {
-    world->objects[arg_object(s, 1)].location = arg_room(s, 2);
+    world_place(world, &world->objects[arg_object(s, 1)], arg_room(s, 2));
     return 0;
 }
 
@@ -202,14 +245,53 @@ static int l_state_line(lua_State *s) {
     return 1;
 }
 
-/* travel(room): put the player there and describe it, as moving does. */
+/* travel(room): put the player there; it counts as a move, so the
+ * dwarves act and the room is described when the command is done. */
 static int l_travel(lua_State *s) {
     RoomId r = arg_room(s, 1);
     luaL_argcheck(s, r >= 0, 1, "can't travel there");
     world->current_room = r;
-    engine_describe_room(world, r);
+    engine_moved();
     return 0;
 }
+
+/* moved(): this command counts as a move (dwarves act, the room is
+ * described again). redescribe(): just describe the room again.
+ * full_description(): ... and in full, next time it's described. */
+static int l_moved(lua_State *s) { (void)s; engine_moved(); return 0; }
+/* expect_object(verb): "Drop what?" - the next word may be the answer. */
+static int l_expect_object(lua_State *s) {
+    engine_expect_object((VerbId)luaL_checkinteger(s, 1));
+    return 0;
+}
+static int l_redescribe(lua_State *s) { (void)s; engine_redescribe(); return 0; }
+static int l_full_description(lua_State *s) {
+    (void)s;
+    world->rooms[world->current_room].visits = 0;
+    return 0;
+}
+
+/* set_brevity(n): the long description every n visits. */
+static int l_set_brevity(lua_State *s) {
+    world->brevity = (int)luaL_checkinteger(s, 1);
+    return 0;
+}
+
+/* seed(n): set the dice (the original's "seed" command). */
+static int l_seed(lua_State *s) {
+    engine_seed(world, (long)luaL_checkinteger(s, 1));
+    return 0;
+}
+
+/* add_turns(n): correct the turn count (the original's "seed" doesn't
+ * count as one). */
+static int l_add_turns(lua_State *s) {
+    world->turn_count += (int)luaL_checkinteger(s, 1);
+    return 0;
+}
+
+/* cancel_command(): this turn's command is moot (the cave just closed). */
+static int l_cancel_command(lua_State *s) { (void)s; engine_cancel_command(); return 0; }
 
 /* Whether take can pick it up, and whether the room description
  * mentions it on its own line (scenery is part of the room's own text):
@@ -265,36 +347,54 @@ static int l_object_has(lua_State *s) {
 }
 
 /* go_back(): "moved", "forgotten" or "no_route" (engine_go_back). */
+/* go_back(refuse): refuse = this room forbids it (the content's call);
+ * the rooms are noted either way. "moved", "forgotten", "no_route" or
+ * "refused". Counts as a move. */
 static int l_go_back(lua_State *s) {
-    static const char *const names[] = { "moved", "forgotten", "no_route" };
-    lua_pushstring(s, names[engine_go_back(world)]);
+    static const char *const names[] = { "moved", "forgotten", "no_route", "refused" };
+    lua_pushstring(s, names[engine_go_back(world, lua_toboolean(s, 1))]);
+    engine_moved();
     return 1;
 }
 
-/* each_turn(fn): run fn after every turn, the way a C TurnHook runs.
- * For things that happen on their own - a hint, a timer - rather than
- * in answer to a command. */
-static int l_each_turn(lua_State *s) {
+/* each_turn(fn): fn runs once per command, before it's carried out
+ * (engine.h's turn hooks): the lamp burning down, a clock ticking.
+ * after_move(fn): fn runs after each move, before the room is described
+ * (the move hooks): a fall in the dark. These run as actions do, so
+ * they may ask() - a death's question. */
+static int add_to(lua_State *s, const char *key) {
     luaL_checktype(s, 1, LUA_TFUNCTION);
-    lua_getfield(s, LUA_REGISTRYINDEX, "grue_each_turn");
+    lua_getfield(s, LUA_REGISTRYINDEX, key);
     lua_pushvalue(s, 1);
     lua_rawseti(s, -2, (lua_Integer)luaL_len(s, -2) + 1);
     lua_pop(s, 1);
     return 0;
 }
+static int l_each_turn(lua_State *s) { return add_to(s, "grue_each_turn"); }
+static int l_after_move(lua_State *s) { return add_to(s, "grue_after_move"); }
+/* before_prompt(fn): just before the player is asked for a command. */
+static int l_before_prompt(lua_State *s) { return add_to(s, "grue_before_prompt"); }
 
-/* The TurnHook behind each_turn(). Plain calls, not coroutines: a
- * per-turn function can't stop to ask(). Skipped while one is asking. */
-static void script_turn(World *w) {
+static bool run(lua_State *co, int nargs);
+
+/* Run a list's functions in order, each as a coroutine; one that asks
+ * something stops the rest (the answer comes next turn). */
+static void run_list(World *w, const char *key) {
     if (!L || script_waiting()) return;
     world = w;
-    lua_getfield(L, LUA_REGISTRYINDEX, "grue_each_turn");
-    for (lua_Integer i = 1; i <= luaL_len(L, -1); i++) {
-        lua_rawgeti(L, -1, i);
-        if (lua_pcall(L, 0, 0, 0) != LUA_OK) report();
+    lua_getfield(L, LUA_REGISTRYINDEX, key);
+    for (lua_Integer i = 1; i <= luaL_len(L, -1) && !script_waiting() && !w->game_over; i++) {
+        lua_State *co = lua_newthread(L);
+        lua_rawgeti(L, -2, i);
+        lua_xmove(L, co, 1);
+        run(co, 0);
+        lua_pop(L, 1);   /* the thread (a parked one is kept by run) */
     }
     lua_pop(L, 1);
 }
+static void script_turn(World *w) { run_list(w, "grue_each_turn"); }
+static void script_after_move(World *w) { run_list(w, "grue_after_move"); }
+static void script_before_prompt(World *w) { run_list(w, "grue_before_prompt"); }
 
 /* game_over(): the game ends after this turn (and its save is cleared). */
 static int l_game_over(lua_State *s) {
@@ -378,13 +478,18 @@ static const luaL_Reg API[] = {
     { "flag", l_flag }, { "set_flag", l_set_flag }, { "on", l_on }, { "travel", l_travel },
     { "set_takeable", l_set_takeable }, { "set_scenery", l_set_scenery },
     { "carried", l_carried }, { "game_over", l_game_over }, { "rewind", l_rewind },
-    { "go_back", l_go_back }, { "each_turn", l_each_turn },
+    { "go_back", l_go_back }, { "each_turn", l_each_turn }, { "after_move", l_after_move },
+    { "before_prompt", l_before_prompt },
     { "room_has", l_room_has }, { "object_has", l_object_has },
     { "also_at", l_also_at }, { "set_also_at", l_set_also_at }, { "seen", l_seen },
     { "set_seen", l_set_seen }, { "title", l_title }, { "object_count", l_object_count },
-    { "turns", l_turns }, { "pct", l_pct }, { "forced", l_forced }, { "verb_reply", l_verb_reply },
+    { "turns", l_turns }, { "previous_rooms", l_previous_rooms }, { "pct", l_pct }, { "random", l_random }, { "forced", l_forced }, { "verb_reply", l_verb_reply },
     { "look", l_look }, { "noun", l_noun }, { "verb_word", l_verb_word },
-    { "object_word", l_object_word },
+    { "moved", l_moved }, { "expect_object", l_expect_object }, { "redescribe", l_redescribe },
+    { "full_description", l_full_description }, { "set_brevity", l_set_brevity },
+    { "seed", l_seed }, { "add_turns", l_add_turns }, { "cancel_command", l_cancel_command },
+    { "object_word", l_object_word }, { "message", l_message },
+    { "state_desc", l_state_desc }, { "takeable", l_takeable }, { "scenery", l_scenery },
     { NULL, NULL },
 };
 
@@ -419,7 +524,11 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
     lua_setfield(L, LUA_REGISTRYINDEX, "grue_actions");
     lua_newtable(L);
     lua_setfield(L, LUA_REGISTRYINDEX, "grue_each_turn");
-    engine_register_turn_hook(script_turn);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, "grue_after_move");
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, "grue_before_prompt");
+    engine_set_script_hooks(script_turn, script_after_move, script_before_prompt);
     lua_pushinteger(L, INVENTORY); lua_setglobal(L, "INVENTORY");
     lua_pushinteger(L, NOWHERE);   lua_setglobal(L, "NOWHERE");
     lua_pushglobaltable(L);
@@ -439,6 +548,7 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
              lua_pcall(L, 0, 0, 0) == LUA_OK;
         if (!ok) report();
     }
+    if (ok) world_finish_load(w);
     return ok;
 }
 
@@ -462,6 +572,16 @@ static bool run(lua_State *co, int nargs) {
     bool handled = !(nres > 0 && lua_isboolean(co, -nres) && !lua_toboolean(co, -nres));
     lua_pop(co, nres);
     return handled;
+}
+
+/* The command's words as said, kept for the turn hooks (each_turn) as
+ * well as the actions. Copied: the engine's buffers are its own. */
+static char cmd_verb[64], cmd_noun[64];
+void script_set_command(const char *verb_word, const char *noun_word) {
+    snprintf(cmd_verb, sizeof cmd_verb, "%s", verb_word ? verb_word : "");
+    snprintf(cmd_noun, sizeof cmd_noun, "%s", noun_word ? noun_word : "");
+    cur_verb_word = cmd_verb;
+    cur_noun_word = cmd_noun;
 }
 
 bool script_try_action(World *w, VerbId verb, ObjectId obj,
@@ -521,13 +641,17 @@ const ScriptAction *script_actions(int *count) {
 }
 
 /* ---- content hooks, for scripts ----
- * on_describe(fn(room)): before a room is described; fn returns true if
- *   it described the room itself. on_move(fn(from, to)): before a
+ * on_describe(fn(room, stage)): stage 0 before a room is described - fn
+ *   returns true if it described the room itself; stage 1 after the
+ *   room's own text. on_move(fn(from, to)): before a
  *   travel rule moves the player; returns where to go instead, false to
  *   stay, nil for no change. on_no_exit(fn(verb)): a way of moving with
- *   no exit here; true if it answered. One of each (the last set wins);
+ *   no exit here; true if it answered. on_reword(fn(word1, word2)): a
+ *   command with no verb; returns the command meant, as text, or nil.
+ *   One of each (the last set wins);
  *   see the matching C hooks in engine.h. */
-static int describe_ref = LUA_NOREF, move_ref = LUA_NOREF, no_exit_ref = LUA_NOREF;
+static int describe_ref = LUA_NOREF, move_ref = LUA_NOREF, no_exit_ref = LUA_NOREF,
+           reword_ref = LUA_NOREF, object_text_ref = LUA_NOREF;
 
 static bool call_hook(int ref, int nargs, int *result_type) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
@@ -537,12 +661,13 @@ static bool call_hook(int ref, int nargs, int *result_type) {
     return true;
 }
 
-static bool lua_describe_hook(World *w, RoomId room) {
+static bool lua_describe_hook(World *w, RoomId room, int stage) {
     if (describe_ref == LUA_NOREF) return false;
     world = w;
     int t;
     lua_pushinteger(L, room);
-    if (!call_hook(describe_ref, 1, &t)) return false;
+    lua_pushinteger(L, stage);
+    if (!call_hook(describe_ref, 2, &t)) return false;
     bool handled = lua_toboolean(L, -1);
     lua_pop(L, 1);
     return handled;
@@ -573,6 +698,34 @@ static bool lua_no_exit_hook(World *w, VerbId verb) {
     return handled;
 }
 
+static bool lua_reword_hook(World *w, const char *word1, const char *word2,
+                            char *out, size_t cap) {
+    if (reword_ref == LUA_NOREF) return false;
+    world = w;
+    int t;
+    lua_pushstring(L, word1);
+    if (word2[0]) lua_pushstring(L, word2); else lua_pushnil(L);
+    if (!call_hook(reword_ref, 2, &t)) return false;
+    bool ok = t == LUA_TSTRING;
+    if (ok) snprintf(out, cap, "%s", lua_tostring(L, -1));
+    lua_pop(L, 1);
+    return ok;
+}
+
+static bool lua_object_text_hook(World *w, ObjectId obj, const char *text,
+                                 char *out, size_t cap) {
+    if (object_text_ref == LUA_NOREF) return false;
+    world = w;
+    int t;
+    lua_pushinteger(L, obj);
+    lua_pushstring(L, text);
+    if (!call_hook(object_text_ref, 2, &t)) return false;
+    bool ok = t == LUA_TSTRING;
+    if (ok) snprintf(out, cap, "%s", lua_tostring(L, -1));
+    lua_pop(L, 1);
+    return ok;
+}
+
 static int set_hook(lua_State *s, int *ref) {
     luaL_checktype(s, 1, LUA_TFUNCTION);
     if (*ref != LUA_NOREF) luaL_unref(s, LUA_REGISTRYINDEX, *ref);
@@ -583,11 +736,17 @@ static int set_hook(lua_State *s, int *ref) {
 static int l_on_describe(lua_State *s) { engine_set_describe_hook(lua_describe_hook); return set_hook(s, &describe_ref); }
 static int l_on_move(lua_State *s) { engine_set_move_hook(lua_move_hook); return set_hook(s, &move_ref); }
 static int l_on_no_exit(lua_State *s) { engine_set_no_exit_hook(lua_no_exit_hook); return set_hook(s, &no_exit_ref); }
+static int l_on_reword(lua_State *s) { engine_set_reword_hook(lua_reword_hook); return set_hook(s, &reword_ref); }
+static int l_on_object_text(lua_State *s) {
+    engine_set_object_text_hook(lua_object_text_hook);
+    return set_hook(s, &object_text_ref);
+}
 
 static void script_open_hooks(lua_State *s) {
     static const luaL_Reg HOOKS[] = {
         { "on_describe", l_on_describe }, { "on_move", l_on_move },
-        { "on_no_exit", l_on_no_exit }, { NULL, NULL },
+        { "on_no_exit", l_on_no_exit }, { "on_reword", l_on_reword },
+        { "on_object_text", l_on_object_text }, { NULL, NULL },
     };
     lua_pushglobaltable(s);
     luaL_setfuncs(s, HOOKS, 0);

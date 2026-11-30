@@ -103,6 +103,12 @@ FULL_WORDS = {
     "ratio": ["rations"], "spelu": ["spelunker"], "shado": ["shadow"],
     "figur": ["figure"], "windo": ["window"], "appen": ["appendage"],
     "lepor": ["leporine"], "spice": ["spices"],
+    # real words that are also the stub of a longer one
+    "jewel": ["jewelry", "jewel", "jewels"], "beans": ["beans", "beanstalk"],
+    # The reservoir's magic word: open-adventure makes up a random
+    # "Z'ZZZ"-like string each game, which can't be said aloud. Grue picks
+    # one of these real words instead (content_adventure.lua, zzword()).
+    "z'zzz": ["zephyr", "zircon", "zodiac", "zenith", "quasar", "nimbus", "zigzag", "vortex"],
 }
 
 # The diagonals were only ever "ne", "nw", ...: with five-letter matching
@@ -201,6 +207,18 @@ def main():
                     mname = f"{tag}_{ident('OBJ', oname)[4:]}_{i}"
                     messages.append((mname, t))
                     table.setdefault(oname, {})[i] = mname
+    # Hints (the original's checkhints): a question and the hint itself
+    # for each, offered after enough turns in the rooms tagged for it.
+    hint_list = []
+    for h in db["hints"]:
+        h = h["hint"]
+        messages.append((f"HINT_{h['name']}_QUERY", h["question"]))
+        messages.append((f"HINT_{h['name']}", h["hint"]))
+        hint_list.append(h)
+    hint_rooms = {}
+    for lname, lbody in db["locations"]:
+        for h in lbody.get("hints") or []:
+            hint_rooms.setdefault(lname, []).append("hint_" + h["name"].lower())
     class_msgs = []
     for i, c in enumerate(db["classes"]):
         mname = None
@@ -308,11 +326,13 @@ def main():
         return "{ " + ", ".join(lua_str(x) for x in full_words(words)) + " }"
 
     for name, body in motions:
-        w.append(f"Verb {{ {lua_str(ident('VERB', name))}, words = {words_list(body['words'])} }}")
+        w.append(f"Verb {{ {lua_str(ident('VERB', name))}, words = {words_list(body['words'])}, motion = true }}")
     for name, body in actions:
         msg = body.get("message")
         reply = "" if msg in (None, "NO_MESSAGE") else f", reply = {lua_str(msg)}"
-        w.append(f"Verb {{ {lua_str(ident('VERB', name))}, words = {words_list(body['words'])}{reply} }}")
+        # "say" takes any word; "seed" and "waste" take a number.
+        text = ", takes_text = true" if name in ("SAY", "SEED", "WASTE") else ""
+        w.append(f"Verb {{ {lua_str(ident('VERB', name))}, words = {words_list(body['words'])}{reply}{text} }}")
     w.append("")
 
     # ---- rooms ----
@@ -330,7 +350,7 @@ def main():
         # Every open-adventure room condition becomes a tag ("lit",
         # "deep", "noback", "forest", "fluid", "oily", ...): the engine
         # stores them without knowing them; hooks and scripts ask.
-        tags = [k.lower() for k, v in cond.items() if v]
+        tags = [k.lower() for k, v in cond.items() if v] + hint_rooms.get(name, [])
         if tags:
             parts.append("tags = { " + ", ".join(lua_str(t) for t in tags) + " }")
         w.append("Room { " + ",\n  ".join(parts) + " }")
@@ -417,7 +437,10 @@ def main():
             cond = rule.get("cond")
             if cond:
                 if cond[0] == "nodwarves":
-                    items.append('tags = { "nodwarves" }')
+                    # The original compiles "nodwarves" as a 100% chance:
+                    # always passes, but rolls the dice - and every later
+                    # roll depends on that, so Grue rolls too.
+                    items.append('pct = 100, tags = { "nodwarves" }')
                 elif cond[0] == "pct":
                     items.append(f"pct = {cond[1]}")
                 elif cond[0] in ("carry", "with"):
@@ -435,6 +458,10 @@ def main():
         w.append(f"Travel {{ {ident('LOC', name)},")
         w += rules
         w.append("}")
+    w.append("")
+    # The engine's "I don't know that word." in the original's words.
+    dont_know = dict(db["arbitrary_messages"])["DONT_KNOW"]
+    w.append(f"Reply {{ \"unknown_word\", {lua_str(dont_know)} }}")
     w.append("")
     w.append(f"Start({ident('LOC', 'LOC_START')})")
     w.append("")
@@ -474,6 +501,12 @@ def main():
     for name, body in locations:
         if body.get("loud"):
             lua.append(f"  [{ident('LOC', name)}] = true,")
+    lua += ["}", ""]
+    lua.append("-- hints, in the original's order: { room tag, turns there first, points, question, hint }")
+    lua.append("HINTS = {")
+    for h in hint_list:
+        lua.append(f"  {{ \"hint_{h['name'].lower()}\", {h['turns']}, {h['penalty']}, "
+                   f"{ident('MSG', 'HINT_' + h['name'] + '_QUERY')}, {ident('MSG', 'HINT_' + h['name'])} }},")
     lua += ["}", ""]
     lua.append("-- score classes: { highest score in the class, MSG }")
     lua.append("CLASSES = {")

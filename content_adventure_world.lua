@@ -9,83 +9,83 @@
 -- the C hooks, the Lua actions and this file always agree.
 
 -- ---- verbs: motions first, then actions (with a default reply) ----
-Verb { "VERB_ROAD", words = { "road", "hill" } }
-Verb { "VERB_ENTER", words = { "enter" } }
-Verb { "VERB_UPSTREAM", words = { "upstream" } }
-Verb { "VERB_DOWNSTREAM", words = { "downstream" } }
-Verb { "VERB_FOREST", words = { "forest" } }
-Verb { "VERB_FORWARD", words = { "forward", "continue", "onward" } }
-Verb { "VERB_BACK", words = { "back", "return", "retreat" } }
-Verb { "VERB_VALLEY", words = { "valley" } }
-Verb { "VERB_STAIRS", words = { "stairs", "stair", "staircase" } }
-Verb { "VERB_OUTSIDE", words = { "out", "outside", "exit", "leave" } }
-Verb { "VERB_BUILDING", words = { "building", "house" } }
-Verb { "VERB_GULLY", words = { "gully" } }
-Verb { "VERB_STREAM", words = { "stream" } }
-Verb { "VERB_FORK", words = { "fork" } }
-Verb { "VERB_BED", words = { "bed" } }
-Verb { "VERB_CRAWL", words = { "crawl" } }
-Verb { "VERB_COBBLE", words = { "cobble" } }
-Verb { "VERB_INSIDE", words = { "inward", "inside", "in" } }
-Verb { "VERB_SURFACE", words = { "surface" } }
-Verb { "VERB_NUL", words = { "null", "nowhere" } }
-Verb { "VERB_DARK", words = { "dark" } }
-Verb { "VERB_PASSAGE", words = { "passage", "tunnel" } }
-Verb { "VERB_LOW", words = { "low" } }
-Verb { "VERB_CANYON", words = { "canyon" } }
-Verb { "VERB_AWKWARD", words = { "awkward" } }
-Verb { "VERB_GIANT", words = { "giant" } }
-Verb { "VERB_VIEW", words = { "view" } }
-Verb { "VERB_UP", words = { "upward", "up", "u", "above", "ascend" } }
-Verb { "VERB_DOWN", words = { "d", "downward", "down", "descend" } }
-Verb { "VERB_PIT", words = { "pit" } }
-Verb { "VERB_OUTDOORS", words = { "outdoors" } }
-Verb { "VERB_CRACK", words = { "crack" } }
-Verb { "VERB_STEPS", words = { "steps" } }
-Verb { "VERB_DOME", words = { "dome" } }
-Verb { "VERB_LEFT", words = { "left" } }
-Verb { "VERB_RIGHT", words = { "right" } }
-Verb { "VERB_HALL", words = { "hall" } }
-Verb { "VERB_JUMP", words = { "jump" } }
-Verb { "VERB_BARREN", words = { "barren" } }
-Verb { "VERB_OVER", words = { "over" } }
-Verb { "VERB_ACROSS", words = { "across" } }
-Verb { "VERB_EAST", words = { "east", "e" } }
-Verb { "VERB_WEST", words = { "west", "w" } }
-Verb { "VERB_NORTH", words = { "north", "n" } }
-Verb { "VERB_SOUTH", words = { "south", "s" } }
-Verb { "VERB_NE", words = { "ne", "northeast" } }
-Verb { "VERB_SE", words = { "se", "southeast" } }
-Verb { "VERB_SW", words = { "sw", "southwest" } }
-Verb { "VERB_NW", words = { "nw", "northwest" } }
-Verb { "VERB_DEBRIS", words = { "debris" } }
-Verb { "VERB_HOLE", words = { "hole" } }
-Verb { "VERB_WALL", words = { "wall" } }
-Verb { "VERB_BROKEN", words = { "broken" } }
-Verb { "VERB_Y2", words = { "y2" } }
-Verb { "VERB_CLIMB", words = { "climb" } }
-Verb { "VERB_LOOK", words = { "l", "x", "look", "examine", "touch", "describe" } }
-Verb { "VERB_FLOOR", words = { "floor" } }
-Verb { "VERB_ROOM", words = { "room" } }
-Verb { "VERB_SLIT", words = { "slit" } }
-Verb { "VERB_SLAB", words = { "slab", "slabroom" } }
-Verb { "VERB_XYZZY", words = { "xyzzy" } }
-Verb { "VERB_DEPRESSION", words = { "depression" } }
-Verb { "VERB_ENTRANCE", words = { "entrance" } }
-Verb { "VERB_PLUGH", words = { "plugh" } }
-Verb { "VERB_SECRET", words = { "secret" } }
-Verb { "VERB_CAVE", words = { "cave" } }
-Verb { "VERB_CROSS", words = { "cross" } }
-Verb { "VERB_BEDQUILT", words = { "bedquilt" } }
-Verb { "VERB_PLOVER", words = { "plover" } }
-Verb { "VERB_ORIENTAL", words = { "oriental" } }
-Verb { "VERB_CAVERN", words = { "cavern" } }
-Verb { "VERB_SHELLROOM", words = { "shell" } }
-Verb { "VERB_RESERVOIR", words = { "reservoir" } }
-Verb { "VERB_OFFICE", words = { "main", "office" } }
+Verb { "VERB_ROAD", words = { "road", "hill" }, motion = true }
+Verb { "VERB_ENTER", words = { "enter" }, motion = true }
+Verb { "VERB_UPSTREAM", words = { "upstream" }, motion = true }
+Verb { "VERB_DOWNSTREAM", words = { "downstream" }, motion = true }
+Verb { "VERB_FOREST", words = { "forest" }, motion = true }
+Verb { "VERB_FORWARD", words = { "forward", "continue", "onward" }, motion = true }
+Verb { "VERB_BACK", words = { "back", "return", "retreat" }, motion = true }
+Verb { "VERB_VALLEY", words = { "valley" }, motion = true }
+Verb { "VERB_STAIRS", words = { "stairs", "stair", "staircase" }, motion = true }
+Verb { "VERB_OUTSIDE", words = { "out", "outside", "exit", "leave" }, motion = true }
+Verb { "VERB_BUILDING", words = { "building", "house" }, motion = true }
+Verb { "VERB_GULLY", words = { "gully" }, motion = true }
+Verb { "VERB_STREAM", words = { "stream" }, motion = true }
+Verb { "VERB_FORK", words = { "fork" }, motion = true }
+Verb { "VERB_BED", words = { "bed" }, motion = true }
+Verb { "VERB_CRAWL", words = { "crawl" }, motion = true }
+Verb { "VERB_COBBLE", words = { "cobble" }, motion = true }
+Verb { "VERB_INSIDE", words = { "inward", "inside", "in" }, motion = true }
+Verb { "VERB_SURFACE", words = { "surface" }, motion = true }
+Verb { "VERB_NUL", words = { "null", "nowhere" }, motion = true }
+Verb { "VERB_DARK", words = { "dark" }, motion = true }
+Verb { "VERB_PASSAGE", words = { "passage", "tunnel" }, motion = true }
+Verb { "VERB_LOW", words = { "low" }, motion = true }
+Verb { "VERB_CANYON", words = { "canyon" }, motion = true }
+Verb { "VERB_AWKWARD", words = { "awkward" }, motion = true }
+Verb { "VERB_GIANT", words = { "giant" }, motion = true }
+Verb { "VERB_VIEW", words = { "view" }, motion = true }
+Verb { "VERB_UP", words = { "upward", "up", "u", "above", "ascend" }, motion = true }
+Verb { "VERB_DOWN", words = { "d", "downward", "down", "descend" }, motion = true }
+Verb { "VERB_PIT", words = { "pit" }, motion = true }
+Verb { "VERB_OUTDOORS", words = { "outdoors" }, motion = true }
+Verb { "VERB_CRACK", words = { "crack" }, motion = true }
+Verb { "VERB_STEPS", words = { "steps" }, motion = true }
+Verb { "VERB_DOME", words = { "dome" }, motion = true }
+Verb { "VERB_LEFT", words = { "left" }, motion = true }
+Verb { "VERB_RIGHT", words = { "right" }, motion = true }
+Verb { "VERB_HALL", words = { "hall" }, motion = true }
+Verb { "VERB_JUMP", words = { "jump" }, motion = true }
+Verb { "VERB_BARREN", words = { "barren" }, motion = true }
+Verb { "VERB_OVER", words = { "over" }, motion = true }
+Verb { "VERB_ACROSS", words = { "across" }, motion = true }
+Verb { "VERB_EAST", words = { "east", "e" }, motion = true }
+Verb { "VERB_WEST", words = { "west", "w" }, motion = true }
+Verb { "VERB_NORTH", words = { "north", "n" }, motion = true }
+Verb { "VERB_SOUTH", words = { "south", "s" }, motion = true }
+Verb { "VERB_NE", words = { "ne", "northeast" }, motion = true }
+Verb { "VERB_SE", words = { "se", "southeast" }, motion = true }
+Verb { "VERB_SW", words = { "sw", "southwest" }, motion = true }
+Verb { "VERB_NW", words = { "nw", "northwest" }, motion = true }
+Verb { "VERB_DEBRIS", words = { "debris" }, motion = true }
+Verb { "VERB_HOLE", words = { "hole" }, motion = true }
+Verb { "VERB_WALL", words = { "wall" }, motion = true }
+Verb { "VERB_BROKEN", words = { "broken" }, motion = true }
+Verb { "VERB_Y2", words = { "y2" }, motion = true }
+Verb { "VERB_CLIMB", words = { "climb" }, motion = true }
+Verb { "VERB_LOOK", words = { "l", "x", "look", "examine", "touch", "describe" }, motion = true }
+Verb { "VERB_FLOOR", words = { "floor" }, motion = true }
+Verb { "VERB_ROOM", words = { "room" }, motion = true }
+Verb { "VERB_SLIT", words = { "slit" }, motion = true }
+Verb { "VERB_SLAB", words = { "slab", "slabroom" }, motion = true }
+Verb { "VERB_XYZZY", words = { "xyzzy" }, motion = true }
+Verb { "VERB_DEPRESSION", words = { "depression" }, motion = true }
+Verb { "VERB_ENTRANCE", words = { "entrance" }, motion = true }
+Verb { "VERB_PLUGH", words = { "plugh" }, motion = true }
+Verb { "VERB_SECRET", words = { "secret" }, motion = true }
+Verb { "VERB_CAVE", words = { "cave" }, motion = true }
+Verb { "VERB_CROSS", words = { "cross" }, motion = true }
+Verb { "VERB_BEDQUILT", words = { "bedquilt" }, motion = true }
+Verb { "VERB_PLOVER", words = { "plover" }, motion = true }
+Verb { "VERB_ORIENTAL", words = { "oriental" }, motion = true }
+Verb { "VERB_CAVERN", words = { "cavern" }, motion = true }
+Verb { "VERB_SHELLROOM", words = { "shell" }, motion = true }
+Verb { "VERB_RESERVOIR", words = { "reservoir" }, motion = true }
+Verb { "VERB_OFFICE", words = { "main", "office" }, motion = true }
 Verb { "VERB_CARRY", words = { "g", "carry", "take", "keep", "catch", "steal", "capture", "get", "tote", "snarf" }, reply = "You are already carrying it!" }
 Verb { "VERB_DROP", words = { "drop", "release", "free", "discard", "dump" }, reply = "You aren't carrying it!" }
-Verb { "VERB_SAY", words = { "say", "chant", "sing", "utter", "mumble" } }
+Verb { "VERB_SAY", words = { "say", "chant", "sing", "utter", "mumble" }, takes_text = true }
 Verb { "VERB_UNLOCK", words = { "unlock", "open" }, reply = "I don't know how to lock or unlock such a thing." }
 Verb { "VERB_NOTHING", words = { "z", "nothing" } }
 Verb { "VERB_LOCK", words = { "lock", "close" }, reply = "I don't know how to lock or unlock such a thing." }
@@ -124,9 +124,9 @@ Verb { "VERB_SAVE", words = { "suspend", "pause", "save" }, reply = "Huh?" }
 Verb { "VERB_RESUME", words = { "resume", "restart" }, reply = "Huh?" }
 Verb { "VERB_FLY", words = { "fly" }, reply = "I'm game.  Would you care to explain how?" }
 Verb { "VERB_LISTEN", words = { "listen" }, reply = "I'm afraid I don't understand." }
-Verb { "VERB_PART", words = { "z'zzz" }, reply = "Nothing happens." }
-Verb { "VERB_SEED", words = { "seed" }, reply = "Seed set to %d" }
-Verb { "VERB_WASTE", words = { "waste" }, reply = "Game limit is now %d" }
+Verb { "VERB_PART", words = { "zephyr", "zircon", "zodiac", "zenith", "quasar", "nimbus", "zigzag", "vortex" }, reply = "Nothing happens." }
+Verb { "VERB_SEED", words = { "seed" }, reply = "Seed set to %d", takes_text = true }
+Verb { "VERB_WASTE", words = { "waste" }, reply = "Game limit is now %d", takes_text = true }
 Verb { "VERB_THANKYOU", words = { "thank" }, reply = "You're quite welcome." }
 Verb { "VERB_INVALIDMAGIC", words = { "sesame", "opens", "abra", "abracadabra", "shazam", "hocus", "pocus" }, reply = "Good try, but that is an old worn-out magic word." }
 Verb { "VERB_HELP", words = { "help", "?" }, reply = [[I know of places, actions, and things.  Most of my vocabulary
@@ -241,7 +241,7 @@ Room { "LOC_CLIFF",
   long = [[The forest thins out here to reveal a steep cliff.  There is no way
 down, but a small ledge can be seen to the west across the chasm.]],
   short = "You're at cliff.",
-  tags = { "above", "noback", "lit" } }
+  tags = { "above", "noback", "lit", "hint_cliff" } }
 Room { "LOC_SLIT",
   long = [[At your feet all the water of the stream splashes into a 2-inch slit
 in the rock.  Downstream the streambed is bare rock.]],
@@ -252,7 +252,7 @@ Room { "LOC_GRATE",
 dirt is a strong steel grate mounted in concrete.  A dry streambed
 leads into the depression.]],
   short = "You're outside grate.",
-  tags = { "above", "lit" } }
+  tags = { "above", "lit", "hint_cave", "hint_jade" } }
 Room { "LOC_BELOWGRATE",
   long = [[You are in a small chamber beneath a 3x3 steel grate to the surface.
 A low crawl over cobbles leads inward to the west.]],
@@ -275,7 +275,8 @@ Room { "LOC_BIRDCHAMBER",
   long = [[You are in a splendid chamber thirty feet high.  The walls are frozen
 rivers of orange stone.  An awkward canyon and a good passage exit
 from east and west sides of the chamber.]],
-  short = "You're in bird chamber." }
+  short = "You're in bird chamber.",
+  tags = { "hint_bird" } }
 Room { "LOC_PITTOP",
   long = [[At your feet is a small pit breathing traces of white mist.  An east
 passage ends here except for a small crack leading on.]],
@@ -287,7 +288,7 @@ staircase leads downward.  The hall is filled with wisps of white mist
 swaying to and fro almost as if alive.  A cold wind blows up the
 staircase.  There is a passage at the top of a dome behind you.]],
   short = "You're in Hall of Mists.",
-  tags = { "deep" } }
+  tags = { "deep", "hint_jade" } }
 Room { "LOC_CRACK",
   long = [[The crack is far too small for you to follow.  At its widest it is
 barely wide enough to admit your foot.]],
@@ -306,7 +307,7 @@ Room { "LOC_KINGHALL",
   long = [[You are in the Hall of the Mountain King, with passages off in all
 directions.]],
   short = "You're in Hall of Mt King.",
-  tags = { "deep" } }
+  tags = { "deep", "hint_snake" } }
 Room { "LOC_NECKBROKE",
   long = "You are at the bottom of the pit with a broken neck.",
   tags = { "deep" } }
@@ -408,49 +409,49 @@ passage 6 feet off the floor.]],
   tags = { "deep" } }
 Room { "LOC_ALIKE1",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE2",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE3",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE4",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_MAZEEND1",
   long = "Dead end",
-  tags = { "deep", "noarrr", "allalike" } }
+  tags = { "deep", "noarrr", "allalike", "hint_maze" } }
 Room { "LOC_MAZEEND2",
   long = "Dead end",
-  tags = { "deep", "noarrr", "allalike" } }
+  tags = { "deep", "noarrr", "allalike", "hint_maze" } }
 Room { "LOC_MAZEEND3",
   long = "Dead end",
-  tags = { "deep", "noarrr", "allalike" } }
+  tags = { "deep", "noarrr", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE5",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE6",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE7",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE8",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE9",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_MAZEEND4",
   long = "Dead end",
-  tags = { "deep", "noarrr", "allalike" } }
+  tags = { "deep", "noarrr", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE10",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_MAZEEND5",
   long = "Dead end",
-  tags = { "deep", "noarrr", "allalike" } }
+  tags = { "deep", "noarrr", "allalike", "hint_maze" } }
 Room { "LOC_PITBRINK",
   long = [[You are on the brink of a thirty foot pit with a massive orange column
 down one wall.  You could climb down here but you could not get back
@@ -486,7 +487,7 @@ Room { "LOC_COMPLEX",
 north joins a higher crawl from the east to make a walking passage
 going west.  There is also a large room above.  The air is damp here.]],
   short = "You're at complex junction.",
-  tags = { "deep" } }
+  tags = { "deep", "hint_jade" } }
 Room { "LOC_BEDQUILT",
   long = [[You are in Bedquilt, a long east/west passage with holes everywhere.
 To explore at random select north, south, up, or down.]],
@@ -558,13 +559,13 @@ It would be advisable to use the exit.]],
   tags = { "deep" } }
 Room { "LOC_ALIKE11",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_MAZEEND8",
   long = "Dead end",
-  tags = { "deep", "allalike" } }
+  tags = { "deep", "allalike", "hint_maze" } }
 Room { "LOC_MAZEEND9",
   long = "Dead end",
-  tags = { "deep", "noarrr", "allalike" } }
+  tags = { "deep", "noarrr", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE12",
   long = "You are in a maze of twisty little passages, all alike.",
   tags = { "deep", "noback", "allalike" } }
@@ -576,10 +577,10 @@ Room { "LOC_MAZEEND10",
   tags = { "noarrr", "deep", "allalike" } }
 Room { "LOC_MAZEEND11",
   long = "Dead end",
-  tags = { "deep", "noarrr", "allalike" } }
+  tags = { "deep", "noarrr", "allalike", "hint_maze" } }
 Room { "LOC_ALIKE14",
   long = "You are in a maze of twisty little passages, all alike.",
-  tags = { "deep", "noback", "allalike" } }
+  tags = { "deep", "noback", "allalike", "hint_maze" } }
 Room { "LOC_NARROW",
   long = [[You are in a long, narrow corridor stretching out of sight to the
 west.  At the eastern end is a hole through which you can see a
@@ -639,16 +640,16 @@ Room { "LOC_ALCOVE",
 distance.  An extremely tight tunnel leads east.  It looks like a very
 tight squeeze.  An eerie light can be seen at the other end.]],
   short = "You're in alcove.",
-  tags = { "deep" } }
+  tags = { "deep", "hint_dark" } }
 Room { "LOC_PLOVER",
   long = [[You're in a small chamber lit by an eerie green light.  An extremely
 narrow tunnel exits to the west.  A dark corridor leads ne.]],
   short = "You're in Plover Room.",
-  tags = { "deep", "lit" } }
+  tags = { "deep", "lit", "hint_dark" } }
 Room { "LOC_DARKROOM",
   long = [[You're in the dark-room.  A corridor leading south is the only exit.]],
   short = "You're in dark-room.",
-  tags = { "deep" } }
+  tags = { "deep", "hint_dark" } }
 Room { "LOC_ARCHED",
   long = [[You are in an arched hall.  A coral passage once continued up and east
 from here, but is now blocked by debris.  The air smells of sea water.]],
@@ -680,7 +681,7 @@ Room { "LOC_DIFFERENT1",
 Room { "LOC_WITTSEND",
   long = [[You are at Witt's End.  Passages lead off in *ALL* directions.]],
   short = "You're at Witt's End.",
-  tags = { "deep", "noback" } }
+  tags = { "deep", "noback", "hint_witt" } }
 Room { "LOC_MIRRORCANYON",
   long = [[You are in a north/south canyon about 25 feet across.  The floor is
 covered by white mist seeping in from the north.  The walls extend
@@ -690,7 +691,7 @@ midway between the canyon walls.  (The mirror is obviously provided
 for the use of the dwarves who, as you know, are extremely vain.)  A
 small window can be seen in either wall, some fifty feet up.]],
   short = "You're in Mirror Canyon.",
-  tags = { "deep" } }
+  tags = { "deep", "hint_jade" } }
 Room { "LOC_WINDOW2",
   long = [[You're at a low window overlooking a huge pit, which extends up out of
 sight.  A floor is indistinctly visible over 50 feet below.  Traces of
@@ -809,7 +810,7 @@ ominously.  The far right wall is aflame with an incandescence of its
 own, which lends an additional infernal splendor to the already
 hellish scene.  A dark, foreboding passage exits to the south.]],
   short = "You're at breath-taking view.",
-  tags = { "noarrr", "lit", "deep" } }
+  tags = { "noarrr", "lit", "deep", "hint_jade" } }
 Room { "LOC_BOULDERS2",
   long = [[You are in a small chamber filled with large boulders.  The walls are
 very warm, causing the air in the room to be almost stifling from the
@@ -871,76 +872,76 @@ Room { "LOC_BADDIRECTION",
   tags = { "deep" } }
 Room { "LOC_LARGE",
   long = [[You are in a large chamber with passages to the west and north.]],
-  tags = { "deep" } }
+  tags = { "deep", "hint_ogre" } }
 Room { "LOC_STOREROOM",
   long = [[You are in the ogre's storeroom.  The only exit is to the south.]],
   tags = { "deep" } }
 Room { "LOC_FOREST1",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST2",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST3",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST4",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST5",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST6",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST7",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST8",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST9",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST10",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST11",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST12",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST13",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST14",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST15",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST16",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST17",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST18",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST19",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST20",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST21",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_FOREST22",
   long = "You are wandering aimlessly through the forest.",
-  tags = { "forest", "noback", "lit" } }
+  tags = { "forest", "noback", "lit", "hint_woods" } }
 Room { "LOC_LEDGE",
   long = [[You are on a small ledge on one face of a sheer cliff.  There are no
 paths away from the ledge.  Across the chasm is a small clearing
@@ -1164,7 +1165,7 @@ Object { "OBJ_MIRROR",
 myriad tiny fragments.]] },
   } }
 Object { "OBJ_PLANT",
-  words = { "plant", "beans" },
+  words = { "plant", "beans", "beanstalk" },
   at = LOC_WESTPIT,
   title = "*plant",
   immovable = true,
@@ -1385,7 +1386,7 @@ Object { "OBJ_52",
   tags = { "treasure" },
   desc = "There are bars of silver here!" }
 Object { "OBJ_53",
-  words = { "jewel" },
+  words = { "jewelry", "jewel", "jewels" },
   at = LOC_SOUTHSIDE,
   title = "Precious jewelry",
   tags = { "treasure" },
@@ -1868,6 +1869,38 @@ Message { "MSG_TEXT_SIGN_0", [=[Cave under construction beyond this point.
            Proceed at own risk.
        [Witt Construction Company]]=] }
 Message { "MSG_TEXT_SIGN_1", "\"Treasure Vault.  Keys in main office.\"" }
+Message { "MSG_HINT_CAVE_QUERY", "Are you trying to get into the cave?" }
+Message { "MSG_HINT_CAVE", [[The grate is very solid and has a hardened steel lock.  You cannot
+enter without a key, and there are no keys nearby.  I would recommend
+looking elsewhere for the keys.]] }
+Message { "MSG_HINT_BIRD_QUERY", "Are you trying to catch the bird?" }
+Message { "MSG_HINT_BIRD", [[Something about you seems to be frightening the bird.  Perhaps you
+might figure out what it is.]] }
+Message { "MSG_HINT_SNAKE_QUERY", "Are you trying to somehow deal with the snake?" }
+Message { "MSG_HINT_SNAKE", [[You can't kill the snake, or drive it away, or avoid it, or anything
+like that.  There is a way to get by, but you don't have the necessary
+resources right now.]] }
+Message { "MSG_HINT_MAZE_QUERY", "Do you need help getting out of the maze?" }
+Message { "MSG_HINT_MAZE", [[You can make the passages look less alike by dropping things.]] }
+Message { "MSG_HINT_DARK_QUERY", "Are you trying to explore beyond the plover room?" }
+Message { "MSG_HINT_DARK", [[There is a way to explore that region without having to worry about
+falling into a pit.  None of the objects available is immediately
+useful in discovering the secret.]] }
+Message { "MSG_HINT_WITT_QUERY", "Do you need help getting out of here?" }
+Message { "MSG_HINT_WITT", [[Don't go west.
+]] }
+Message { "MSG_HINT_CLIFF_QUERY", "Are you wondering what to do here?" }
+Message { "MSG_HINT_CLIFF", [[This section is quite advanced.  Find the cave first.
+]] }
+Message { "MSG_HINT_WOODS_QUERY", "Would you like to be shown out of the forest?" }
+Message { "MSG_HINT_WOODS", [[Go east ten times.  If that doesn't get you out, then go south, then
+west twice, then south.]] }
+Message { "MSG_HINT_OGRE_QUERY", "Do you need help dealing with the ogre?" }
+Message { "MSG_HINT_OGRE", [[There is nothing the presence of which will prevent you from defeating
+him; thus it can't hurt to fetch everything you possibly can.]] }
+Message { "MSG_HINT_JADE_QUERY", [[You're missing only one other treasure.  Do you need help finding it?]] }
+Message { "MSG_HINT_JADE", [[Once you've found all the other treasures, it is no longer possible to
+locate the one you're now missing.]] }
 Message { "MSG_CLASS_1", "You are obviously a rank amateur.  Better luck next time." }
 Message { "MSG_CLASS_2", "Your score qualifies you as a novice class adventurer." }
 Message { "MSG_CLASS_3", "You have achieved the rating: \"Experienced Adventurer\"." }
@@ -2214,7 +2247,7 @@ Travel { LOC_LONGEAST,
 Travel { LOC_LONGWEST,
   { VERB_EAST, go = LOC_LONGEAST },
   { VERB_NORTH, go = LOC_CROSSOVER },
-  { VERB_SOUTH, go = LOC_DIFFERENT1, tags = { "nodwarves" } },
+  { VERB_SOUTH, go = LOC_DIFFERENT1, pct = 100, tags = { "nodwarves" } },
 }
 Travel { LOC_CROSSOVER,
   { VERB_WEST, go = LOC_LONGEAST },
@@ -2881,5 +2914,7 @@ Travel { LOC_FOOF5,
 Travel { LOC_FOOF6,
   { go = LOC_Y2 },
 }
+
+Reply { "unknown_word", "Sorry, I don't know the word \"%s\"." }
 
 Start(LOC_START)

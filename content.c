@@ -35,7 +35,7 @@ static RoomId add_room(World *w, const char *name, const char *long_d, const cha
     strncpy(r->long_desc, long_d, MAX_TEXT_LEN - 1);
     strncpy(r->short_desc, short_d, MAX_TEXT_LEN - 1);
     r->n_exits = 0;
-    r->visited = false;
+    r->visits = 0;
     r->forced = false;
     r->tags = 0;
     return w->n_rooms++;

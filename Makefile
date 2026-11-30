@@ -52,6 +52,11 @@ TEXT_OBJS = $(TEXT_SRCS:.c=.o)
 advent-text: $(TEXT_OBJS)
 	$(CC) $(CFLAGS) -o advent-text $(TEXT_OBJS) $(LDLIBS)
 
+# The original's own test games, replayed in Grue and compared word for
+# word (tools/check_adventure.py; the logs are open-adventure's).
+check: advent-text
+	python3 tools/check_adventure.py ./advent-text
+
 # Every object depends on every header in the project root: crude, but
 # the headers are few, and a changed struct (world.h) silently mixing
 # old and new layouts in one binary is a miserable bug to chase.
@@ -108,4 +113,4 @@ clean:
 	rm -f advent advent-text *.o third_party/lua/*.o
 	rm -rf build
 
-.PHONY: clean web
+.PHONY: clean web check

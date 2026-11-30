@@ -12,14 +12,43 @@ typedef struct { int code; SpecialHook fn; } SpecialEntry;
 static SpecialEntry specials[MAX_SPECIALS];
 static int n_specials = 0;
 
-static TurnHook turn_hooks[MAX_TURN_HOOKS];
-static int n_turn_hooks = 0;
+static TurnHook turn_hooks[MAX_TURN_HOOKS], move_hooks[MAX_TURN_HOOKS];
+static int n_turn_hooks = 0, n_move_hooks = 0;
+static TurnHook script_turn_hook = NULL, script_move_hook = NULL, script_prompt_hook = NULL;
+
+/* What the command being carried out asked for afterwards. */
+enum { PHASE_NONE, PHASE_TOP, PHASE_MOVE };
+static int requested = PHASE_NONE;
+static bool cancelled = false;
+
+static VerbId pending_verb = -1;
+static char pending_noun[MAX_NAME_LEN];   /* "food" - "What do you want to do with the food?" */
+void engine_expect_object(VerbId verb) { pending_verb = verb; }
+void engine_moved(void) { requested = PHASE_MOVE; }
+void engine_redescribe(void) { if (requested == PHASE_NONE) requested = PHASE_TOP; }
+void engine_cancel_command(void) { cancelled = true; }
 
 void engine_init(World *w) {
     (void)w;
     n_hooks = 0;
     n_specials = 0;
-    n_turn_hooks = 0;
+    n_turn_hooks = n_move_hooks = 0;
+}
+
+/* open-adventure's linear congruential generator (misc.c), exactly. */
+#define LCG_A 1093L
+#define LCG_C 221587L
+#define LCG_M 1048576L
+
+void engine_seed(World *w, long seed) {
+    w->rng = seed % LCG_M;
+    if (w->rng < 0) w->rng += LCG_M;
+}
+
+int engine_random(World *w, int range) {
+    long x = w->rng;
+    w->rng = (LCG_A * w->rng + LCG_C) % LCG_M;
+    return (int)(range * x / LCG_M);
 }
 
 void engine_register_hook(VerbId verb, ObjectId object, RoomId room, ActionHook fn) {
@@ -54,7 +83,22 @@ void engine_register_turn_hook(TurnHook fn) {
     turn_hooks[n_turn_hooks++] = fn;
 }
 
+void engine_register_move_hook(TurnHook fn) {
+    if (n_move_hooks >= MAX_TURN_HOOKS) return;
+    move_hooks[n_move_hooks++] = fn;
+}
+
+void engine_set_script_hooks(TurnHook turn, TurnHook move, TurnHook prompt) {
+    script_turn_hook = turn;
+    script_move_hook = move;
+    script_prompt_hook = prompt;
+}
+
 static DescribeHook describe_hook = NULL;
+static ObjectTextHook object_text_hook = NULL;
+void engine_set_object_text_hook(ObjectTextHook fn) { object_text_hook = fn; }
+static RewordHook reword_hook = NULL;
+void engine_set_reword_hook(RewordHook fn) { reword_hook = fn; }
 static MoveHook move_hook = NULL;
 static NoExitHook no_exit_hook = NULL;
 
@@ -64,25 +108,50 @@ void engine_set_no_exit_hook(NoExitHook fn) { no_exit_hook = fn; }
 
 static void run_turn_hooks(World *w) {
     for (int i = 0; i < n_turn_hooks; i++) turn_hooks[i](w);
+    if (script_turn_hook) script_turn_hook(w);
+}
+
+/* Stops at a death: while a script is asking about it, or the game is
+ * over, nothing else should happen this turn. */
+static bool run_move_hooks(World *w) {
+    for (int i = 0; i < n_move_hooks; i++) {
+        move_hooks[i](w);
+        if (w->game_over || script_waiting()) return false;
+    }
+    if (script_move_hook) script_move_hook(w);
+    return !w->game_over && !script_waiting();
 }
 
 void engine_describe_room(World *w, RoomId id) {
     Room *r = world_get_room(w, id);
     if (!r) return;
-    if (describe_hook && describe_hook(w, id)) return;  /* the content said it (darkness) */
+    if (describe_hook && describe_hook(w, id, 0)) return;  /* the content said it (darkness) */
 
     /* Forced-move rooms (Room.forced) can have no text at all: they're
      * just a branch point in the travel data. Say nothing for them. */
-    const char *desc = r->visited ? r->short_desc : r->long_desc;
+    bool full = w->brevity > 0 ? r->visits % w->brevity == 0 : r->visits == 0;
+    const char *desc = full || !r->short_desc[0] ? r->long_desc : r->short_desc;
     if (desc[0]) io_speak(desc);
-    r->visited = true;
+    if (describe_hook) describe_hook(w, id, 1);
+    r->visits++;
 
+    /* What's here, most recently put down first. */
+    Object *list[MAX_OBJECTS];
+    int n = 0;
     for (int i = 0; i < w->n_objects; i++) {
         Object *o = &w->objects[i];
         if (!world_object_at(o, id) || o->scenery) continue;
-        const char *desc = world_object_desc(o);
-        if (desc[0]) io_speak(desc); /* some states are deliberately undescribed */
-        o->seen = true;
+        int k = n++;
+        while (k > 0 && list[k - 1]->placed < o->placed) { list[k] = list[k - 1]; k--; }
+        list[k] = o;
+    }
+    for (int i = 0; i < n; i++) {
+        const char *odesc = world_object_desc(list[i]);
+        char line[MAX_TEXT_LEN];
+        if (odesc[0] && object_text_hook && object_text_hook(w, list[i]->id, odesc, line, sizeof line))
+            odesc = line;
+        if (odesc[0]) io_speak(odesc); /* some states are deliberately undescribed */
+        list[i]->seen = true;
     }
 }
 
@@ -90,11 +159,10 @@ void engine_describe_room(World *w, RoomId id) {
 
 void engine_look(World *w) {
     Room *r = world_get_room(w, w->current_room);
-    r->visited = false; /* force long_desc on explicit "look" */
+    r->visits = 0; /* the long description on an explicit "look" */
     engine_describe_room(w, w->current_room);
 }
 
-static void do_look(World *w) { engine_look(w); }
 
 static void do_inventory(World *w) {
     bool any = false;
@@ -112,14 +180,14 @@ static void do_take(World *w, const char *noun) {
     Object *o = world_find_object_in_room(w, w->current_room, noun);
     if (!o) { io_speak(w->replies[REPLY_NOT_HERE]); return; }
     if (!o->takeable) { io_speak(w->replies[REPLY_CANT_TAKE]); return; }
-    o->location = INVENTORY;
+    world_place(w, o, INVENTORY);
     io_speak(w->replies[REPLY_TAKEN]);
 }
 
 static void do_drop(World *w, const char *noun) {
     Object *o = world_find_object_in_inventory(w, noun);
     if (!o) { io_speak(w->replies[REPLY_NOT_CARRYING]); return; }
-    o->location = w->current_room;
+    world_place(w, o, w->current_room);
     io_speak(w->replies[REPLY_DROPPED]);
 }
 
@@ -142,7 +210,7 @@ static bool eval_condition(World *w, Exit *e) {
         return o && (o->location == INVENTORY || o->location == w->current_room);
     }
     case COND_PCT:
-        return (rand() % 100) < e->cond_arg1;
+        return engine_random(w, 100) < e->cond_arg1;
     case COND_NOT_STATE: {
         Object *o = world_get_object(w, e->cond_arg1);
         return o && o->current_state != e->cond_arg2;
@@ -159,8 +227,7 @@ static void fire_exit(World *w, Exit *e) {
     case ACTION_GOTO: {
         RoomId to = move_hook ? move_hook(w, w->current_room, e->dest) : e->dest;
         if (to < 0 || to >= w->n_rooms) return;   /* the content stopped it, and said why */
-        w->current_room = to;
-        engine_describe_room(w, w->current_room);
+        w->current_room = to;   /* described after the move hooks (engine_turn) */
         return;
     }
     case ACTION_SPEAK:
@@ -221,25 +288,43 @@ static bool leads_to(World *w, const Exit *e, RoomId to) {
     return false;
 }
 
-/* "back", as open-adventure does it: find a verb that leads from here
- * to the previous room and make that move, conditions and all. Whether
- * a place allows it, and what to say when it can't, is the content's
- * business (see engine.h). */
-BackResult engine_go_back(World *w) {
+/* The rooms "back" and a death look to, shifted on each move. */
+static void note_move(World *w) {
+    w->previous_room2 = w->previous_room;
+    w->previous_room = w->current_room;
+}
+
+/* "back", as open-adventure's playermove() does it: to the room before
+ * your last move (or the one before that, if the last was only passed
+ * through), by the first exit from here leading straight there - or
+ * else the last one that leads there through a room you'd only pass
+ * through. Then that move, conditions and all. `refuse`: the content
+ * says not here (a maze); the rooms are noted all the same. */
+BackResult engine_go_back(World *w, bool refuse) {
     RoomId to = w->previous_room;
-    if (to < 0 || to == w->current_room) return BACK_FORGOTTEN;
+    Room *was = world_get_room(w, to);
+    if (was && was->forced) to = w->previous_room2;
+    note_move(w);
+    if (refuse) return BACK_REFUSED;
+    if (to == w->current_room) return BACK_FORGOTTEN;
     Room *r = world_get_room(w, w->current_room);
-    for (int i = 0; i < r->n_exits; i++) {
+    VerbId direct = -1, via = -1;
+    for (int i = 0; i < r->n_exits && direct < 0; i++) {
         Exit *e = &r->exits[i];
-        if (e->verb == VERB_FORCED || !leads_to(w, e, to)) continue;
-        return try_movement(w, e->verb) ? BACK_MOVED : BACK_NO_ROUTE;
+        if (e->verb == VERB_FORCED || e->action != ACTION_GOTO) continue;
+        if (e->dest == to) direct = e->verb;
+        else if (leads_to(w, e, to)) via = e->verb;
     }
-    return BACK_NO_ROUTE;
+    VerbId verb = direct >= 0 ? direct : via;
+    if (verb < 0) return BACK_NO_ROUTE;
+    try_exits(w, verb);
+    return BACK_MOVED;
 }
 
 /* A forced room (see Room.forced in world.h) has no real choice, so
  * this is called instead of reading input at all - see engine_turn. */
 static bool try_forced(World *w) {
+    note_move(w);
     return try_exits(w, VERB_FORCED);
 }
 
@@ -291,17 +376,6 @@ static void split_command(const char *line, char *verb_word, char *noun_word) {
     }
 }
 
-/* "go north", "walk south": a verb that moved nobody, followed by a
- * word that would. Tried only after hooks and the verb's own exits, so
- * content can still give "go" (or anything) a meaning of its own, and
- * never for the engine's built-in verbs: "take north" stays nonsense,
- * and "look road" (a misheard "look around") must not walk anywhere. */
-static bool try_verb_then_direction(World *w, Verb *v, const char *noun_word) {
-    if (!noun_word[0] || verb_is(v, "take") || verb_is(v, "drop") ||
-        verb_is(v, "look") || verb_is(v, "inventory")) return false;
-    VerbId dir = parse_verb(w, noun_word);
-    return dir != -1 && try_movement(w, dir);
-}
 
 /* ---- suggestions (see io_suggest in io.h) ---- */
 
@@ -404,15 +478,6 @@ static void offer_suggestions(World *w) {
  * phone, a call) loses at most the command being spoken. Not while a
  * script waits on an answer: a paused coroutine can't be saved, so the
  * save from the turn before stands. */
-/* Before each prompt: if you've moved since the last one, the room you
- * were in becomes where "back" leads. Not while a script is asking
- * something (dying in the void is not a room to go back to). */
-static void note_room(World *w) {
-    if (script_waiting() || w->current_room == w->prompt_room) return;
-    w->previous_room = w->prompt_room;
-    w->prompt_room = w->current_room;
-}
-
 static char last_save[32768];
 static bool have_save = false;
 
@@ -422,24 +487,129 @@ static void autosave(World *w) {
     if (have_save) io_save_state(last_save);
 }
 
+/* The dice keep rolling across a rewind: put back after a death, the
+ * same move shouldn't be bound to end the same way. */
 bool engine_rewind(World *w) {
-    return have_save && engine_restore(w, last_save);
+    long rng = w->rng;
+    bool ok = have_save && engine_restore(w, last_save);
+    w->rng = rng;
+    return ok;
+}
+
+/* After a command: if it was a move, the move hooks (dwarves, death)
+ * and then the room described; forced rooms are passed through the
+ * same way (open-adventure's do_move / describe loop). A death being
+ * asked about stops it. */
+static void finish_command(World *w, int phase) {
+    if (script_waiting()) return;   /* dead and being asked about it: nothing moves yet */
+    if (phase == PHASE_MOVE && !run_move_hooks(w)) return;
+    if (phase != PHASE_NONE) engine_describe_room(w, w->current_room);
+    for (int guard = 0; guard < 16 && !w->game_over && !script_waiting() &&
+                        world_get_room(w, w->current_room)->forced; guard++) {
+        if (!try_forced(w)) break;
+        if (!run_move_hooks(w)) return;
+        engine_describe_room(w, w->current_room);
+    }
+}
+
+/* A reply with the word said in place of its "%s" (if it has one). Not
+ * printf: a reply is content, and only that one blank is meant. */
+static void say_reply(World *w, ReplyId id, const char *word) {
+    char out[MAX_TEXT_LEN];
+    const char *r = w->replies[id], *blank = strstr(r, "%s");
+    if (!blank) { io_speak(r); return; }
+    snprintf(out, sizeof out, "%.*s%s%s", (int)(blank - r), r, word, blank + 2);
+    io_speak(out);
+}
+
+/* The command, once its words are known: hooks and scripts first, then
+ * moving, then the built-in verbs. Returns what should follow. */
+static int carry_out(World *w, VerbId verb, const char *verb_word, char *noun_word) {
+    /* Two words, as the original reads them. After another verb, a
+     * second word that's a verb, not a thing, means the second ("take
+     * north", "say xyzzy", "find foo"); one that's no word at all is
+     * answered as such - unless the verb takes any word ("say hello").
+     * (A way of moving ignores its second word - below, once scripts
+     * have had a look: "enter water".) */
+    Verb *v = &w->verbs[verb];
+    if (noun_word[0] && !v->motion && !world_find_object_anywhere(w, noun_word)) {
+        VerbId second = parse_verb(w, noun_word);
+        if (second != -1) {
+            char word[MAX_NAME_LEN];
+            strcpy(word, noun_word);
+            noun_word[0] = '\0';
+            return carry_out(w, second, word, noun_word);
+        }
+        if (!v->takes_text) {
+            say_reply(w, REPLY_UNKNOWN_WORD, noun_word);
+            return PHASE_NONE;
+        }
+    }
+    Object *obj = noun_word[0] ? world_find_object_here(w, w->current_room, noun_word) : NULL;
+    ObjectId obj_id = obj ? obj->id : -1;
+
+    /* special-case puzzle hooks get first refusal: C hooks, then
+     * scripted actions (script.h), both ahead of movement and the
+     * built-in verbs so either can take over "take bird" */
+    requested = PHASE_NONE;
+    if (try_hooks(w, verb, obj_id) ||
+        script_try_action(w, verb, obj_id, verb_word, noun_word))
+        return requested;
+
+    /* Moving - whether or not there's a way that way. */
+    if (w->verbs[verb].motion) {
+        noun_word[0] = '\0';      /* "north lamp" goes north, "look road" looks */
+        note_move(w);
+        if (try_movement(w, verb)) return PHASE_MOVE;
+        if (!no_exit_hook || !no_exit_hook(w, verb)) io_speak(w->replies[REPLY_NO_WAY]);
+        return PHASE_MOVE;
+    }
+
+    /* generic built-in verbs */
+    Verb *vptr = &w->verbs[verb];
+    if (verb_is(vptr, "look")) {
+        w->rooms[w->current_room].visits = 0;
+        return PHASE_TOP;
+    }
+    if (verb_is(vptr, "quit")) {
+        w->game_over = true;
+        return PHASE_NONE;
+    }
+    if (verb_is(vptr, "inventory"))        do_inventory(w);
+    else if (verb_is(vptr, "take"))        do_take(w, noun_word);
+    else if (verb_is(vptr, "drop"))        do_drop(w, noun_word);
+    else if (vptr->default_message[0])     io_speak(vptr->default_message);
+    else io_speak(w->replies[REPLY_NOTHING_HAPPENS]);
+    return PHASE_NONE;
+}
+
+
+/* Words to a verb: as said, the object first ("lamp light"), or as the
+ * content rewords it ("water plant" -> "pour water"). -1 if none. */
+static VerbId parse_words(World *w, char *verb_word, char *noun_word) {
+    VerbId verb = parse_verb(w, verb_word);
+    if (verb == -1 && noun_word[0] && world_find_object_anywhere(w, verb_word) &&
+        parse_verb(w, noun_word) != -1) {
+        char t[MAX_NAME_LEN];
+        strcpy(t, verb_word);
+        strcpy(verb_word, noun_word);
+        strcpy(noun_word, t);
+        verb = parse_verb(w, verb_word);
+    }
+    if (verb == -1 && reword_hook) {
+        char line2[MAX_TEXT_LEN];
+        if (reword_hook(w, verb_word, noun_word, line2, sizeof line2)) {
+            verb_word[0] = noun_word[0] = '\0';
+            split_command(line2, verb_word, noun_word);
+            verb = parse_verb(w, verb_word);
+        }
+    }
+    return verb;
 }
 
 bool engine_turn(World *w) {
-    /* A forced room (pit falls, magic-word landing spots, ...) offers
-     * no real choice, so - matching open-adventure - we don't even
-     * prompt for input here; whatever's typed next is for the room
-     * we land in. */
-    if (world_get_room(w, w->current_room)->forced) {
-        try_forced(w);
-        w->turn_count++;
-        run_turn_hooks(w);
-        return !w->game_over;
-    }
-
     offer_suggestions(w);
-    note_room(w);
+    if (!script_waiting() && script_prompt_hook) script_prompt_hook(w);
     autosave(w);
     char line[MAX_TEXT_LEN];
     if (!io_listen(line, sizeof line)) return false;
@@ -447,80 +617,61 @@ bool engine_turn(World *w) {
     /* A script asked the player something (ask()): this line is its
      * answer ("yes"), not a new command. */
     if (script_waiting()) {
+        requested = PHASE_NONE;
         script_answer(w, line);
-        w->turn_count++;
-        run_turn_hooks(w);
+        finish_command(w, requested);
         return !w->game_over;
     }
 
     char verb_word[MAX_NAME_LEN] = {0};
     char noun_word[MAX_NAME_LEN] = {0};
     split_command(line, verb_word, noun_word);
-
     if (verb_word[0] == '\0') {
         io_speak(w->replies[REPLY_NOT_HEARD]);
         return true;
     }
+    /* Every command counts, understood or not; the turn hooks (the lamp
+     * burning down, the cave closing) come before it's carried out, and
+     * may make it moot. */
+    w->turn_count++;
+    script_set_command(verb_word, noun_word);
+    cancelled = false;
+    requested = PHASE_NONE;
+    run_turn_hooks(w);
+    if (w->game_over) return false;
+    if (cancelled || script_waiting()) {
+        finish_command(w, requested);
+        return !w->game_over;
+    }
 
-    if (strcmp(verb_word, "quit") == 0) return false;
+    /* "Get what?" - "food": the word answers the question. */
+    VerbId pending = pending_verb;
+    pending_verb = -1;
+    if (pending >= 0 && !noun_word[0] && world_find_object_anywhere(w, verb_word) &&
+        parse_verb(w, verb_word) == -1) {
+        strcpy(noun_word, verb_word);
+        snprintf(verb_word, MAX_NAME_LEN, "%s", w->verbs[pending].name);
+    }
+    /* ...and the other way round: "food" - "What do you want to do with
+     * the food?" - "get". */
+    char held[MAX_NAME_LEN];
+    snprintf(held, sizeof held, "%s", pending_noun);
+    pending_noun[0] = '\0';
+    if (held[0] && !noun_word[0] && parse_verb(w, verb_word) != -1)
+        strcpy(noun_word, held);
 
-    VerbId verb = parse_verb(w, verb_word);
+    VerbId verb = parse_words(w, verb_word, noun_word);
     if (verb == -1) {
-        /* An object's name on its own ("lamp"): ask what to do with it. */
-        if (!noun_word[0] && world_find_object_anywhere(w, verb_word)) {
-            char reply[MAX_TEXT_LEN];
-            snprintf(reply, sizeof reply, w->replies[REPLY_WHAT_DO], verb_word);
-            io_speak(reply);
+        /* An object's name, not a verb ("lamp"): ask what to do with it. */
+        if (world_find_object_anywhere(w, verb_word)) {
+            say_reply(w, REPLY_WHAT_DO, verb_word);
+            if (!noun_word[0]) snprintf(pending_noun, sizeof pending_noun, "%s", verb_word);
         } else {
-            io_speak(w->replies[REPLY_UNKNOWN_WORD]);
+            say_reply(w, REPLY_UNKNOWN_WORD, verb_word);
         }
         return true;
     }
 
-    Object *obj = noun_word[0]
-        ? world_find_object_in_room(w, w->current_room, noun_word)
-        : NULL;
-    if (!obj && noun_word[0])
-        obj = world_find_object_in_inventory(w, noun_word);
-
-    ObjectId obj_id = obj ? obj->id : -1;
-
-    /* special-case puzzle hooks get first refusal: C hooks, then
-     * scripted actions (script.h), both ahead of movement and the
-     * built-in verbs so either can take over "take bird" */
-    if (try_hooks(w, verb, obj_id) ||
-        script_try_action(w, verb, obj_id, verb_word, noun_word)) {
-        w->turn_count++;
-        run_turn_hooks(w);
-        return !w->game_over;
-    }
-
-    /* generic movement (direction verbs match room exits) */
-    if (try_movement(w, verb) ||
-        try_verb_then_direction(w, &w->verbs[verb], noun_word)) {
-        w->turn_count++;
-        run_turn_hooks(w);
-        return !w->game_over;
-    }
-
-    /* A way of moving that doesn't lead anywhere from here. */
-    if (w->verbs[verb].motion) {
-        if (!no_exit_hook || !no_exit_hook(w, verb)) io_speak(w->replies[REPLY_NO_WAY]);
-        w->turn_count++;
-        run_turn_hooks(w);
-        return !w->game_over;
-    }
-
-    /* generic built-in verbs */
-    Verb *vptr = &w->verbs[verb];
-    if (verb_is(vptr, "look"))             do_look(w);
-    else if (verb_is(vptr, "inventory"))   do_inventory(w);
-    else if (verb_is(vptr, "take"))        do_take(w, noun_word);
-    else if (verb_is(vptr, "drop"))        do_drop(w, noun_word);
-    else if (vptr->default_message[0])     io_speak(vptr->default_message);
-    else io_speak(w->replies[REPLY_NOTHING_HAPPENS]);
-
-    w->turn_count++;
-    run_turn_hooks(w);
+    finish_command(w, carry_out(w, verb, verb_word, noun_word));
     return !w->game_over;
 }
