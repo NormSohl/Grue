@@ -26,10 +26,10 @@ void adventure_intro(void) {
              "game, written by Will Crowther and Don Woods in the nineteen "
              "seventies, and kept alive today as Open Adventure by Eric "
              "Raymond.");
-    io_speak("It is dedicated to my mother, Dorothy Sohl, who loved radio "
-             "plays, and to my grandmother, Marion Jansen, who was blind, "
-             "and who listened to books on records with me when I was a "
-             "child.");
+    io_speak("Audio realization by Norm Sohl, dedicated to his mother, "
+             "Dorothy Sohl, who loved radio theater, and to his grandmother, "
+             "Marion Jansen, who was blind and listened to books on records "
+             "with him when he was a child.");
     io_speak("It is best played in a darkened, quiet room, with a "
              "reasonable supply of tea, or your drink of choice.");
     adventure_instructions();
