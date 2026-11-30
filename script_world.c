@@ -30,9 +30,8 @@
  * element of a constructor is the thing's name, and it becomes a Lua
  * global holding the id, so later lines say LOC_HILL rather than 3.
  * If that global already exists (content_adventure_names.lua defines
- * them all, matching content_adventure.h for C hooks), the
- * constructor checks it agrees instead: C, Lua and the data can never
- * silently drift apart.
+ * them all), the constructor checks it agrees instead: the scripts and
+ * the data can never silently drift apart.
  *
  * Order matters only as far as names must exist before they are used:
  * verbs, rooms, objects, messages, then Travel.

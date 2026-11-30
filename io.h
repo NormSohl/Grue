@@ -11,7 +11,7 @@
  *   io_speak()  -> hand text to Piper, play the resulting WAV
  *   io_listen() -> stream mic audio into Vosk, return recognized text
  *
- * Nothing in engine.c, world.c, or content.c should ever call
+ * Nothing in engine.c, world.c, or script.c should ever call
  * printf/scanf directly — that keeps the swap to real audio a
  * one-file change.
  * ------------------------------------------------------------- */

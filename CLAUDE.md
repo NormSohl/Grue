@@ -56,8 +56,8 @@ decisions, don't just produce code silently.
   (`engine.c`, `world.c`, `engine.h`, `world.h`) must not contain
   anything specific to Adventure or any other single game. Game-
   specific data goes in a world file (`content_adventure_world.lua`,
-  Lua table constructors read by the game-agnostic `script_world.c`;
-  `content.c` is the old hand-built C equivalent). Game-specific *logic*
+  Lua table constructors read by the game-agnostic `script_world.c`).
+  Game-specific *logic*
   that can't be expressed as data goes in the game's Lua script
   (`content_adventure.lua`, over the API in `script.h`): `on(verb, obj,
   fn)` for an action, `special(n, fn)` for a travel rule written
@@ -65,15 +65,15 @@ decisions, don't just produce code silently.
   that acts on its own. Since 2026-11-30 Adventure has no C at all;
   main.c only calls the script's `new_game`, `intro` and `welcome_back`.
   The C hook types (`ActionHook`, `SpecialHook`, `TurnHook` in
-  `engine.h`) remain for a game that needs C (see `hook_unlock_grate`
-  in `content.c`) - keep those to genuine special cases.
+  `engine.h`) remain for a game that needs C - keep those to genuine
+  special cases.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
   `io_suggest()` is the one addition: once per turn the engine hands
   the front end every command possible right now, with no notion of
   spoilers; the web build shows only words the player has already
   heard spoken. Keep the engine side spoiler-agnostic.
-  Nothing in `engine.c`, `world.c`, or `content.c` should call
+  Nothing in `engine.c`, `world.c`, or `script.c` should call
   printf/scanf or any audio library directly. This is what makes the
   stdio prototype (`io_stdio.c`) swappable for a real audio backend
   without touching engine or content code.
@@ -108,8 +108,6 @@ web/                      — browser front end: app.js (playback, input),
                             tts-worker.js (Kokoro-82M bm_george, live, in a
                             Worker), src/tts-lib.js (bundle entry; vendor/
                             and models/ are generated/fetched, gitignored)
-content.h / content.c     — small hand-written 4-room sample world
-                            (kept for reference; not wired into main)
 content_adventure_intro.lua — spoken welcome, credits (Crowther, Woods,
                             Raymond's open-adventure), Norm's dedication,
                             and how-to-play (intro(), welcome_back(),
@@ -120,12 +118,8 @@ content_adventure_world.lua — the world as data (since 2026-11-29): every
                             rule, as Lua table constructors. GENERATED from
                             adventure.yaml by tools/port_adventure.py; the
                             format is what a hand-written game would use
-content_adventure.h       — GENERATED: LOC_/OBJ_/VERB_/MSG_ enums + state
-                            labels, the C twin of content_adventure_names.lua,
-                            for C hooks - which Adventure no longer has
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
-                            world file, content_adventure.h and
-                            content_adventure_names.lua. Not part of the
+                            world file and content_adventure_names.lua. Not part of the
                             build; re-run by hand if the YAML changes
 tools/dump_speech.c, render_narration.py — pre-rendered clip bank
                             (every line io_speak() can say, keyed by FNV-1a

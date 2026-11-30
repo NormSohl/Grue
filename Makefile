@@ -18,7 +18,7 @@ LUA_SRCS = $(wildcard third_party/lua/*.c)
 LDLIBS = -lm   # Lua's math library (implicit on macOS, needed on Linux)
 
 ENGINE_SRCS = engine.c world.c script.c script_world.c save.c $(LUA_SRCS)
-CORE_SRCS = main.c $(ENGINE_SRCS) content.c $(SCRIPTS_C)
+CORE_SRCS = main.c $(ENGINE_SRCS) $(SCRIPTS_C)
 
 $(SCRIPTS_C): $(SCRIPTS) tools/embed_scripts.py
 	python3 tools/embed_scripts.py $@ $(SCRIPTS)

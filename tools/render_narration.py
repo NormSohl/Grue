@@ -84,8 +84,6 @@ def lua_strings():
 def literal_strings():
     found = lua_strings()
     for path in sorted(glob.glob(os.path.join(ROOT, "*.c"))):
-        if os.path.basename(path) == "content.c":
-            continue  # the 4-room sample world, not wired into main
         src = open(path, encoding="utf-8").read()
         for m in LITERAL_CALL.finditer(src):
             parts = C_STRING.findall(m.group(1))
