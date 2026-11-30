@@ -13,6 +13,10 @@ enum { PHASE_NONE, PHASE_TOP, PHASE_MOVE };
 static int requested = PHASE_NONE;
 static bool cancelled = false;
 
+/* The latest autosave (see autosave()), for engine_rewind. */
+static char last_save[32768];
+static bool have_save = false;
+
 static VerbId pending_verb = -1;
 static char pending_noun[MAX_NAME_LEN];   /* "food" - "What do you want to do with the food?" */
 void engine_expect_object(VerbId verb) { pending_verb = verb; }
@@ -20,11 +24,6 @@ void engine_moved(void) { requested = PHASE_MOVE; }
 void engine_redescribe(void) { if (requested == PHASE_NONE) requested = PHASE_TOP; }
 void engine_cancel_command(void) { cancelled = true; }
 
-void engine_init(World *w) {
-    (void)w;
-    special_hook = NULL;
-    script_turn_hook = script_move_hook = script_prompt_hook = NULL;
-}
 
 /* open-adventure's linear congruential generator (misc.c), exactly. */
 #define LCG_A 1093L
@@ -57,6 +56,24 @@ static RewordHook reword_hook = NULL;
 void engine_set_reword_hook(RewordHook fn) { reword_hook = fn; }
 static MoveHook move_hook = NULL;
 static NoExitHook no_exit_hook = NULL;
+
+/* Everything the engine keeps between turns, back to nothing: called
+ * before each game, the first and any restart. */
+void engine_init(World *w) {
+    (void)w;
+    special_hook = NULL;
+    script_turn_hook = script_move_hook = script_prompt_hook = NULL;
+    describe_hook = NULL;
+    object_text_hook = NULL;
+    reword_hook = NULL;
+    move_hook = NULL;
+    no_exit_hook = NULL;
+    requested = PHASE_NONE;
+    cancelled = false;
+    pending_verb = -1;
+    pending_noun[0] = '\0';
+    have_save = false;
+}
 
 void engine_set_describe_hook(DescribeHook fn) { describe_hook = fn; }
 void engine_set_move_hook(MoveHook fn) { move_hook = fn; }
@@ -429,9 +446,6 @@ static void offer_suggestions(World *w) {
  * phone, a call) loses at most the command being spoken. Not while a
  * script waits on an answer: a paused coroutine can't be saved, so the
  * save from the turn before stands. */
-static char last_save[32768];
-static bool have_save = false;
-
 static void autosave(World *w) {
     if (script_waiting()) return;
     have_save = engine_save(w, last_save, sizeof last_save);

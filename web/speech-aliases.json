@@ -8,7 +8,8 @@
     "zazi": "xyzzy",
     "zizi": "xyzzy",
     "bed quilt": "bedquilt",
-    "slab room": "slabroom"
+    "slab room": "slabroom",
+    "start over": "restart"
   },
   "controls": [
     "repeat",

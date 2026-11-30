@@ -47,6 +47,7 @@ function how_to_play()
   say("Say look to hear where you are again, and inventory to hear what you are carrying.")
   say("If I am talking and you want to skip ahead, tap the screen, or press the button on your headset.")
   say("Say repeat to hear the last thing I said again.")
+  say("Say restart to begin a new game from the start.")
   say("Say help at any time to hear these instructions again.")
 end
 

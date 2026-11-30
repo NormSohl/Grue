@@ -22,7 +22,7 @@
 --   room_has(r, tag) / object_has(o, tag) / forced(r)
 --   flag(i) / set_flag(i, v) / turns() / pct(n) / carried()
 --   travel(room) / moved() / redescribe() / full_description()
---   go_back() / rewind() / game_over() / random(n) / seed(n)
+--   go_back() / rewind() / game_over() / restart() / random(n) / seed(n)
 --   each_turn(fn) (before each command) / after_move(fn) (after each move)
 --   noun() / verb_word() / object_word(word) / verb_reply(verb)
 --   on(verb, obj, fn) / each_turn(fn) / on_describe / on_move / on_no_exit
@@ -1096,6 +1096,21 @@ on(VERB_QUIT, nil, function()
   if yes then terminate("quitgame") end
 end)
 
+-- "restart" (or "start over"): a new game, from the very beginning -
+-- the intro, the end of the road, new dice. In the original "restart"
+-- is another word for "resume" (a game saved to a file), which Grue
+-- doesn't need: it saves itself as it goes. So "restart" starts over,
+-- and "resume" keeps the original's reply.
+on(VERB_RESUME, nil, function()
+  if not (verb_word() or ""):match("^rest") then return false end
+  if yes_or_no("Do you really want to start over?") then
+    say("Starting over.")
+    restart()
+  else
+    say(MSG_OK_MAN)
+  end
+end)
+
 ------------------------------------------------------------------------
 -- The rest of the verbs.
 
@@ -1192,6 +1207,7 @@ local GRATE_ABOVE = set(LOC_START, LOC_VALLEY, LOC_SLIT)
 local GRATE_BELOW = set(LOC_COBBLE, LOC_DEBRIS, LOC_AWKWARD, LOC_BIRDCHAMBER, LOC_PITTOP)
 
 on_reword(function(w1, w2)
+  if w1 == "start" and w2 == "over" then return "restart" end
   local o1, o2 = object_word(w1), w2 and object_word(w2)
   if (o1 == OBJ_WATER or o1 == OBJ_OIL) and (o2 == OBJ_PLANT or o2 == OBJ_DOOR) and at(o2) then
     return "pour " .. w1
