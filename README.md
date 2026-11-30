@@ -14,6 +14,56 @@ classic interactive fiction, modern local voice I/O on top.
   Eric S. Raymond's [open-adventure](https://gitlab.com/esr/open-adventure)
   (BSD-2-Clause, used with the original authors' blessing).
 
+## How to play
+
+Open **https://grue.sohl.com** (made for an iPad; any recent browser
+works) and press **Begin**. Allow the microphone when asked. It's best
+in a darkened, quiet room, with headphones, and paper and a pencil for
+a map.
+
+**Taking turns.** The game tells you where you are and what you can
+see. When it has finished you hear a short rising chime: that's your
+turn - say what you want to do. While it's talking, tap the screen (or
+press the headset button) to skip ahead.
+
+**Commands** are one or two words, the way the 1970s original reads
+them:
+
+| Say | To |
+|---|---|
+| north, south, east, west, up, down (also northeast and so on) | move |
+| enter, out, or the name of a place you've heard of ("building") | move there |
+| back | return the way you came |
+| take lamp, drop keys, open grate, light lamp | do something with a thing |
+| look | hear where you are again, in full |
+| inventory | hear what you're carrying |
+| repeat | hear the last thing said again |
+| help | how to play; then say **details** for the original game's own advice |
+| sleep | close the microphone (a tap or headset press wakes it) |
+| restart (or start over) | begin a new game, after asking |
+| quit | end the game, with your score |
+
+The screen stays dark except for a lamp: warm while the game speaks,
+bright while it listens. **What can I say?** lists commands that make
+sense right now - only words you've already heard, so it never gives
+anything away - and tapping one does it. The menu (⋯) has the
+transcript and a box for typing, the voice your tapped commands are
+spoken in, and **Pocket mode**: play with the phone in a pocket over a
+Bluetooth headset. There the headset button does the rest: one press
+skips ahead while the game talks, repeats the last turn while it
+listens, or wakes the mic; two presses skip, three repeat. The phone
+has to stay unlocked - a web page can't listen while it's locked.
+
+**Your game saves itself** every turn: close the page and you pick up
+where you left off. Dying isn't the end - you'll be asked whether to
+try again, and can go back to just before it happened. If you're stuck
+in one place for a while, the game may offer a hint (taking it costs a
+few points).
+
+Some tips from the original: the cave's passages twist, so leaving
+north doesn't mean you'll arrive from the south; there's always a way
+back unless you're warned otherwise; and you'll need light.
+
 ## Status
 
 The engine now loads a full mechanical port of open-adventure's world
