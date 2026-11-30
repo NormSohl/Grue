@@ -19,7 +19,7 @@
  *   turn 230
  *   flags 0 3 1 0 ...
  *   visited 1101000...
- *   obj <id> <location> <state> <takeable> <scenery>
+ *   obj <id> <location> <state> <takeable> <scenery> <seen> <also_at>
  *   blob <name> <hex>
  *
  * "shape" is a hash of the counts and the rooms' and objects' id names
@@ -81,8 +81,8 @@ bool engine_save(const World *w, char *buf, size_t cap) {
     ok = ok && put(buf, cap, &len, "\n");
     for (int i = 0; i < w->n_objects; i++) {
         const Object *o = &w->objects[i];
-        ok = ok && put(buf, cap, &len, "obj %d %d %d %d %d\n", i, o->location,
-                       o->current_state, o->takeable, o->scenery);
+        ok = ok && put(buf, cap, &len, "obj %d %d %d %d %d %d %d\n", i, o->location,
+                       o->current_state, o->takeable, o->scenery, o->seen, o->also_at);
     }
     for (int b = 0; b < n_blobs; b++) {
         ok = ok && put(buf, cap, &len, "blob %s ", blobs[b].name);
@@ -118,10 +118,13 @@ static bool restore_line(World *w, char *line) {
     } else if (strcmp(word, "visited") == 0) {
         for (int i = 0; i < w->n_rooms && rest[i]; i++) w->rooms[i].visited = rest[i] == '1';
     } else if (strcmp(word, "obj") == 0) {
-        int id, loc, state, takeable, scenery;
-        if (sscanf(rest, "%d %d %d %d %d", &id, &loc, &state, &takeable, &scenery) != 5) return false;
+        int id, loc, state, takeable, scenery, seen, also_at;
+        int n = sscanf(rest, "%d %d %d %d %d %d %d", &id, &loc, &state, &takeable, &scenery,
+                       &seen, &also_at);
+        if (n != 5 && n != 7) return false;   /* 5: a save from before seen/also_at */
         if (id < 0 || id >= w->n_objects) return false;
         Object *o = &w->objects[id];
+        if (n == 7) { o->seen = seen; o->also_at = also_at; }
         o->location = loc;
         o->current_state = state;
         o->takeable = takeable;

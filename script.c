@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "script.h"
 #include "script_world.h"
@@ -11,6 +12,9 @@
 /* One Lua state for the whole game; scripts are content for one World. */
 static lua_State *L = NULL;
 static World *world = NULL;
+
+/* The words of the command a script is handling (noun(), verb_word()). */
+static const char *cur_verb_word = "", *cur_noun_word = "";
 
 #define MAX_SCRIPT_ACTIONS 128
 static ScriptAction actions[MAX_SCRIPT_ACTIONS];
@@ -59,13 +63,107 @@ static int l_carrying(lua_State *s) {
 /* at(obj): lying in the current room. here(obj): at, or carried -
  * open-adventure's HERE(), what most puzzles mean by "is it here". */
 static int l_at(lua_State *s) {
-    lua_pushboolean(s, world->objects[arg_object(s, 1)].location == world->current_room);
+    lua_pushboolean(s, world_object_at(&world->objects[arg_object(s, 1)], world->current_room));
     return 1;
 }
 
 static int l_here(lua_State *s) {
-    int loc = world->objects[arg_object(s, 1)].location;
-    lua_pushboolean(s, loc == world->current_room || loc == INVENTORY);
+    const Object *o = &world->objects[arg_object(s, 1)];
+    lua_pushboolean(s, world_object_at(o, world->current_room) || o->location == INVENTORY);
+    return 1;
+}
+
+/* also_at(obj) / set_also_at(obj, room | NOWHERE): its second room. */
+static int l_also_at(lua_State *s) {
+    lua_pushinteger(s, world->objects[arg_object(s, 1)].also_at);
+    return 1;
+}
+
+static int l_set_also_at(lua_State *s) {
+    RoomId r = arg_room(s, 2);
+    luaL_argcheck(s, r != INVENTORY, 2, "a second room, or NOWHERE");
+    world->objects[arg_object(s, 1)].also_at = r;
+    return 0;
+}
+
+/* seen(obj): described to the player yet (a treasure found). */
+static int l_seen(lua_State *s) {
+    lua_pushboolean(s, world->objects[arg_object(s, 1)].seen);
+    return 1;
+}
+
+static int l_set_seen(lua_State *s) {
+    world->objects[arg_object(s, 1)].seen = lua_toboolean(s, 2);
+    return 0;
+}
+
+/* title(obj): how inventory names it ("Brass lantern"). */
+static int l_title(lua_State *s) {
+    const Object *o = &world->objects[arg_object(s, 1)];
+    lua_pushstring(s, o->title[0] ? o->title : o->name);
+    return 1;
+}
+
+/* object_count(): objects are numbered 0 .. object_count() - 1. */
+static int l_object_count(lua_State *s) {
+    lua_pushinteger(s, world->n_objects);
+    return 1;
+}
+
+/* turns(): commands so far. */
+static int l_turns(lua_State *s) {
+    lua_pushinteger(s, world->turn_count);
+    return 1;
+}
+
+/* pct(n): true n percent of the time - the engine's own dice, the same
+ * the travel rules roll (so a test that fixes rand() fixes these too). */
+static int l_pct(lua_State *s) {
+    lua_pushboolean(s, (rand() % 100) < luaL_checkinteger(s, 1));
+    return 1;
+}
+
+/* forced(room): a room you only pass through (Room.forced). */
+static int l_forced(lua_State *s) {
+    RoomId r = arg_room(s, 1);
+    lua_pushboolean(s, r >= 0 && world->rooms[r].forced);
+    return 1;
+}
+
+/* verb_reply(verb): the verb's own canned reply ("" if none) - what to
+ * say when a script has nothing special for it. */
+static int l_verb_reply(lua_State *s) {
+    lua_Integer v = luaL_checkinteger(s, 1);
+    luaL_argcheck(s, v >= 0 && v < world->n_verbs, 1, "no such verb");
+    lua_pushstring(s, world->verbs[v].default_message);
+    return 1;
+}
+
+/* look(): describe the room in full, as "look" does. */
+static int l_look(lua_State *s) {
+    (void)s;
+    engine_look(world);
+    return 0;
+}
+
+/* noun() / verb_word(): the words of the command being handled, as
+ * said ("lantern", "light"), or nil - for a reply that names them, and
+ * for nouns that aren't an object here (see the scripts' resolve()). */
+
+static int l_noun(lua_State *s) {
+    if (cur_noun_word[0]) lua_pushstring(s, cur_noun_word); else lua_pushnil(s);
+    return 1;
+}
+
+static int l_verb_word(lua_State *s) {
+    if (cur_verb_word[0]) lua_pushstring(s, cur_verb_word); else lua_pushnil(s);
+    return 1;
+}
+
+/* object_word(word): the object that word names, wherever it is, or nil. */
+static int l_object_word(lua_State *s) {
+    Object *o = world_find_object_anywhere(world, luaL_checkstring(s, 1));
+    if (o) lua_pushinteger(s, o->id); else lua_pushnil(s);
     return 1;
 }
 
@@ -282,6 +380,11 @@ static const luaL_Reg API[] = {
     { "carried", l_carried }, { "game_over", l_game_over }, { "rewind", l_rewind },
     { "go_back", l_go_back }, { "each_turn", l_each_turn },
     { "room_has", l_room_has }, { "object_has", l_object_has },
+    { "also_at", l_also_at }, { "set_also_at", l_set_also_at }, { "seen", l_seen },
+    { "set_seen", l_set_seen }, { "title", l_title }, { "object_count", l_object_count },
+    { "turns", l_turns }, { "pct", l_pct }, { "forced", l_forced }, { "verb_reply", l_verb_reply },
+    { "look", l_look }, { "noun", l_noun }, { "verb_word", l_verb_word },
+    { "object_word", l_object_word },
     { NULL, NULL },
 };
 
@@ -289,6 +392,8 @@ static const luaL_Reg API[] = {
  * reach files, the OS or other code. (They aren't even compiled in -
  * see third_party/lua/README.) dofile/loadfile would read files, so
  * they go too. */
+static void script_open_hooks(lua_State *s);
+
 static void open_safe_libs(lua_State *s) {
     static const luaL_Reg libs[] = {
         { LUA_GNAME, luaopen_base }, { LUA_COLIBNAME, luaopen_coroutine },
@@ -321,6 +426,7 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
     luaL_setfuncs(L, API, 0);
     lua_pop(L, 1);
     script_world_open(L, w);
+    script_open_hooks(L);
     bool ok = luaL_dostring(L, PRELUDE) == LUA_OK;
     if (!ok) report();
     /* Stop at the first script that fails: the ones after it build on
@@ -358,9 +464,12 @@ static bool run(lua_State *co, int nargs) {
     return handled;
 }
 
-bool script_try_action(World *w, VerbId verb, ObjectId obj) {
+bool script_try_action(World *w, VerbId verb, ObjectId obj,
+                       const char *verb_word, const char *noun_word) {
     if (!L) return false;
     world = w;
+    cur_verb_word = verb_word ? verb_word : "";
+    cur_noun_word = noun_word ? noun_word : "";
     lua_getfield(L, LUA_REGISTRYINDEX, "grue_actions");
     lua_pushfstring(L, "%d:%d", (int)verb, (int)obj);
     lua_gettable(L, -2);
@@ -409,4 +518,97 @@ void script_answer(World *w, const char *line) {
 const ScriptAction *script_actions(int *count) {
     *count = n_actions;
     return actions;
+}
+
+/* ---- content hooks, for scripts ----
+ * on_describe(fn(room)): before a room is described; fn returns true if
+ *   it described the room itself. on_move(fn(from, to)): before a
+ *   travel rule moves the player; returns where to go instead, false to
+ *   stay, nil for no change. on_no_exit(fn(verb)): a way of moving with
+ *   no exit here; true if it answered. One of each (the last set wins);
+ *   see the matching C hooks in engine.h. */
+static int describe_ref = LUA_NOREF, move_ref = LUA_NOREF, no_exit_ref = LUA_NOREF;
+
+static bool call_hook(int ref, int nargs, int *result_type) {
+    lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
+    lua_insert(L, -1 - nargs);
+    if (lua_pcall(L, nargs, 1, 0) != LUA_OK) { report(); *result_type = LUA_TNIL; return false; }
+    *result_type = lua_type(L, -1);
+    return true;
+}
+
+static bool lua_describe_hook(World *w, RoomId room) {
+    if (describe_ref == LUA_NOREF) return false;
+    world = w;
+    int t;
+    lua_pushinteger(L, room);
+    if (!call_hook(describe_ref, 1, &t)) return false;
+    bool handled = lua_toboolean(L, -1);
+    lua_pop(L, 1);
+    return handled;
+}
+
+static RoomId lua_move_hook(World *w, RoomId from, RoomId to) {
+    if (move_ref == LUA_NOREF) return to;
+    world = w;
+    int t;
+    lua_pushinteger(L, from);
+    lua_pushinteger(L, to);
+    if (!call_hook(move_ref, 2, &t)) return to;
+    RoomId r = to;
+    if (t == LUA_TNUMBER) r = (RoomId)lua_tointeger(L, -1);
+    else if (t == LUA_TBOOLEAN && !lua_toboolean(L, -1)) r = -1;
+    lua_pop(L, 1);
+    return r;
+}
+
+static bool lua_no_exit_hook(World *w, VerbId verb) {
+    if (no_exit_ref == LUA_NOREF) return false;
+    world = w;
+    int t;
+    lua_pushinteger(L, verb);
+    if (!call_hook(no_exit_ref, 1, &t)) return false;
+    bool handled = lua_toboolean(L, -1);
+    lua_pop(L, 1);
+    return handled;
+}
+
+static int set_hook(lua_State *s, int *ref) {
+    luaL_checktype(s, 1, LUA_TFUNCTION);
+    if (*ref != LUA_NOREF) luaL_unref(s, LUA_REGISTRYINDEX, *ref);
+    lua_pushvalue(s, 1);
+    *ref = luaL_ref(s, LUA_REGISTRYINDEX);
+    return 0;
+}
+static int l_on_describe(lua_State *s) { engine_set_describe_hook(lua_describe_hook); return set_hook(s, &describe_ref); }
+static int l_on_move(lua_State *s) { engine_set_move_hook(lua_move_hook); return set_hook(s, &move_ref); }
+static int l_on_no_exit(lua_State *s) { engine_set_no_exit_hook(lua_no_exit_hook); return set_hook(s, &no_exit_ref); }
+
+static void script_open_hooks(lua_State *s) {
+    static const luaL_Reg HOOKS[] = {
+        { "on_describe", l_on_describe }, { "on_move", l_on_move },
+        { "on_no_exit", l_on_no_exit }, { NULL, NULL },
+    };
+    lua_pushglobaltable(s);
+    luaL_setfuncs(s, HOOKS, 0);
+    lua_pop(s, 1);
+}
+
+/* ---- functions C content offers to scripts (script.h) ---- */
+#define MAX_SCRIPT_FNS 16
+static ScriptFn script_fns[MAX_SCRIPT_FNS];
+static int n_script_fns = 0;
+
+static int call_registered(lua_State *s) {
+    ScriptFn fn = script_fns[lua_tointeger(s, lua_upvalueindex(1))];
+    lua_pushinteger(s, fn(world, (int)luaL_optinteger(s, 1, 0)));
+    return 1;
+}
+
+void script_register_function(const char *name, ScriptFn fn) {
+    if (!L || n_script_fns >= MAX_SCRIPT_FNS) return;
+    script_fns[n_script_fns] = fn;
+    lua_pushinteger(L, n_script_fns++);
+    lua_pushcclosure(L, call_registered, 1);
+    lua_setglobal(L, name);
 }

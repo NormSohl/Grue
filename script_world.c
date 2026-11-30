@@ -178,6 +178,7 @@ static void object_states(lua_State *L, Object *o) {
 }
 
 /* Object { "OBJ_X", words = { "lamp", "lante" }, at = LOC_HOUSE,
+ *          also = LOC_Y (a second room it's at), title = "Brass lantern",
  *          immovable = true, tags = { "treasure" },
  *          desc = [[...]]  or  states = { ... } }
  * No `at` means it starts nowhere (brought into play by a script). */
@@ -193,6 +194,15 @@ static int l_object(lua_State *L) {
     if (id < 0) luaL_error(L, "too many objects (MAX_OBJECTS in world.h)");
     Object *o = &world->objects[id];
     o->tags = field_tags(L, 1);
+    lua_Integer also = field_int(L, 1, "also", NOWHERE);
+    if (also != NOWHERE && (also < 0 || also >= world->n_rooms))
+        luaL_error(L, "'also' is not a room");
+    o->also_at = (RoomId)also;
+    const char *title = field_string(L, 1, "title");
+    if (title) {
+        strncpy(o->title, title, sizeof o->title - 1);
+        o->title[sizeof o->title - 1] = '\0';
+    }
     world_set_object_desc(o, field_string(L, 1, "desc"));
     object_states(L, o);
     bind_name(L, name, id);

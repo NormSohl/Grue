@@ -1016,10 +1016,12 @@ Room { "LOC_FOOF6",
 Object { "OBJ_KEYS",
   words = { "keys", "key" },
   at = LOC_BUILDING,
+  title = "Set of keys",
   desc = "There are some keys on the ground here." }
 Object { "OBJ_LAMP",
   words = { "lamp", "lantern" },
   at = LOC_BUILDING,
+  title = "Brass lantern",
   states = {
     { "LAMP_DARK", desc = "There is a shiny brass lamp nearby.", change = "Your lamp is now off." },
     { "LAMP_BRIGHT", desc = "There is a lamp shining nearby.", change = "Your lamp is now on." },
@@ -1027,6 +1029,8 @@ Object { "OBJ_LAMP",
 Object { "OBJ_GRATE",
   words = { "grate" },
   at = LOC_GRATE,
+  also = LOC_BELOWGRATE,
+  title = "*grate",
   immovable = true,
   states = {
     { "GRATE_CLOSED", desc = "The grate is locked.", change = "The grate is now locked." },
@@ -1035,17 +1039,22 @@ Object { "OBJ_GRATE",
 Object { "OBJ_CAGE",
   words = { "cage" },
   at = LOC_COBBLE,
+  title = "Wicker cage",
   desc = "There is a small wicker cage discarded nearby." }
 Object { "OBJ_ROD",
   words = { "rod" },
   at = LOC_DEBRIS,
+  title = "Black rod",
   desc = [[A three foot black rod with a rusty star on an end lies nearby.]] }
 Object { "OBJ_ROD2",
   words = { "rod" },
+  title = "Black rod",
   desc = [[A three foot black rod with a rusty mark on an end lies nearby.]] }
 Object { "OBJ_STEPS",
   words = { "steps" },
   at = LOC_PITTOP,
+  also = LOC_MISTHALL,
+  title = "*steps",
   immovable = true,
   states = {
     { "STEPS_DOWN", desc = "Rough stone steps lead down the pit." },
@@ -1054,6 +1063,7 @@ Object { "OBJ_STEPS",
 Object { "OBJ_BIRD",
   words = { "bird" },
   at = LOC_BIRDCHAMBER,
+  title = "Little bird in cage",
   states = {
     { "BIRD_UNCAGED", desc = "A cheerful little bird is sitting here singing." },
     { "BIRD_CAGED", desc = "There is a little bird in the cage." },
@@ -1062,6 +1072,7 @@ Object { "OBJ_BIRD",
 Object { "OBJ_DOOR",
   words = { "door" },
   at = LOC_IMMENSE,
+  title = "*rusty door",
   immovable = true,
   states = {
     { "DOOR_RUSTED", desc = "The way north is barred by a massive, rusty, iron door.", change = "The hinges are quite thoroughly rusted now and won't budge." },
@@ -1071,10 +1082,12 @@ although it requires some effort.]] },
 Object { "OBJ_PILLOW",
   words = { "pillow", "velvet" },
   at = LOC_SOFTROOM,
+  title = "Velvet pillow",
   desc = "A small velvet pillow lies on the floor." }
 Object { "OBJ_SNAKE",
   words = { "snake" },
   at = LOC_KINGHALL,
+  title = "*snake",
   immovable = true,
   states = {
     { "SNAKE_BLOCKS", desc = "A huge green fierce snake bars the way!" },
@@ -1083,6 +1096,8 @@ Object { "OBJ_SNAKE",
 Object { "OBJ_FISSURE",
   words = { "fissure" },
   at = LOC_EASTBANK,
+  also = LOC_WESTBANK,
+  title = "*fissure",
   immovable = true,
   states = {
     { "UNBRIDGED", change = "The crystal bridge has vanished!" },
@@ -1091,19 +1106,27 @@ Object { "OBJ_FISSURE",
 Object { "OBJ_13",
   words = { "tablet" },
   at = LOC_DARKROOM,
+  title = "*stone tablet",
   immovable = true,
   desc = [[A massive stone tablet embedded in the wall reads:
 "Congratulations on bringing light into the dark-room!"]] }
 Object { "OBJ_CLAM",
   words = { "clam" },
   at = LOC_SHELLROOM,
+  title = "Giant clam  >GRUNT!<",
   desc = [[There is an enormous clam here with its shell tightly closed.]] }
 Object { "OBJ_OYSTER",
   words = { "oyster" },
-  desc = [[There is an enormous oyster here with its shell tightly closed.]] }
+  title = "Giant oyster  >GROAN!<",
+  states = {
+    { "OYSTER_STATE_0", desc = [[There is an enormous oyster here with its shell tightly closed.]] },
+    { "OYSTER_STATE_1", desc = [[Interesting.  There seems to be something written on the underside of
+the oyster.]] },
+  } }
 Object { "OBJ_MAGAZINE",
   words = { "magazine", "issue", "spelunker", "\"spel" },
   at = LOC_ANTEROOM,
+  title = "\"Spelunker Today\"",
   desc = [[There are a few recent issues of "Spelunker Today" magazine here.]] }
 Object { "OBJ_DWARF",
   words = { "dwarf", "dwarves" },
@@ -1113,22 +1136,27 @@ Object { "OBJ_KNIFE",
 Object { "OBJ_FOOD",
   words = { "food", "rations" },
   at = LOC_BUILDING,
+  title = "Tasty food",
   desc = "There is food here." }
 Object { "OBJ_BOTTLE",
   words = { "bottle", "jar" },
   at = LOC_BUILDING,
+  title = "Small bottle",
   states = {
     { "WATER_BOTTLE", desc = "There is a bottle of water here.", change = "Your bottle is now full of water." },
     { "EMPTY_BOTTLE", desc = "There is an empty bottle here.", change = "The bottle of water is now empty." },
     { "OIL_BOTTLE", desc = "There is a bottle of oil here.", change = "Your bottle is now full of oil." },
   } }
 Object { "OBJ_WATER",
-  words = { "water", "h2o" } }
+  words = { "water", "h2o" },
+  title = "Water in the bottle" }
 Object { "OBJ_OIL",
-  words = { "oil" } }
+  words = { "oil" },
+  title = "Oil in the bottle" }
 Object { "OBJ_MIRROR",
   words = { "mirror" },
   at = LOC_MIRRORCANYON,
+  title = "*mirror",
   immovable = true,
   states = {
     { "MIRROR_UNBROKEN" },
@@ -1138,6 +1166,7 @@ myriad tiny fragments.]] },
 Object { "OBJ_PLANT",
   words = { "plant", "beans" },
   at = LOC_WESTPIT,
+  title = "*plant",
   immovable = true,
   states = {
     { "PLANT_THIRSTY", desc = [[There is a tiny little plant in the pit, murmuring "water, water, ..."]], change = [[You've over-watered the plant!  It's shriveling up!  And now . . .]] },
@@ -1148,18 +1177,29 @@ bellowing "WATER!! WATER!!"]], change = "The plant spurts into furious growth fo
 Object { "OBJ_PLANT2",
   words = { "plant" },
   at = LOC_WESTEND,
-  immovable = true }
+  also = LOC_EASTEND,
+  title = "*phony plant",
+  immovable = true,
+  states = {
+    { "PLANT2_STATE_0" },
+    { "PLANT2_STATE_1", desc = [[The top of a 12-foot-tall beanstalk is poking out of the west pit.]] },
+    { "PLANT2_STATE_2", desc = [[There is a huge beanstalk growing out of the west pit up to the hole.]] },
+  } }
 Object { "OBJ_26",
   words = { "stalactite" },
   at = LOC_TOPSTALACTITE,
+  title = "*stalactite",
   immovable = true }
 Object { "OBJ_27",
   words = { "shadow", "figure", "window" },
   at = LOC_WINDOW1,
+  also = LOC_WINDOW2,
+  title = "*shadowy figure and/or window",
   immovable = true,
   desc = [[The shadowy figure seems to be trying to attract your attention.]] }
 Object { "OBJ_AXE",
   words = { "axe" },
+  title = "Dwarf's axe",
   states = {
     { "AXE_HERE", desc = "There is a little axe here." },
     { "AXE_LOST", desc = "There is a little axe lying beside the bear.", change = [[The axe misses and lands near the bear where you can't get at it.]] },
@@ -1167,13 +1207,17 @@ Object { "OBJ_AXE",
 Object { "OBJ_29",
   words = { "drawings" },
   at = LOC_ORIENTAL,
+  title = "*cave drawings",
   immovable = true }
 Object { "OBJ_30",
   words = { "pirate", "genie", "djinn" },
+  title = "*pirate/genie",
   immovable = true }
 Object { "OBJ_DRAGON",
   words = { "dragon" },
   at = LOC_SECRET4,
+  also = LOC_SECRET6,
+  title = "*dragon",
   immovable = true,
   states = {
     { "DRAGON_BARS", desc = "A huge green fierce dragon bars the way!" },
@@ -1184,6 +1228,8 @@ hands!  (Unbelievable, isn't it?)]] },
 Object { "OBJ_CHASM",
   words = { "chasm" },
   at = LOC_SWCHASM,
+  also = LOC_NECHASM,
+  title = "*chasm",
   immovable = true,
   states = {
     { "TROLL_BRIDGE", desc = [[A rickety wooden bridge extends across the chasm, vanishing into the
@@ -1197,6 +1243,8 @@ stumble back and fall into the chasm.]] },
 Object { "OBJ_TROLL",
   words = { "troll" },
   at = LOC_SWCHASM,
+  also = LOC_NECHASM,
+  title = "*troll",
   immovable = true,
   states = {
     { "TROLL_UNPAID", desc = [[A burly troll stands by the bridge and insists you throw him a
@@ -1207,6 +1255,7 @@ scurries away.  The bear soon gives up the pursuit and wanders back.]] },
   } }
 Object { "OBJ_TROLL2",
   words = { "troll" },
+  title = "*phony troll",
   immovable = true,
   desc = "The troll is nowhere to be seen." }
 Object { "OBJ_BEAR",
@@ -1222,16 +1271,19 @@ down considerably and even becomes rather friendly.]] },
   } }
 Object { "OBJ_MESSAG",
   words = { "message" },
+  title = "*message in second maze",
   immovable = true,
   desc = [[There is a message scrawled in the dust in a flowery script, reading:
 "This is not the maze where the pirate leaves his treasure chest."]] }
 Object { "OBJ_VOLCANO",
   words = { "volcano", "geyser" },
   at = LOC_BREATHTAKING,
+  title = "*volcano and/or geyser",
   immovable = true }
 Object { "OBJ_VEND",
   words = { "machine", "vending" },
   at = LOC_DEADEND13,
+  title = "*vending machine",
   immovable = true,
   states = {
     { "VEND_BLOCKS", desc = [[There is a massive and somewhat battered vending machine here.  The
@@ -1242,6 +1294,7 @@ section of wall, revealing a dark passage leading south.]] },
   } }
 Object { "OBJ_BATTERY",
   words = { "batteries", "battery" },
+  title = "Batteries",
   states = {
     { "FRESH_BATTERIES", desc = "There are fresh batteries here." },
     { "DEAD_BATTERIES", desc = "Some worn-out batteries have been discarded nearby." },
@@ -1249,15 +1302,18 @@ Object { "OBJ_BATTERY",
 Object { "OBJ_40",
   words = { "carpet", "moss" },
   at = LOC_SOFTROOM,
+  title = "*carpet and/or moss and/or curtains",
   immovable = true }
 Object { "OBJ_OGRE",
   words = { "ogre" },
   at = LOC_LARGE,
+  title = "*ogre",
   immovable = true,
   desc = "A formidable ogre bars the northern exit." }
 Object { "OBJ_URN",
   words = { "urn" },
   at = LOC_CLIFF,
+  title = "*urn",
   immovable = true,
   states = {
     { "URN_EMPTY", desc = "A small urn is embedded in the rock.", change = "The urn is empty and will not light." },
@@ -1266,6 +1322,7 @@ Object { "OBJ_URN",
   } }
 Object { "OBJ_CAVITY",
   words = { "cavity" },
+  title = "*cavity",
   immovable = true,
   states = {
     { "CAVITY_FULL" },
@@ -1273,10 +1330,13 @@ Object { "OBJ_CAVITY",
   } }
 Object { "OBJ_BLOOD",
   words = { "blood" },
+  title = "*blood",
   immovable = true }
 Object { "OBJ_RESER",
   words = { "reservoir" },
   at = LOC_RESERVOIR,
+  also = LOC_RESNORTH,
+  title = "*reservoir",
   immovable = true,
   states = {
     { "WATERS_UNPARTED", change = "The waters crash together again." },
@@ -1285,18 +1345,22 @@ Object { "OBJ_RESER",
 Object { "OBJ_RABBITFOOT",
   words = { "appendage", "leporine" },
   at = LOC_FOREST22,
+  title = "Leporine appendage",
   desc = [[Your keen eye spots a severed leporine appendage lying on the ground.]] }
 Object { "OBJ_47",
   words = { "mud" },
   at = LOC_DEBRIS,
+  title = "*mud",
   immovable = true }
 Object { "OBJ_48",
   words = { "note" },
   at = LOC_NUGGET,
+  title = "*note",
   immovable = true }
 Object { "OBJ_SIGN",
   words = { "sign" },
   at = LOC_ANTEROOM,
+  title = "*sign",
   immovable = true,
   states = {
     { "INGAME_SIGN" },
@@ -1305,35 +1369,42 @@ Object { "OBJ_SIGN",
 Object { "OBJ_NUGGET",
   words = { "gold", "nugget" },
   at = LOC_NUGGET,
+  title = "Large gold nugget",
   tags = { "treasure" },
   desc = "There is a large sparkling nugget of gold here!" }
 Object { "OBJ_51",
   words = { "diamonds" },
   at = LOC_WESTBANK,
+  title = "Several diamonds",
   tags = { "treasure" },
   desc = "There are diamonds here!" }
 Object { "OBJ_52",
   words = { "silver", "bars" },
   at = LOC_FLOORHOLE,
+  title = "Bars of silver",
   tags = { "treasure" },
   desc = "There are bars of silver here!" }
 Object { "OBJ_53",
   words = { "jewel" },
   at = LOC_SOUTHSIDE,
+  title = "Precious jewelry",
   tags = { "treasure" },
   desc = "There is precious jewelry here!" }
 Object { "OBJ_COINS",
   words = { "coins" },
   at = LOC_WESTSIDE,
+  title = "Rare coins",
   tags = { "treasure" },
   desc = "There are many coins here!" }
 Object { "OBJ_CHEST",
   words = { "chest", "box", "treasure" },
+  title = "Treasure chest",
   tags = { "treasure" },
   desc = "The pirate's treasure chest is here!" }
 Object { "OBJ_EGGS",
   words = { "eggs", "egg", "nest" },
   at = LOC_GIANTROOM,
+  title = "Golden eggs",
   tags = { "treasure" },
   states = {
     { "EGGS_HERE", desc = "There is a large nest here, full of golden eggs!" },
@@ -1343,11 +1414,13 @@ Object { "OBJ_EGGS",
 Object { "OBJ_TRIDENT",
   words = { "trident" },
   at = LOC_WATERFALL,
+  title = "Jeweled trident",
   tags = { "treasure" },
   desc = "There is a jewel-encrusted trident here!" }
 Object { "OBJ_VASE",
   words = { "vase", "ming", "shard", "pottery" },
   at = LOC_ORIENTAL,
+  title = "Ming vase",
   tags = { "treasure" },
   states = {
     { "VASE_WHOLE", desc = "There is a delicate, precious, ming vase here!", change = "The vase is now resting, delicately, on a velvet pillow." },
@@ -1357,20 +1430,28 @@ Object { "OBJ_VASE",
 Object { "OBJ_EMERALD",
   words = { "emerald" },
   at = LOC_PLOVER,
+  title = "Egg-sized emerald",
   tags = { "treasure" },
-  desc = "There is an emerald here the size of a plover's egg!" }
+  states = {
+    { "EMERALD_STATE_0", desc = "There is an emerald here the size of a plover's egg!" },
+    { "EMERALD_STATE_1", desc = "There is an emerald resting in a small cavity in the rock!" },
+  } }
 Object { "OBJ_PYRAMID",
   words = { "platinum", "pyramid" },
   at = LOC_DARKROOM,
+  title = "Platinum pyramid",
   tags = { "treasure" },
   desc = "There is a platinum pyramid here, 8 inches on a side!" }
 Object { "OBJ_PEARL",
   words = { "pearl" },
+  title = "Glistening pearl",
   tags = { "treasure" },
   desc = "Off to one side lies a glistening pearl!" }
 Object { "OBJ_RUG",
   words = { "rug", "persian" },
   at = LOC_SECRET4,
+  also = LOC_SECRET6,
+  title = "Persian rug",
   immovable = true,
   tags = { "treasure" },
   states = {
@@ -1381,11 +1462,13 @@ Object { "OBJ_RUG",
 Object { "OBJ_63",
   words = { "spices" },
   at = LOC_BOULDERS2,
+  title = "Rare spices",
   tags = { "treasure" },
   desc = "There are rare spices here!" }
 Object { "OBJ_CHAIN",
   words = { "chain" },
   at = LOC_BARRENROOM,
+  title = "Golden chain",
   immovable = true,
   tags = { "treasure" },
   states = {
@@ -1396,14 +1479,20 @@ Object { "OBJ_CHAIN",
 Object { "OBJ_RUBY",
   words = { "ruby" },
   at = LOC_STOREROOM,
+  title = "Giant ruby",
   tags = { "treasure" },
-  desc = "There is an enormous ruby here!" }
+  states = {
+    { "RUBY_STATE_0", desc = "There is an enormous ruby here!" },
+    { "RUBY_STATE_1", desc = "There is a ruby resting in a small cavity in the rock!" },
+  } }
 Object { "OBJ_JADE",
   words = { "jade", "necklace" },
+  title = "Jade necklace",
   tags = { "treasure" },
   desc = "A precious jade necklace has been dropped here!" }
 Object { "OBJ_AMBER",
   words = { "amber", "gemstone" },
+  title = "Amber gemstone",
   tags = { "treasure" },
   states = {
     { "AMBER_IN_URN", desc = "There is a rare amber gemstone here!" },
@@ -1412,11 +1501,16 @@ Object { "OBJ_AMBER",
 Object { "OBJ_SAPPH",
   words = { "sapphire" },
   at = LOC_LEDGE,
+  title = "Star sapphire",
   tags = { "treasure" },
-  desc = "A brilliant blue star sapphire is here!" }
+  states = {
+    { "SAPPH_STATE_0", desc = "A brilliant blue star sapphire is here!" },
+    { "SAPPH_STATE_1", desc = [[There is a star sapphire resting in a small cavity in the rock!]] },
+  } }
 Object { "OBJ_69",
   words = { "ebony", "statuette" },
   at = LOC_REACHDEAD,
+  title = "Ebony statuette",
   tags = { "treasure" },
   desc = "There is a richly-carved ebony statuette here!" }
 
@@ -1738,6 +1832,62 @@ Everything disappears in a dense cloud of orange smoke.]] }
 Message { "MSG_DEATH_3_QUERY", [[Now you've really done it!  I'm out of orange smoke!  You don't expect
 me to do a decent reincarnation without any orange smoke, do you?]] }
 Message { "MSG_DEATH_3_YES", "Okay, if you're so smart, do it yourself!  I'm leaving!" }
+Message { "MSG_SOUND_BIRD_0", "The bird's singing is quite melodious." }
+Message { "MSG_SOUND_BIRD_1", "The bird does not seem inclined to sing while in the cage." }
+Message { "MSG_SOUND_BIRD_2", [[It almost seems as though the bird is trying to tell you something.]] }
+Message { "MSG_SOUND_BIRD_3", [[To your surprise, you can understand the bird's chirping; it is
+singing about the joys of its forest home.]] }
+Message { "MSG_SOUND_BIRD_4", "The bird does not seem inclined to sing while in the cage." }
+Message { "MSG_SOUND_BIRD_5", [[The bird is singing to you in gratitude for your having returned it to
+its home.  In return, it informs you of a magic word which it thinks
+you may find useful somewhere near the Hall of Mists.  The magic word
+changes frequently, but for now the bird believes it is "%s".  You
+thank the bird for this information, and it flies off into the forest.]] }
+Message { "MSG_SOUND_SNAKE_0", "The snake is hissing venomously." }
+Message { "MSG_TEXT_13_0", "\"Congratulations on bringing light into the dark-room!\"" }
+Message { "MSG_SOUND_CLAM_0", "The clam is as tight-mouthed as a, er, clam." }
+Message { "MSG_SOUND_OYSTER_0", [[Even though it's an oyster, the critter's as tight-mouthed as a clam.]] }
+Message { "MSG_SOUND_OYSTER_1", "It says the same thing it did before.  Hm, maybe it's a pun?" }
+Message { "MSG_TEXT_MAGAZINE_0", [[I'm afraid the magazine is written in dwarvish.  But penciled on one
+cover you see, "Please leave the magazines at the construction site."]] }
+Message { "MSG_SOUND_PLANT_0", "The plant continues to ask plaintively for water." }
+Message { "MSG_SOUND_PLANT_1", "The plant continues to demand water." }
+Message { "MSG_SOUND_PLANT_2", "The plant now maintains a contented silence." }
+Message { "MSG_SOUND_DRAGON_0", "The dragon's ominous hissing does not bode well for you." }
+Message { "MSG_SOUND_DRAGON_1", "The dragon is, not surprisingly, silent." }
+Message { "MSG_SOUND_DRAGON_2", "The dragon is, not surprisingly, silent." }
+Message { "MSG_SOUND_TROLL_0", "The troll sounds quite adamant in his demand for a treasure." }
+Message { "MSG_SOUND_TROLL_1", "The troll sounds quite adamant in his demand for a treasure." }
+Message { "MSG_TEXT_MESSAG_0", [["This is not the maze where the pirate leaves his treasure chest."]] }
+Message { "MSG_TEXT_VEND_0", "\"Drop coins here to receive fresh batteries.\"" }
+Message { "MSG_TEXT_VEND_1", "\"Drop coins here to receive fresh batteries.\"" }
+Message { "MSG_SOUND_OGRE_0", "The ogre is apparently the strong, silent type." }
+Message { "MSG_TEXT_47_0", "\"MAGIC WORD XYZZY\"" }
+Message { "MSG_TEXT_48_0", "\"You won't get it up the steps\"" }
+Message { "MSG_TEXT_SIGN_0", [=[Cave under construction beyond this point.
+           Proceed at own risk.
+       [Witt Construction Company]]=] }
+Message { "MSG_TEXT_SIGN_1", "\"Treasure Vault.  Keys in main office.\"" }
+Message { "MSG_CLASS_1", "You are obviously a rank amateur.  Better luck next time." }
+Message { "MSG_CLASS_2", "Your score qualifies you as a novice class adventurer." }
+Message { "MSG_CLASS_3", "You have achieved the rating: \"Experienced Adventurer\"." }
+Message { "MSG_CLASS_4", "You may now consider yourself a \"Seasoned Adventurer\"." }
+Message { "MSG_CLASS_5", "You have reached \"Junior Master\" status." }
+Message { "MSG_CLASS_6", "Your score puts you in Master Adventurer Class C." }
+Message { "MSG_CLASS_7", "Your score puts you in Master Adventurer Class B." }
+Message { "MSG_CLASS_8", "Your score puts you in Master Adventurer Class A." }
+Message { "MSG_CLASS_9", [[All of Adventuredom gives tribute to you, Adventurer Grandmaster!]] }
+Message { "MSG_CLASS_10", [[Adventuredom stands in awe -- you have now joined the ranks of the
+       W O R L D   C H A M P I O N   A D V E N T U R E R S !
+It may interest you to know that the Dungeon-Master himself has, to
+my knowledge, never achieved this threshold in fewer than 330 turns.]] }
+Message { "MSG_THRESHOLD_0", [[Tsk!  A wizard wouldn't have to take 350 turns.  This is going to cost
+you a couple of points.]] }
+Message { "MSG_THRESHOLD_1", "500 turns?  That's another few points you've lost." }
+Message { "MSG_THRESHOLD_2", [[Are you still at it?  Five points off for exceeding 1000 turns!]] }
+Message { "MSG_THRESHOLD_3", [[Good grief, don't you *EVER* give up?  Do you realize you've spent
+over 2500 turns at this?  That's another ten points off, a total of
+twenty points lost for taking so long.]] }
 
 -- ---- travel: tried in order, first match wins; no verbs = forced ----
 Travel { LOC_START,

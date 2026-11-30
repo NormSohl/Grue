@@ -187,6 +187,32 @@ def main():
     # after the ordinary messages so their ids don't move.
     for i, ob in enumerate(db["obituaries"], 1):
         messages += [(f"DEATH_{i}_QUERY", ob["query"]), (f"DEATH_{i}_YES", ob["yes_response"])]
+    # What reading or listening to an object says, per state (the
+    # original's objects' "texts" and "sounds"), score classes and the
+    # long-game penalties: messages too, so the narration bank has them,
+    # and tables in the names file map objects/states to them.
+    text_msgs, sound_msgs = {}, {}
+    for oname, obody in db["objects"]:
+        if oname == "NO_OBJECT":
+            continue
+        for kind, table, tag in (("texts", text_msgs, "TEXT"), ("sounds", sound_msgs, "SOUND")):
+            for i, t in enumerate(obody.get(kind) or []):
+                if t:
+                    mname = f"{tag}_{ident('OBJ', oname)[4:]}_{i}"
+                    messages.append((mname, t))
+                    table.setdefault(oname, {})[i] = mname
+    class_msgs = []
+    for i, c in enumerate(db["classes"]):
+        mname = None
+        if c.get("message"):
+            mname = f"CLASS_{i}"
+            messages.append((mname, c["message"]))
+        class_msgs.append((c["threshold"], mname))
+    threshold_msgs = []
+    for i, t in enumerate(db["turn_thresholds"]):
+        mname = f"THRESHOLD_{i}"
+        messages.append((mname, t["message"]))
+        threshold_msgs.append((t["threshold"], t["point_loss"], mname))
 
     loc_enum = {name: i for i, (name, _) in enumerate(locations)}
     obj_enum = {name: i for i, (name, _) in enumerate(objects)}
@@ -316,10 +342,17 @@ def main():
         words = body.get("words") or [name.lower()]
         parts = [lua_str(ident("OBJ", name)), f"words = {words_list(words)}"]
         loc = body.get("locations")
+        also = None
         if isinstance(loc, list):
-            loc = loc[0]
+            loc, also = loc[0], loc[1]
         if loc is not None and loc != "LOC_NOWHERE":
             parts.append(f"at = {ident('LOC', loc)}")
+        if also is not None and also != "LOC_NOWHERE":
+            # A second room it's also at: the grate from below, the
+            # far end of a bridge, the dragon's other side.
+            parts.append(f"also = {ident('LOC', also)}")
+        if body.get("inventory"):
+            parts.append(f"title = {lua_str(body['inventory'])}")
         if body.get("immovable"):
             parts.append("immovable = true")
         if body.get("treasure"):
@@ -327,6 +360,11 @@ def main():
         states = body.get("states") or []
         descs = body.get("descriptions") or []
         changes = body.get("changes") or []
+        if not states and len(descs) > 1:
+            # Several descriptions but no named states (a gem "resting
+            # in a small cavity", the top of the beanstalk): the
+            # original picks one by number, so give them numbered labels.
+            states = [f"{ident('OBJ', name)[4:]}_STATE_{i}" for i in range(len(descs))]
         if states:
             st = []
             for i, label in enumerate(states):
@@ -418,6 +456,36 @@ def main():
     for prefix, names in (("LOC", loc_enum), ("OBJ", obj_enum), ("VERB", verb_enum), ("MSG", msg_enum)):
         lua += [f"{ident(prefix, n)} = {i}" for n, i in names.items()] + [""]
     lua += [f"{label} = {value}" for label, value in state_label_value.items()] + [""]
+    def msg_table(name, comment, table):
+        lua.append(f"-- {comment}")
+        lua.append(f"{name} = {{")
+        for oname, by_state in table.items():
+            items = ", ".join(f"[{st}] = {ident('MSG', m)}" for st, m in by_state.items())
+            lua.append(f"  [{ident('OBJ', oname)}] = {{ {items} }},")
+        lua.extend(["}", ""])
+    msg_table("TEXTS", "object -> { state -> MSG }: what reading it says", text_msgs)
+    msg_table("SOUNDS", "object -> { state -> MSG }: what listening to it says", sound_msgs)
+    lua.append("-- room -> MSG: what you hear there; LOUD rooms drown out everything else")
+    lua.append("ROOM_SOUNDS = {")
+    for name, body in locations:
+        if body.get("sound") and body["sound"] != "SILENT":
+            lua.append(f"  [{ident('LOC', name)}] = {ident('MSG', body['sound'])},")
+    lua += ["}", "LOUD = {"]
+    for name, body in locations:
+        if body.get("loud"):
+            lua.append(f"  [{ident('LOC', name)}] = true,")
+    lua += ["}", ""]
+    lua.append("-- score classes: { highest score in the class, MSG }")
+    lua.append("CLASSES = {")
+    for thr, m in class_msgs:
+        if m:
+            lua.append(f"  {{ {thr}, {ident('MSG', m)} }},")
+    lua += ["}", ""]
+    lua.append("-- long-game penalties: { turns, points lost, MSG }")
+    lua.append("THRESHOLDS = {")
+    for thr, loss, m in threshold_msgs:
+        lua.append(f"  {{ {thr}, {loss}, {ident('MSG', m)} }},")
+    lua += ["}", ""]
     with open(OUT_LUA, "w") as f:
         f.write("\n".join(lua))
 

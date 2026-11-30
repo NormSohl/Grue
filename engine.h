@@ -57,6 +57,24 @@ bool engine_turn(World *w);
  * whether it's been visited) and any non-scenery objects in it. */
 void engine_describe_room(World *w, RoomId id);
 
+/* ---- content hooks (one of each; script.c installs them for Lua) ----
+ * DescribeHook: before a room is described; true = the content has
+ *   described it itself (in the dark, Adventure says only "It is now
+ *   pitch dark"), so the engine says nothing more.
+ * MoveHook: before a travel rule moves the player from `from` to `to`;
+ *   returns where to go instead, or -1 to stay put (having said why).
+ * NoExitHook: a way of moving (Verb.motion) with no exit here; true =
+ *   the content answered ("There is no way to go that direction"). */
+typedef bool   (*DescribeHook)(World *w, RoomId room);
+typedef RoomId (*MoveHook)(World *w, RoomId from, RoomId to);
+typedef bool   (*NoExitHook)(World *w, VerbId verb);
+void engine_set_describe_hook(DescribeHook fn);
+void engine_set_move_hook(MoveHook fn);
+void engine_set_no_exit_hook(NoExitHook fn);
+
+/* "look": describe the current room in full. */
+void engine_look(World *w);
+
 /* "back": move to the previous room by whichever of this room's exits
  * leads there. BACK_FORGOTTEN: there's no previous room to go to (the
  * start, or you've only just arrived by magic). BACK_NO_ROUTE: no exit

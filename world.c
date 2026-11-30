@@ -60,21 +60,36 @@ Verb *world_find_verb(World *w, const char *word) {
     return only;
 }
 
+/* An object in `room` (also_at counts; INVENTORY searches what's
+ * carried), by exact word, else by unique abbreviation. */
+static bool in_place(const Object *o, RoomId room) {
+    return room == INVENTORY ? o->location == INVENTORY : world_object_at(o, room);
+}
+
 Object *world_find_object_in_room(World *w, RoomId room, const char *word) {
     for (int i = 0; i < w->n_objects; i++) {
         Object *o = &w->objects[i];
-        if (o->location == room && any_word(exact, word, o->name, o->synonyms, o->n_synonyms))
+        if (in_place(o, room) && any_word(exact, word, o->name, o->synonyms, o->n_synonyms))
             return o;
     }
     Object *only = NULL;
     for (int i = 0; i < w->n_objects; i++) {
         Object *o = &w->objects[i];
-        if (o->location != room ||
+        if (!in_place(o, room) ||
             !any_word(is_prefix, word, o->name, o->synonyms, o->n_synonyms)) continue;
         if (only) return NULL;
         only = o;
     }
     return only;
+}
+
+/* Any object at all with this word (exact), wherever it is. */
+Object *world_find_object_anywhere(World *w, const char *word) {
+    for (int i = 0; i < w->n_objects; i++) {
+        Object *o = &w->objects[i];
+        if (any_word(exact, word, o->name, o->synonyms, o->n_synonyms)) return o;
+    }
+    return NULL;
 }
 
 Object *world_find_object_in_inventory(World *w, const char *word) {
@@ -117,6 +132,8 @@ static const struct { const char *name, *text; } REPLY_DEFAULTS[N_REPLIES] = {
     [REPLY_NOTHING_HAPPENS]  = { "nothing_happens",  "Nothing happens." },
     [REPLY_NOT_HEARD]        = { "not_heard",        "I didn't catch that." },
     [REPLY_UNKNOWN_WORD]     = { "unknown_word",     "I don't know that word." },
+    [REPLY_WHAT_DO]          = { "what_do",          "What do you want to do with the %s?" },
+    [REPLY_NO_WAY]           = { "no_way",           "You can't go that way." },
 };
 
 int world_find_reply(const char *name) {
@@ -154,6 +171,7 @@ VerbId world_add_verb(World *w, const char *name, const char *const *syns, int n
                       const char *default_msg) {
     if (w->n_verbs >= MAX_VERBS || n_syn > MAX_SYNONYMS) return -1;
     Verb *v = &w->verbs[w->n_verbs];
+    memset(v, 0, sizeof *v);
     v->id = w->n_verbs;
     copy_text(v->name, name, MAX_NAME_LEN);
     v->n_synonyms = n_syn;
@@ -185,6 +203,7 @@ ObjectId world_add_object(World *w, const char *key, const char *name,
     o->n_synonyms = n_syn;
     for (int i = 0; i < n_syn; i++) copy_text(o->synonyms[i], syns[i], MAX_NAME_LEN);
     o->location = location;
+    o->also_at = NOWHERE;
     o->takeable = takeable;
     return w->n_objects++;
 }
@@ -213,5 +232,6 @@ bool world_add_exit(World *w, RoomId from, Exit e) {
     if (!r || r->n_exits >= MAX_EXITS) return false;
     r->exits[r->n_exits++] = e;
     if (e.verb == VERB_FORCED) r->forced = true;
+    else if (e.verb >= 0 && e.verb < w->n_verbs) w->verbs[e.verb].motion = true;
     return true;
 }

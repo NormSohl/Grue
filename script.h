@@ -40,7 +40,14 @@ bool script_init(World *w, const char *const *names, const char *const *sources,
 
 /* Run the action registered for verb+object (or verb + any object), if
  * any. True if a script handled the command. */
-bool script_try_action(World *w, VerbId verb, ObjectId obj);
+bool script_try_action(World *w, VerbId verb, ObjectId obj,
+                       const char *verb_word, const char *noun_word);
+
+/* Functions C content offers to scripts: fn(world, arg) -> int, called
+ * from Lua as name(arg). For state a C hook keeps to itself (the
+ * dwarves). Call after script_init. */
+typedef int (*ScriptFn)(World *w, int arg);
+void script_register_function(const char *name, ScriptFn fn);
 
 /* Run the script's global function fn (no arguments) the way actions
  * run, so it may ask() too: how C content hands an event to a script

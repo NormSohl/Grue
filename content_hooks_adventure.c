@@ -138,24 +138,47 @@ static bool hook_plover_transport(World *w, int code) {
  * OVER/CROSS, so all that's left is the crossing itself). Carrying
  * the bear across is fatal to both of you: the bridge can't take
  * the weight. */
+/* The troll at both ends of his bridge, or away from it - with the
+ * "phony troll" (TROLL2, "The troll is nowhere to be seen.") standing
+ * in for him while he's gone, as in the original. */
+static void troll_to_bridge(World *w, bool present) {
+    Object *troll = world_get_object(w, OBJ_TROLL), *phony = world_get_object(w, OBJ_TROLL2);
+    Object *here = present ? troll : phony, *away = present ? phony : troll;
+    here->location = LOC_SWCHASM;
+    here->also_at = LOC_NECHASM;
+    away->location = away->also_at = NOWHERE;
+}
+
+/* Special travel 3: crossing the troll bridge (open-adventure's own
+ * rule). Paying him (throwing a treasure - hook_throw) sends him off
+ * under the bridge; the first crossing after that is free, but cross
+ * back and he steps out and blocks the way until paid again. And the
+ * bridge won't take the bear's weight. */
 static bool hook_troll_bridge(World *w, int code) {
     (void)code;
-    Object *chasm = world_get_object(w, OBJ_CHASM);
+    Object *troll = world_get_object(w, OBJ_TROLL);
     Object *bear  = world_get_object(w, OBJ_BEAR);
-    RoomId other = (w->current_room == LOC_SWCHASM) ? LOC_NECHASM : LOC_SWCHASM;
-
-    w->current_room = other;
-    engine_describe_room(w, other);
-
-    if (bear->location == INVENTORY) {
-        chasm->current_state = BRIDGE_WRECKED;
-        bear->location = other;
-        bear->current_state = BEAR_DEAD;
-        io_speak("The bridge, unable to bear the bear's weight, buckles and "
-                 "collapses under you both. You and the bear tumble into the "
-                 "chasm together.");
-        kill_player(w);
+    if (troll->current_state == TROLL_PAIDONCE) {
+        io_speak(troll->state_desc[TROLL_PAIDONCE]);
+        troll->current_state = TROLL_UNPAID;
+        troll_to_bridge(w, true);
+        return true;
     }
+    RoomId other = (w->current_room == LOC_SWCHASM) ? LOC_NECHASM : LOC_SWCHASM;
+    if (troll->current_state == TROLL_UNPAID) troll->current_state = TROLL_PAIDONCE;
+    w->current_room = other;
+    if (bear->location != INVENTORY) {
+        engine_describe_room(w, other);
+        return true;
+    }
+    Object *chasm = world_get_object(w, OBJ_CHASM);
+    chasm->current_state = BRIDGE_WRECKED;
+    io_speak(chasm->state_change_msg[BRIDGE_WRECKED]);
+    troll->current_state = TROLL_GONE;
+    bear->location = other;
+    bear->takeable = false;
+    bear->current_state = BEAR_DEAD;
+    kill_player(w);
     return true;
 }
 
@@ -322,10 +345,12 @@ static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
     Object *o = world_get_object(w, obj);
     if (!o) return false;
 
+    if (o->location != INVENTORY) return false;  /* the script says "you aren't carrying it" */
+
     if (world_has_tag(o->tags, tag_treasure) &&
-        world_get_object(w, OBJ_TROLL)->location == w->current_room) {
+        world_object_at(world_get_object(w, OBJ_TROLL), w->current_room)) {
         o->location = NOWHERE; /* lost for good - that's the toll */
-        world_get_object(w, OBJ_TROLL)->location = NOWHERE;
+        troll_to_bridge(w, false);
         io_speak(world_get_message(w, MSG_TROLL_SATISFIED));
         return true;
     }
@@ -345,6 +370,40 @@ static bool hook_throw(World *w, VerbId verb, ObjectId obj) {
     axe->location = w->current_room;
     axe->current_state = AXE_HERE;
     return true;
+}
+
+/* ---- the dwarves, for the script (script_register_function) ---- */
+
+/* dwarves_here(): how many dwarves (not the pirate) are in your room. */
+static int fn_dwarves_here(World *w, int arg) {
+    (void)arg;
+    int n = 0;
+    for (int i = 0; i < PIRATE; i++) n += dwarf[i].loc == w->current_room;
+    return n;
+}
+
+/* scatter_dwarves(room): the dwarves here flee to room (the ogre's
+ * doing); returns how many. */
+static int fn_scatter_dwarves(World *w, int room) {
+    int n = 0;
+    for (int i = 0; i < PIRATE; i++) {
+        if (dwarf[i].loc != w->current_room) continue;
+        dwarf[i].loc = room;
+        dwarf[i].seen = false;
+        n++;
+    }
+    return n;
+}
+
+/* remove_dwarves(): all of them, pirate too, gone for good (the cave
+ * closing). */
+static int fn_remove_dwarves(World *w, int arg) {
+    (void)w; (void)arg;
+    for (int i = 0; i < N_DWARVES; i++) {
+        dwarf[i].loc = LOC_NOWHERE;
+        dwarf[i].seen = false;
+    }
+    return 0;
 }
 
 void register_adventure_hooks(World *w) {
@@ -371,5 +430,8 @@ void register_adventure_hooks(World *w) {
     engine_register_turn_hook(hook_death_turn);   /* before the dwarves: a dead man isn't stabbed */
     engine_register_turn_hook(hook_dwarves_turn);
     engine_register_hook(VERB_THROW, -1, -1, hook_throw);
+    script_register_function("dwarves_here", fn_dwarves_here);
+    script_register_function("scatter_dwarves", fn_scatter_dwarves);
+    script_register_function("remove_dwarves", fn_remove_dwarves);
     engine_register_hook(VERB_HELP, -1, -1, hook_help);
 }

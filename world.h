@@ -17,7 +17,7 @@
 #define MAX_TEXT_LEN 1400
 #define MAX_SYNONYMS   10
 #define MAX_STATES      4
-#define MAX_MESSAGES  256
+#define MAX_MESSAGES  320
 #define MAX_TAGS       32   /* distinct tag names in one world (bits of Tags) */
 
 #define NOWHERE      (-1)   /* object location: doesn't exist / destroyed */
@@ -57,18 +57,22 @@ typedef struct {
      * (e.g. "wave" or "rub" before any hook exists for them). Empty
      * string means fall back to the engine's generic "Nothing happens." */
     char   default_message[MAX_TEXT_LEN];
+    /* True if some room's exits use this verb: a way of moving, so a
+     * room without that exit says "you can't go that way" rather than
+     * the verb's canned reply. Set by world_add_exit. */
+    bool   motion;
 } Verb;
 
 /* ---------------------------------------------------------------
  * Exit: one room-to-room edge, reached by a specific verb (a
  * direction verb like "north", or a special one like "enter").
  *
- * A room's exits are tried in order for a matching verb. If the
- * verb matches but the condition fails, the engine moves on to the
- * *next* exit rather than stopping - this is how open-adventure
- * expresses "go this way normally, but if you're carrying the
- * emerald go somewhere else instead" as a plain ordered list rather
- * than nested logic. See ExitAction below for what happens once a
+ * A room's exits are searched in order for the verb. If that exit's
+ * condition fails, the engine moves on to the next exit that belongs
+ * to a different rule - whatever its verb - and tries that one, and so
+ * on: open-adventure's travel semantics, which say "go this way
+ * normally, but if you're carrying the emerald go somewhere else
+ * instead" as a plain ordered list rather than nested logic. See ExitAction below for what happens once a
  * verb+condition pair actually matches.
  * ------------------------------------------------------------- */
 typedef enum {
@@ -139,6 +143,14 @@ typedef struct {
     char     state_change_msg[MAX_STATES][MAX_TEXT_LEN];
     int      current_state;
     int      location;                /* RoomId, INVENTORY, or NOWHERE */
+    /* A second room the object can also be seen and used from - a
+     * grate between the surface and the cave, a bridge with two ends.
+     * NOWHERE for ordinary objects. It never moves with the object;
+     * content changes it when the thing itself changes (a troll who
+     * leaves both ends of his bridge). */
+    RoomId   also_at;
+    bool     seen;                    /* described to the player at least once */
+    char     title[64];               /* how inventory names it ("Brass lantern"); "" = name */
     bool     takeable;
     bool     scenery;                 /* mentioned in room desc, not a separate item */
     Tags     tags;                    /* content's own marks (Adventure: "treasure") */
@@ -160,6 +172,8 @@ typedef enum {
     REPLY_NOTHING_HAPPENS,    /* a verb with nothing to do here */
     REPLY_NOT_HEARD,          /* an empty command */
     REPLY_UNKNOWN_WORD,
+    REPLY_WHAT_DO,            /* an object's name alone ("lamp"); %s = the word */
+    REPLY_NO_WAY,             /* a way of moving that leads nowhere from here */
     N_REPLIES
 } ReplyId;
 
@@ -211,10 +225,16 @@ Object *world_get_object(World *w, ObjectId id);
 Verb   *world_find_verb(World *w, const char *word);
 Object *world_find_object_in_room(World *w, RoomId room, const char *word);
 Object *world_find_object_in_inventory(World *w, const char *word);
+Object *world_find_object_anywhere(World *w, const char *word);
 
 /* Text for an object's current state (or its plain desc, if it has
  * no states) - what engine_describe_room speaks. May be "". */
 const char *world_object_desc(Object *o);
+
+/* In that room - lying there, or reachable from there (also_at). */
+static inline bool world_object_at(const Object *o, RoomId room) {
+    return room >= 0 && (o->location == room || o->also_at == room);
+}
 
 /* Message pool lookup for ACTION_SPEAK exits; "" if id is out of range. */
 const char *world_get_message(World *w, int id);

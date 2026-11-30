@@ -54,6 +54,14 @@ void engine_register_turn_hook(TurnHook fn) {
     turn_hooks[n_turn_hooks++] = fn;
 }
 
+static DescribeHook describe_hook = NULL;
+static MoveHook move_hook = NULL;
+static NoExitHook no_exit_hook = NULL;
+
+void engine_set_describe_hook(DescribeHook fn) { describe_hook = fn; }
+void engine_set_move_hook(MoveHook fn) { move_hook = fn; }
+void engine_set_no_exit_hook(NoExitHook fn) { no_exit_hook = fn; }
+
 static void run_turn_hooks(World *w) {
     for (int i = 0; i < n_turn_hooks; i++) turn_hooks[i](w);
 }
@@ -61,6 +69,7 @@ static void run_turn_hooks(World *w) {
 void engine_describe_room(World *w, RoomId id) {
     Room *r = world_get_room(w, id);
     if (!r) return;
+    if (describe_hook && describe_hook(w, id)) return;  /* the content said it (darkness) */
 
     /* Forced-move rooms (Room.forced) can have no text at all: they're
      * just a branch point in the travel data. Say nothing for them. */
@@ -70,25 +79,29 @@ void engine_describe_room(World *w, RoomId id) {
 
     for (int i = 0; i < w->n_objects; i++) {
         Object *o = &w->objects[i];
-        if (o->location != id || o->scenery) continue;
+        if (!world_object_at(o, id) || o->scenery) continue;
         const char *desc = world_object_desc(o);
         if (desc[0]) io_speak(desc); /* some states are deliberately undescribed */
+        o->seen = true;
     }
 }
 
 /* ---- generic (data-driven) verb handlers ---- */
 
-static void do_look(World *w) {
+void engine_look(World *w) {
     Room *r = world_get_room(w, w->current_room);
     r->visited = false; /* force long_desc on explicit "look" */
     engine_describe_room(w, w->current_room);
 }
 
+static void do_look(World *w) { engine_look(w); }
+
 static void do_inventory(World *w) {
     bool any = false;
     for (int i = 0; i < w->n_objects; i++) {
         if (w->objects[i].location == INVENTORY) {
-            io_speak(w->objects[i].name);
+            const Object *o = &w->objects[i];
+            io_speak(o->title[0] ? o->title : o->name);
             any = true;
         }
     }
@@ -143,10 +156,13 @@ static bool eval_condition(World *w, Exit *e) {
  * (move, speak, dispatch to a hook) is not the caller's concern. */
 static void fire_exit(World *w, Exit *e) {
     switch (e->action) {
-    case ACTION_GOTO:
-        w->current_room = e->dest;
+    case ACTION_GOTO: {
+        RoomId to = move_hook ? move_hook(w, w->current_room, e->dest) : e->dest;
+        if (to < 0 || to >= w->n_rooms) return;   /* the content stopped it, and said why */
+        w->current_room = to;
         engine_describe_room(w, w->current_room);
         return;
+    }
     case ACTION_SPEAK:
         io_speak(world_get_message(w, e->message));
         return;
@@ -157,18 +173,34 @@ static void fire_exit(World *w, Exit *e) {
     }
 }
 
+/* Two exits from one rule: same outcome, same condition (a rule with
+ * several verbs is stored as one Exit per verb). */
+static bool same_rule(const Exit *a, const Exit *b) {
+    return a->action == b->action && a->dest == b->dest && a->message == b->message &&
+           a->special == b->special && a->cond_type == b->cond_type &&
+           a->cond_arg1 == b->cond_arg1 && a->cond_arg2 == b->cond_arg2;
+}
+
 /* Shared by try_movement (match == the parsed verb) and try_forced
- * (match == VERB_FORCED, which fires unconditionally) - both are
- * "walk this room's exits in order, run the first one whose verb
- * matches and whose condition passes". */
+ * (match == VERB_FORCED). open-adventure's rule, exactly: find the
+ * first exit for the verb; if its condition fails, go on to the next
+ * exit that is a different rule - whatever verb that one lists - and
+ * so on. A list like "east: if carrying the gold, say you can't; then
+ * (any verb) go up the steps" reads that way, and conditional and
+ * random passages fall through to whatever follows them. */
 static bool try_exits(World *w, VerbId match) {
     Room *r = world_get_room(w, w->current_room);
-    for (int i = 0; i < r->n_exits; i++) {
+    int i = 0;
+    while (i < r->n_exits && r->exits[i].verb != match) i++;
+    while (i < r->n_exits) {
         Exit *e = &r->exits[i];
-        if (e->verb != match) continue;
-        if (!eval_condition(w, e)) continue; /* try the next rule for this verb */
-        fire_exit(w, e);
-        return true;
+        if (eval_condition(w, e)) {
+            fire_exit(w, e);
+            return true;
+        }
+        int next = i + 1;
+        while (next < r->n_exits && same_rule(&r->exits[next], e)) next++;
+        i = next;
     }
     return false;
 }
@@ -434,7 +466,14 @@ bool engine_turn(World *w) {
 
     VerbId verb = parse_verb(w, verb_word);
     if (verb == -1) {
-        io_speak(w->replies[REPLY_UNKNOWN_WORD]);
+        /* An object's name on its own ("lamp"): ask what to do with it. */
+        if (!noun_word[0] && world_find_object_anywhere(w, verb_word)) {
+            char reply[MAX_TEXT_LEN];
+            snprintf(reply, sizeof reply, w->replies[REPLY_WHAT_DO], verb_word);
+            io_speak(reply);
+        } else {
+            io_speak(w->replies[REPLY_UNKNOWN_WORD]);
+        }
         return true;
     }
 
@@ -449,7 +488,8 @@ bool engine_turn(World *w) {
     /* special-case puzzle hooks get first refusal: C hooks, then
      * scripted actions (script.h), both ahead of movement and the
      * built-in verbs so either can take over "take bird" */
-    if (try_hooks(w, verb, obj_id) || script_try_action(w, verb, obj_id)) {
+    if (try_hooks(w, verb, obj_id) ||
+        script_try_action(w, verb, obj_id, verb_word, noun_word)) {
         w->turn_count++;
         run_turn_hooks(w);
         return !w->game_over;
@@ -458,6 +498,14 @@ bool engine_turn(World *w) {
     /* generic movement (direction verbs match room exits) */
     if (try_movement(w, verb) ||
         try_verb_then_direction(w, &w->verbs[verb], noun_word)) {
+        w->turn_count++;
+        run_turn_hooks(w);
+        return !w->game_over;
+    }
+
+    /* A way of moving that doesn't lead anywhere from here. */
+    if (w->verbs[verb].motion) {
+        if (!no_exit_hook || !no_exit_hook(w, verb)) io_speak(w->replies[REPLY_NO_WAY]);
         w->turn_count++;
         run_turn_hooks(w);
         return !w->game_over;
