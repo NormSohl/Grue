@@ -18,20 +18,22 @@ from kokoro import KPipeline
 from vosk import KaldiRecognizer, Model, SetLogLevel
 
 COMMANDS = [
+    ("lock", "look"),
     # (what the player says, what the engine should receive)
     ("enter", "enter"), ("take lamp", "take lamp"), ("take the lamp", "take lamp"),
-    ("get the keys", "get keys"), ("light the lantern", "light lanterns"),
+    ("get the keys", "get keys"), ("light the lantern", "light lantern"),
     ("go north", "go north"), ("north", "north"), ("south", "south"),
     ("east", "east"), ("west", "west"), ("up", "up"), ("down", "down"),
-    ("northeast", "ne"), ("southwest", "sw"), ("inventory", "inventory"),
-    ("look", "look"), ("drop the bottle", "drop bottle"), ("unlock the grate", "unlock grate"),
+    ("northeast", "northeast"), ("southwest", "southwest"), ("inventory", "inventory"),
+    ("look", "look"), ("look around", "look"), ("lock the grate", "lock grate"),
+    ("drop the bottle", "drop bottle"), ("unlock the grate", "unlock grate"),
     ("open the grate", "open grate"), ("catch the bird", "catch bird"),
     ("throw axe", "throw axe"), ("kill the dwarf", "kill dwarf"),
     ("feed the bear", "feed bear"), ("wave the rod", "wave rod"),
     ("take the emerald", "take emerald"), ("take the pyramid", "take pyramid"),
     ("plugh", "plugh"), ("plover", "plover"), ("y two", "y2"),
     ("fee", "fee"), ("fie", "fie"), ("foe", "foe"), ("foo", "foo"),
-    ("xyzzy", "xyzzy"), ("quit", "quit"),
+    ("xyzzy", "xyzzy"), ("bed quilt", "bedquilt"), ("quit", "quit"),
 ]
 
 
@@ -43,15 +45,17 @@ def spoken_text(audio, rec_factory):
 
 
 ARTICLES = {"the", "a", "an"}  # skipped by the engine's parser (engine.c)
+WHOLE = {}  # whole-utterance aliases, filled from the grammar in main()
+FILLERS = set()
 
 
 def post_process(text, aliases):
     """Mirror of web/app.js commandFromSpeech(), plus the engine's
     article skipping, so results compare against what the parser uses."""
-    t = " ".join(w for w in text.split() if w != "[unk]" and w not in ARTICLES)
+    t = " ".join(w for w in text.split() if w != "[unk]" and w not in ARTICLES and w not in FILLERS)
     for spoken, cmd in sorted(aliases.items(), key=lambda kv: -len(kv[0])):
         t = re.sub(rf"\b{re.escape(spoken)}\b", cmd, t)
-    return t
+    return WHOLE.get(t, t)
 
 
 def resample_to_16k(audio, sr):
@@ -64,6 +68,8 @@ def main():
     model_dir, grammar_path = sys.argv[1], sys.argv[2]
     SetLogLevel(-1)
     g = json.load(open(grammar_path))
+    WHOLE.update(g.get("whole", {}))
+    FILLERS.update(g.get("fillers", []))
     model = Model(model_dir)
     with_grammar = lambda: KaldiRecognizer(model, 16000, json.dumps(g["words"]))
     open_dict = lambda: KaldiRecognizer(model, 16000)

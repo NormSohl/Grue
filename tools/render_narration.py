@@ -42,15 +42,18 @@ def narration_key(text: str) -> str:
     return f"{h:016x}"
 
 
-def world_strings():
-    exe = os.path.join(tempfile.mkdtemp(), "dump_speech")
-    srcs = ["tools/dump_speech.c", "engine.c", "world.c",
-            "content_adventure.c", "io_stdio.c"]
-    subprocess.run(["cc", "-std=c11", "-I.", "-o", exe, *srcs],
-                   cwd=ROOT, check=True)
-    out = subprocess.run([exe], cwd=ROOT, check=True,
-                         capture_output=True).stdout
+def dump_speech(*args):
+    """Run tools/dump_speech (built by the Makefile, which knows its
+    sources: the engine, Lua and the embedded scripts) and return its
+    NUL-separated records."""
+    subprocess.run(["make", "-s", "build/dump_speech"], cwd=ROOT, check=True)
+    out = subprocess.run([os.path.join(ROOT, "build", "dump_speech"), *args],
+                         cwd=ROOT, check=True, capture_output=True).stdout
     return [r.decode("utf-8") for r in out.split(b"\0") if r]
+
+
+def world_strings():
+    return dump_speech()
 
 
 # io_speak("a" "b") - one or more adjacent C string literals as the
@@ -59,8 +62,27 @@ LITERAL_CALL = re.compile(r'io_speak\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)')
 C_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
-def literal_strings():
+# say("...") / ask("...") in Lua content scripts: a single literal,
+# single- or double-quoted. Text built at runtime isn't caught (it's
+# synthesized live), and messages passed by id (say(MSG_...)) are World
+# strings already.
+# say("..."), ask("...") and spoken "..." / spoken("...") (a line kept in
+# a table - see script.c's prelude).
+LUA_SAY = re.compile(r"""\b(?:(?:say|ask|spoken)\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)"""
+                     r"""|spoken\s+(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'))""")
+
+
+def lua_strings():
     found = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "*.lua"))):
+        for m in LUA_SAY.finditer(open(path, encoding="utf-8").read()):
+            lit = next(g for g in m.groups() if g is not None)
+            found.append(lit.encode().decode("unicode_escape"))
+    return found
+
+
+def literal_strings():
+    found = lua_strings()
     for path in sorted(glob.glob(os.path.join(ROOT, "*.c"))):
         if os.path.basename(path) == "content.c":
             continue  # the 4-room sample world, not wired into main
@@ -90,14 +112,18 @@ PRONOUNCE = {
 }
 
 
-def render(items, out_dir, voice):
+def render(items, out_dir, voice, spoken=None):
+    """Render (key, text) pairs to out_dir/<key>.mp3 in one Kokoro voice.
+    A voice id's first letter is its accent: b = British, a = American."""
     import numpy as np
     import soundfile as sf
     from kokoro import KPipeline
 
-    pipe = KPipeline(lang_code="b", repo_id="hexgrad/Kokoro-82M")
+    spoken = spoken or spoken_form
+    os.makedirs(out_dir, exist_ok=True)
+    pipe = KPipeline(lang_code=voice[0], repo_id="hexgrad/Kokoro-82M")
     for n, (key, text) in enumerate(items, 1):
-        said = spoken_form(text)
+        said = spoken(text)
         audio = np.concatenate([a.numpy() for _, _, a in pipe(said, voice=voice)])
         with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
             sf.write(wav.name, audio, 24000)
@@ -106,7 +132,55 @@ def render(items, out_dir, voice):
                  "-af", "loudnorm=I=-18:TP=-1.5:LRA=11", "-ar", "24000",
                  "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k",
                  os.path.join(out_dir, f"{key}.mp3")], check=True)
-        print(f"[{n}/{len(items)}] {key} {said[:60]!r}", flush=True)
+        print(f"[{voice} {n}/{len(items)}] {key} {said[:60]!r}", flush=True)
+
+
+# ---- the player's own voice --------------------------------------------
+# When a player taps a suggestion or types a command instead of saying
+# it, the web build speaks the command in a voice the player chose
+# before the narrator answers. Tappable commands are a finite set, so
+# they're pre-rendered in every player voice, like the narration.
+
+def player_voices():
+    return json.load(open(os.path.join(ROOT, "web", "player-voices.json")))
+
+
+def player_commands():
+    """Every command the "What can I say?" list could ever show.
+
+    Mirrors web/app.js: an exit shows as one of its words, an object as
+    "take"/"drop" plus one of its words (words are whole in the world
+    file, so they show as they are). Commands typed freehand fall
+    outside this set and are synthesized live instead.
+    """
+    records = dump_speech("--commands")
+
+    def forms(token):
+        token = token.lower()
+        return {token} if token.isalpha() and len(token) > 1 else set()
+
+    cmds = {"look", "inventory", "help", "repeat"}
+    for item in records:
+        kind, words = item.split(":", 1)
+        if kind == "use":   # scripted action: "verb|syn;object|syn"
+            verbs, objs = words.split(";")
+            if {"take", "drop"} & set(verbs.split("|")):
+                continue   # shown as plain take/drop (web/app.js)
+            vforms = set().union(*(forms(w) for w in verbs.split("|")))
+            oforms = set().union(*(forms(w) for w in objs.split("|")))
+            cmds.update(f"{v} {o}" for v in vforms for o in oforms)
+            continue
+        for f in set().union(*(forms(w) for w in words.split("|"))):
+            if kind == "go":
+                cmds.add(f)
+            else:
+                cmds.update({f"take {f}", f"drop {f}"})
+    return sorted(cmds)
+
+
+def player_spoken_form(cmd):
+    """A command as the player would say it: "take lamp" -> "Take lamp." """
+    return spoken_form(cmd[:1].upper() + cmd[1:] + ".")
 
 
 def main():
@@ -117,39 +191,58 @@ def main():
     ap.add_argument("--list", action="store_true",
                     help="print the lines and exit without rendering")
     ap.add_argument("--missing", action="store_true",
-                    help="print how many lines have no clip in --out, and "
-                         "exit; needs no speech libraries (used by CI to "
-                         "skip installing them when nothing is new)")
+                    help="print how many clips are missing from --out "
+                         "(narration and player voices), and exit; needs no "
+                         "speech libraries (used by CI to skip installing "
+                         "them when nothing is new)")
     args = ap.parse_args()
 
     texts = sorted(set(world_strings()) | set(literal_strings()))
     manifest = {narration_key(t): t for t in texts}
     if len(manifest) != len(texts):
         sys.exit("hash collision: pick a wider hash")
+    commands = player_commands()
+    player = {narration_key(c): c for c in commands}
+    if len(player) != len(commands):
+        sys.exit("hash collision in player commands")
+    voices = player_voices()
 
     if args.list:
         for k, t in manifest.items():
             print(k, json.dumps(t))
+        for k, c in player.items():
+            print(k, "player:", json.dumps(c))
+        return
+
+    def missing_in(directory, wanted):
+        have = {os.path.basename(p)[:-4] for p in glob.glob(f"{directory}/*.mp3")}
+        todo = [(k, t) for k, t in wanted.items() if args.force or k not in have]
+        return todo, sorted(have - wanted.keys())
+
+    todo, stale = missing_in(args.out, manifest)
+    player_todo = {v: missing_in(os.path.join(args.out, "voices", v), player)[0]
+                   for v in voices["voices"]}
+
+    if args.missing:
+        print(len(todo) + sum(len(t) for t in player_todo.values()))
         return
 
     os.makedirs(args.out, exist_ok=True)
-    have = {os.path.basename(p)[:-4] for p in glob.glob(f"{args.out}/*.mp3")}
-    todo = [(k, t) for k, t in manifest.items() if args.force or k not in have]
-    stale = sorted(have - manifest.keys())
-
-    if args.missing:
-        print(len(todo))
-        return
-
-    print(f"{len(manifest)} lines, {len(todo)} to render, "
-          f"{len(stale)} stale clips", flush=True)
+    print(f"{len(manifest)} lines, {len(todo)} to render, {len(stale)} stale clips; "
+          f"{len(player)} player commands x {len(voices['voices'])} voices, "
+          f"{sum(len(t) for t in player_todo.values())} to render", flush=True)
     if todo:
         render(todo, args.out, args.voice)
+    for v, items in player_todo.items():
+        if items:
+            render(items, os.path.join(args.out, "voices", v), v, player_spoken_form)
 
     with open(os.path.join(args.out, "manifest.json"), "w") as f:
         json.dump({"voice": f"kokoro-82m/{args.voice}",
-                   "hash": "fnv1a64", "lines": manifest}, f, indent=0,
-                  sort_keys=True)
+                   "hash": "fnv1a64", "lines": manifest,
+                   "player": {"default": voices["default"], "voices": voices["voices"],
+                              "lines": player}},
+                  f, indent=0, sort_keys=True)
     for k in stale:
         print("stale (not referenced any more):", k)
 

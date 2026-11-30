@@ -15,11 +15,29 @@ decisions, don't just produce code silently.
 
 ## Guiding constraints
 
+- **Playable with the phone in a pocket.** A goal from Norm: the whole
+  game should work over a Bluetooth headset with the phone stowed - so
+  every control must be reachable by voice or the headset's button,
+  never only by the screen. The web build's "pocket mode" gets as close
+  as a web page can (screen kept awake and touch-locked, headset button
+  via Media Session, spoken "repeat"/"sleep"). It can't go further: iOS
+  suspends a page's microphone when the phone locks. True locked-phone
+  play needs a native iOS app - the same C engine and narration clips,
+  a native io layer (AVAudioSession playAndRecord + Bluetooth, Vosk's
+  native library), a thin Swift shell - deliberately deferred until the
+  web version has been lived with; it means Xcode builds, an Apple
+  developer account and App Store/TestFlight, and settling the "Grue"
+  name first.
 - **Fully offline.** No cloud APIs, no paid services, no network
   dependency for gameplay. Voice processing (Piper for TTS, Vosk for
   STT) runs locally.
-- **Compiled, not scripted.** C (C11). No Python/Node runtime for the
-  engine itself. Rust is acceptable for a component if a library
+- **Compiled, not scripted - except content actions, in Lua.** C (C11).
+  No Python/Node runtime for the engine itself. Since 2026-11-29 (Norm's
+  call) puzzle actions are written in Lua 5.4, embedded: Lua is plain C
+  (vendored in third_party/lua, MIT, compiled with the same flags, no
+  warnings), the engine side is `script.c`, and the scripts are compiled
+  into the binary as strings, so every target (native, web, a future
+  iOS app) is still one self-contained program. Rust is acceptable for a component if a library
   strongly favors it, but the core engine is C. Note: Piper's only
   actively maintained distribution is now a Python package (the old
   standalone C++ binaries are abandoned/broken on macOS), so
@@ -37,18 +55,19 @@ decisions, don't just produce code silently.
 - **Engine/content separation is load-bearing.** The engine
   (`engine.c`, `world.c`, `engine.h`, `world.h`) must not contain
   anything specific to Adventure or any other single game. Game-
-  specific data goes in a content loader (see `content.c`,
-  `content_adventure.c`). Game-specific *logic* that can't be
+  specific data goes in a world file (`content_adventure_world.lua`,
+  Lua table constructors read by the game-agnostic `script_world.c`;
+  `content.c` is the old hand-built C equivalent). Game-specific *logic* that can't be
   expressed as data goes in hook functions registered with the
   engine — `ActionHook` for a verb+object+room combination (see
   `hook_unlock_grate` in `content.c`, or `hook_throw` in
   `content_hooks_adventure.c`), `SpecialHook` for a travel rule that
   branches into hand-written movement logic (`ACTION_SPECIAL` /
   `engine_register_special` in `engine.h`), or `TurnHook` for
-  something that acts on a fixed per-turn cadence regardless of the
-  player's verb (`engine_register_turn_hook`; the dwarves/pirate are
-  the only user so far) — keep these to genuine special cases, not a
-  dumping ground.
+  something that acts on its own each turn or each move
+  (`engine_register_turn_hook` / `engine_register_move_hook`; Adventure
+  now does all of that in its script instead) — keep these to genuine
+  special cases, not a dumping ground.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
   `io_suggest()` is the one addition: once per turn the engine hands
@@ -96,60 +115,128 @@ content_intro_adventure.h/.c — spoken welcome, credits (Crowther, Woods,
                             Raymond's open-adventure), Norm's dedication,
                             and how-to-play; "help" replays the how-to via
                             hook_help, then the original game's advice
-content_adventure.h/.c    — full open-adventure world data. GENERATED —
-                            see tools/port_adventure.py, do not hand-edit
-content_hooks_adventure.h/.c — hand-written puzzle logic for that data:
-                            dwarves/pirate (TurnHook), plover passage,
-                            plover transport, troll bridge (SpecialHook),
-                            throwing the axe or a treasure (ActionHook).
+content_adventure_world.lua — the world as data (since 2026-11-29): every
+                            Verb, Room, Object (+ states), Message and Travel
+                            rule, as Lua table constructors. GENERATED from
+                            adventure.yaml by tools/port_adventure.py; the
+                            format is what a hand-written game would use
+content_adventure.h       — GENERATED: LOC_/OBJ_/VERB_/MSG_ enums + state
+                            labels for the C hooks; the world file checks
+                            every id against these as it loads
+content_hooks_adventure.h/.c — the C part of Adventure's logic, now
+                            small: the three special travel rules (plover
+                            passage, plover transport, troll bridge -
+                            SpecialHook) and help (ActionHook).
                             Never regenerated; freely references the
                             LOC_/OBJ_/VERB_/MSG_ ids and object-state
                             names content_adventure.h exposes.
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
-                            content_adventure.* pair above. Not part of
-                            the build; re-run by hand if the YAML changes
+                            world file, content_adventure.h and
+                            content_adventure_names.lua. Not part of the
+                            build; re-run by hand if the YAML changes
 tools/dump_speech.c, render_narration.py — pre-rendered clip bank
                             (every line io_speak() can say, keyed by FNV-1a
                             64 of the exact string; web/app.js hashes the
                             same way). Plays instead of live synthesis when
-                            a clip exists; CI renders only new lines
+                            a clip exists; CI renders only new lines. Also
+                            every tappable command in each player voice
+                            (web/player-voices.json; dump_speech --commands)
 tools/fetch_kokoro_model.sh, fetch_vosk_model.sh, serve_web.py — fetch
                             the pinned TTS / speech-recognition models;
                             serve build/web with the COOP/COEP headers
 tools/make_grammar.py     — Vosk grammar for the web build: the parser's
-                            words (dump_speech --vocab) expanded to whole
-                            English words, + web/speech-aliases.json
+                            words (dump_speech --vocab, whole words) that
+                            the model can hear, + web/speech-aliases.json
 tools/test_speech.py      — recognition check without a mic (TTS voices
                             speak commands into the same Vosk model)
-third_party/open-adventure — vendored adventure.yaml + its BSD-2-Clause
-                            COPYING, from https://gitlab.com/esr/open-adventure
+third_party/open-adventure — vendored adventure.yaml, its BSD-2-Clause
+                            COPYING, and tests/ (its seeded test games: .log
+                            commands, .chk expected output), from
+                            https://gitlab.com/esr/open-adventure
+tools/check_adventure.py  — `make check`: replays those test games in
+                            advent-text and compares word for word,
+                            allowing only Grue's documented differences
 third_party/vosk          — fetched (NOT vendored/committed - see .gitignore),
                             libvosk.dylib + vosk_api.h; see README's Audio setup
-main.c                    — wires io_init → engine_init → content load →
-                            hook registration → turn loop
+script.h / script.c       — engine side of Lua scripting (game-agnostic): the
+                            world API scripts get (say/ask, here/carrying,
+                            state/set_state, move/travel, on(verb, obj, fn),
+                            the dice, tags; hooks: each_turn, after_move,
+                            before_prompt, on_describe, on_move, on_no_exit,
+                            on_reword, on_object_text), coroutine-based ask()
+                            for two-turn exchanges,
+                            only safe Lua libs (no io/os/package/debug);
+                            undefined ALL_CAPS names are errors (typos)
+script_world.h / .c       — the world-definition constructors (Verb, Room,
+                            Object, Message, Travel, Start), game-agnostic,
+                            over world.c's world_add_*(); errors give
+                            file:line, and a load failure stops the game
+                            (and the web build, via dump_speech)
+content_adventure.lua     — Adventure's game logic in Lua: a port of
+                            open-adventure's actions.c (every verb) and its
+                            main loop: the dwarves and pirate (dwarfmove,
+                            spotted_by_pirate - they walk the map with
+                            exits()), darkness, lamp, closing, endgame,
+                            scoring, hints; plus Grue's own death question,
+                            "back" policy and forest hint
+content_adventure_names.lua — GENERATED with the world file by
+                            port_adventure.py: the same LOC_/OBJ_/VERB_/MSG_
+                            ids and state labels for Lua, + the reading
+                            texts, sounds, hints, score classes as tables
+tools/embed_scripts.py    — compiles the .lua files into build/content_scripts.c
+third_party/lua           — vendored Lua 5.4.7 core + safe libs (MIT)
+main.c                    — wires io_init → engine_init → script_init (loads
+                            names, world, actions) → hook registration →
+                            restore or intro → turn loop
 ```
 
 ## Current state
 
-The engine loads a full mechanical port of open-adventure's world data
-(185 locations, 69 objects, all motion/action vocabulary) by default
-— see README.md's "Adventure content port" section for exactly what's
-ported vs. deferred. The puzzle logic identified in step 2 is now
-implemented in `content_hooks_adventure.c`: dwarves and the pirate
-move, attack, and rob on their own per-turn cadence (a knife hit or
-the bear/bridge combo ends the game outright — no resurrection/lives,
-see that file's header comment for the full list of simplifications);
-the plover-alcove passage, plover-transport magic word, and troll
-bridge (pay him by throwing a treasure) all work. The maze needed no
-hook at all — it's plain rooms with deliberately similar descriptions,
-already fully covered by the ported travel data. Not implemented:
-scoring, hints, and the endgame (all previously out of scope). The
-original 4-room hand-built sample world still lives in `content.c`
-for reference. The parser (`engine.c`) reads the first two words of a
-command, skipping articles ("take the lamp"), and a verb that doesn't
-move you followed by a direction moves you ("go north", "walk south") -
-both generic, added for spoken input but they help typed input too. Builds clean with `-Wall -Wextra -std=c11`, no
-warnings.
+The whole of Colossal Cave Adventure (open-adventure's 430-point
+version) is playable start to finish, and **plays identically to the
+original**: `make check` replays open-adventure's own ~100 seeded test
+games (vendored in third_party/open-adventure/tests) and compares
+Grue's output word for word - 87 pass, the rest differ only in
+documented, deliberate ways (tools/check_adventure.py lists them) or
+save/resume by file, which Grue doesn't have. Its 430-point winning
+game ends "World Champion Adventurers" here too.
+
+Where things live: the world (rooms, objects, exits, vocabulary,
+messages, hints, scores) is data in content_adventure_world.lua; the
+game's logic is a port of open-adventure's actions.c and main loop in
+content_adventure.lua - every verb, darkness and the pits, the lamp's
+batteries, the cave closing and the endgame (the repository, "blast"),
+scoring and ranks, the ten hints, fee fie foe foo, the reservoir, the
+rug, the urn and its gems, the bear and its chain, the clam and oyster,
+the vase, the vending machine, reading and listening, and the dwarves
+and the pirate; only the plover passage and transport and the troll
+bridge (special travel rules) and "help" are C
+(content_hooks_adventure.c). Every character is scriptable: an Object
+with states, verb handlers, and after_move() for one that acts on its
+own; exits(room) lets a script walk the map, as the dwarves do. Fidelity needs the same dice: the engine
+uses open-adventure's LCG (engine_random, saved with the game), and
+everything random goes through it in the original's order; "seed N"
+sets it.
+
+The engine follows the original's turn structure: per command, the
+turn hooks (lamp, closing); then the command; if it was a move (any way
+of moving, even into a wall, or an action that says so - engine_moved),
+the move hooks (dwarves, death, pits) and then the room described -
+long the first time and every fifth visit, objects most recently put
+down first - and forced rooms passed through; before each prompt, the
+prompt hook (hints). Parsing is the original's: two words, articles
+skipped, whole words (FULL_WORDS in port_adventure.py writes out the
+five-letter stubs) or a unique 3+-letter abbreviation for typing; a
+way of moving ignores its second word; another verb whose second word
+is a verb means the second ("say xyzzy", "take north"); "Get what?" is
+answered by the next word; "lamp" alone asks what to do with it.
+
+Deliberate differences from the original: unlimited lives (with
+"Shall I put you back where you were, just before it happened?" after
+a death, and "You are now on your third life."); a speakable reservoir
+word; the forest hint; Grue's how-to-play before the original's help;
+no tip about typing "w"; the game saves itself every turn instead of
+"save"/"resume". Builds clean with `-Wall -Wextra -std=c11`.
 
 Speech is real in both directions as of `io_piper_vosk.c`: `./advent`
 speaks its narration aloud through Piper, and listens for spoken
@@ -170,29 +257,51 @@ have. Try it and see how the accuracy/latency feels.
 
 ## Open items / do not forget
 
-- App name "Grue" is a working name only. Preliminary web research
-  found no evidence it was ever a registered trademark (only "Zork"
-  was, and it lapsed), but this has NOT been confirmed via a live
-  USPTO TESS search (tmsearch.uspto.gov, classes 9 and 41) or an app
-  store name collision check. Resolve before any public launch or
-  store listing — flag to Norm if this comes up in a launch-adjacent
-  task and it's still unresolved.
-- The Adventure content port deliberately left out hints, scoring
-  classes, turn-count thresholds, obituaries, object `sounds`/`texts`
-  flavor text, and the ALLDIFFERENT/ALLALIKE/FOREST/ABOVE/FLUID/OILY
-  per-room condition bits (LIT/DEEP/NOARRR/NOBACK were ported and are
-  used by the dwarf/pirate hooks; the rest are grapher-only or not
-  yet needed). Dual-room object placement (e.g. the grate, visible
-  from both sides) was simplified to the first listed room. Revisit
-  if/when hints or scoring get implemented.
-- The dwarf/pirate/troll-bridge hooks (`content_hooks_adventure.c`)
-  simplify death to a single permanent game-over — no resurrection,
-  obituaries, or multiple lives, since none of that infrastructure
-  exists yet and it's tied to the still-out-of-scope scoring system.
-  The pirate's robbery also skips the tally-based "force the chest
-  out before your last treasure" nudge and the pyramid/plover-room
-  exception (both scoring-tied). See that file's header comment for
-  the full list.
+- App name "Grue": Norm's call (2026-11-30) - the game is open source
+  and the name comes from the game, so no trademark worry until he
+  decides to put it on the App Store; check then (USPTO, classes 9 and
+  41, and an App Store name search). Don't raise it before that.
+- Hints are the original's ten ("Are you trying to get into the
+  cave?"), offered before the prompt after enough turns in their rooms;
+  taking one costs points. They're probably the most useful thing for
+  someone playing by ear - worth seeing whether they come often enough.
+- Death (since 2026-11-30, Norm's call): unlimited lives. The C hooks
+  call the Lua `die()` (content_adventure.lua) on a knife hit, the
+  bear on the bridge, or arriving in LOC_NOWHERE (where the falls'
+  travel rules lead - previously a silent void you could never leave).
+  It asks the original's obituary question (ask(), so a reload while
+  it's pending returns you to before the fatal move); "no" ends the
+  game. "Yes" then asks "Shall I put you back where you were, just
+  before it happened?": yes rewinds to the turn's autosave
+  (engine_rewind, kept in memory; the death count survives it, and the
+  dice keep rolling so a retry isn't bound to repeat); no is the
+  original's reincarnation - the building, lamp off at the end of the
+  road, the rest dropped where you died. While the cave is closing
+  only going back is offered. From the second death on: "You are now
+  on your third life." World.flags are the script's (content_adventure.
+  lua lists them; the dwarves are 64-81), except 29 (where you die),
+  shared with the C troll bridge by number.
+- Tags and replies (since 2026-11-30): the engine has no Adventure
+  fields left. Rooms, objects and travel rules carry `Tags` - named
+  bits the world file declares (`tags = { "deep", "noback" }`) and the
+  engine only stores; the C hooks look them up by name
+  (world_find_tag) and scripts ask room_has()/object_has(). Every
+  open-adventure room condition is a tag (lit, deep, noarrr, noback,
+  forest, fluid, oily, above, allalike, alldifferent), plus "treasure"
+  on objects and "nodwarves" on rules. The engine's own lines
+  ("Taken.", "I don't know that word.") are World.replies, defaults in
+  world.c, reworded by `Reply { "taken", "OK." }` in a world file.
+- "back" (since 2026-11-30): the engine keeps the original's oldloc and
+  oldlc2 (World.previous_room/previous_room2, saved, shifted on every
+  way of moving) and engine_go_back() finds the exit back as the
+  original does; the script's
+  on(VERB_BACK) decides policy - open-adventure's NOBACK rooms (the
+  forest, the mazes) refuse with MSG_TWIST_TURN, as the original did.
+  The forest (22 identical rooms, one-way paths) also gets a hint
+  after 4 turns lost in it ("heading east usually gets you out" -
+  true from 17 of 22 rooms), via the script's after_move(); delete that
+  block in content_adventure.lua for the original's forest. Flag 27
+  belongs to the script.
 - Mic capture (`io_piper_vosk.c`) has a few known simplifications:
   JSON parsing is a hand-rolled `strstr` for the `"text"` field rather
   than a real parser (safe because recognized speech never contains
@@ -227,13 +336,13 @@ have. Try it and see how the accuracy/latency feels.
 
 1. ~~Port open-adventure's YAML room/object/motion data into~~
    ~~`content.c`-style loader calls~~ — done via
-   `tools/port_adventure.py` -> `content_adventure.c`.
+   `tools/port_adventure.py` -> `content_adventure.c` (since
+   2026-11-29, `content_adventure_world.lua`: the world is a data
+   file; regression-checked byte-identical in everything it says).
 2. ~~Identify and implement the handful of Adventure puzzles that~~
-   ~~need real hook logic~~ — done via `content_hooks_adventure.c`:
-   dwarves' movement/attacks, the pirate's robbery, the plover
-   passage/transport, and the troll bridge. The maze needed nothing
-   (plain data). Not done, and not part of this step: scoring/hints/
-   endgame, and the death simplifications noted in "Open items" above.
+   ~~need real hook logic~~ — done, and since 2026-11-30 the whole game:
+   every puzzle, darkness, the lamp, hints, scoring and the endgame,
+   checked against the original's own test games (`make check`).
 3. ~~Write `io_piper_vosk.c`~~ — done: Piper subprocess for
    `io_speak()`, native Vosk C API + hand-written CoreAudio AudioQueue
    mic capture for `io_listen()` (no recording CLI tool or Homebrew
@@ -284,8 +393,13 @@ The web build is tested by driving build/web in headless Chromium
 with Playwright (served by `tools/serve_web.py`): click Begin, type
 commands, read the transcript and the first-sound latency readout.
 
-No test suite yet. Use `advent-text` for scripted smoke tests (its
-output starts with the spoken intro, then the first room) —
+
+`make check` is the test suite: open-adventure's seeded test games,
+replayed and compared word for word (tools/check_adventure.py; a few
+seconds). A change that alters what the game says or rolls shows up
+there. Use `advent-text` for ad-hoc scripted runs too (its output
+starts with the spoken intro, then the first room; "seed N" makes the
+dice repeatable) —
 `advent` really synthesizes and plays each line (real wall-clock time,
 audio playback is synchronous) and, once a Vosk model is present,
 listens to the *microphone* rather than stdin, so piping commands

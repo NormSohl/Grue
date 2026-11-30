@@ -60,19 +60,31 @@ const useBank = params.get("bank") !== "0";
 const store = {
   get(k, dflt) { try { const v = localStorage.getItem(`grue.${k}`); return v === null ? dflt : v === "1"; } catch { return dflt; } },
   set(k, v) { try { localStorage.setItem(`grue.${k}`, v ? "1" : "0"); } catch {} },
+  getStr(k) { try { return localStorage.getItem(`grue.${k}`); } catch { return null; } },
+  setStr(k, v) { try { localStorage.setItem(`grue.${k}`, v); } catch {} },
 };
 const settings = {
   voice: store.get("voice", true),
   dialog: params.get("log") === "1" || store.get("dialog", false),
   stats: store.get("stats", false),
   lampOnly: params.get("lamp") === "1" || store.get("lampOnly", false),
+  pocket: false, // never restored on load: wake lock and media need a tap first
 };
 let bank = new Set();
-const bankLoaded = !useBank ? Promise.resolve() :
-  fetch("narration/manifest.json")
-    .then((r) => (r.ok ? r.json() : { lines: {} }))
-    .then((m) => { bank = new Set(Object.keys(m.lines)); })
-    .catch(() => {}); // no bank: everything is live, which still works
+// The player's own voice (see echo() below): which voices exist, and
+// which commands have a pre-rendered clip in each.
+let player = { voices: {}, default: null, lines: new Set() };
+const bankLoaded = fetch("narration/manifest.json")
+  .then((r) => (r.ok ? r.json() : { lines: {} }))
+  .then((m) => {
+    if (useBank) bank = new Set(Object.keys(m.lines));
+    if (m.player) {
+      player = { voices: m.player.voices, default: m.player.default,
+                 lines: useBank ? new Set(Object.keys(m.player.lines)) : new Set() };
+    }
+    fillVoiceMenu();
+  })
+  .catch(() => {}); // no bank: everything is live, which still works
 
 const FNV_OFFSET = 0xcbf29ce484222325n, FNV_PRIME = 0x100000001b3n;
 const MASK64 = 0xffffffffffffffffn;
@@ -84,9 +96,9 @@ function narrationKey(text) {
   return h.toString(16).padStart(16, "0");
 }
 
-async function loadClip(key) {
+async function loadClip(key, dir = "narration") {
   try {
-    const r = await fetch(`narration/${key}.mp3`);
+    const r = await fetch(`${dir}/${key}.mp3`);
     if (!r.ok) return null;
     return await audioCtx.decodeAudioData(await r.arrayBuffer());
   } catch {
@@ -132,11 +144,11 @@ worker.onmessage = ({ data }) => {
   p.resolve(data);
 };
 
-function synth(text) {
+function synth(text, voice) {
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    worker.postMessage({ id, text });
+    worker.postMessage({ id, text, voice });
   });
 }
 
@@ -171,10 +183,21 @@ function play(buf) {
 // asks for input.
 let skipTurn = false;
 
+// Lines spoken since the player's last turn, kept for "repeat".
+let turnLines = [], lastTurn = [];
+
 async function speak(text) {
   line(text, "out");
   learnWords(text);
+  turnLines.push(text);
+  await pendingEcho; // the player's command is heard before the answer
   if (!voiceOn || !audioCtx || skipTurn) return;
+  await voiceOut(text);
+}
+
+// Say one line: its pre-rendered clip if there is one, else live.
+async function voiceOut(text) {
+  await bluetoothLeadIn();
   const t0 = performance.now();
   let stopped = false;
   stopSpeaking = () => { stopped = true; };
@@ -220,11 +243,56 @@ async function speakLive(text, t0, isStopped) {
 }
 
 function interrupt() {
+  repeatAborted = true; // a skip ends a whole "repeat", not just its current line
   if (stopSpeaking) stopSpeaking();
   if (cutShort) cutShort();
   // Drop sentences still waiting in the worker, so the next turn's
   // speech isn't queued behind audio nobody will hear.
   worker.postMessage({ cancelBelow: nextId });
+}
+
+// ---- the player's voice -------------------------------------------------
+// A command the player taps or types (rather than says) is spoken aloud
+// in a voice they chose, before the narrator answers: "Take lamp." -
+// "Taken." Spoken commands aren't echoed; the player just said them.
+// Tappable commands are pre-rendered per voice (render_narration.py,
+// narration/voices/<voice>/<key>.mp3); anything else typed is
+// synthesized live in the same voice, if the live voice has loaded.
+let pendingEcho = Promise.resolve();
+let playerVoice = null; // set by fillVoiceMenu once the manifest is in
+
+function fillVoiceMenu() {
+  const sel = $("opt-player");
+  const saved = store.getStr("playerVoice");
+  playerVoice = saved === "silent" || (saved && player.voices[saved]) ? saved : player.default || "silent";
+  sel.replaceChildren(
+    ...Object.entries(player.voices).map(([id, label]) => new Option(label, id)),
+    new Option("Silent", "silent"));
+  sel.value = playerVoice;
+}
+$("opt-player").addEventListener("change", (e) => {
+  playerVoice = e.target.value;
+  store.setStr("playerVoice", playerVoice);
+  if (playerVoice !== "silent") pendingEcho = echo("look"); // a sample
+});
+
+function commandKey(cmd) {
+  return narrationKey(cmd.toLowerCase().trim().replace(/\s+/g, " "));
+}
+
+async function echo(cmd) {
+  if (!voiceOn || !audioCtx || !playerVoice || playerVoice === "silent") return;
+  const key = commandKey(cmd);
+  if (player.lines.has(key)) {
+    const clip = await loadClip(key, `narration/voices/${playerVoice}`);
+    if (clip) { await play(clip); return; }
+  }
+  if (!ready) return; // don't hold the game up waiting for the live voice
+  const said = spokenForm(cmd.trim()[0].toUpperCase() + cmd.trim().slice(1) + ".");
+  try {
+    const chunk = await synth(said, playerVoice);
+    await play(bufferFrom(chunk));
+  } catch { /* skipped or failed: the command still goes through */ }
 }
 
 // ---- latency numbers (what we're here to measure on the iPad) --------
@@ -286,12 +354,16 @@ async function loadRecognizer() {
 // words back ("zazi" -> "xyzzy"), longest first. Articles are left for
 // the engine's parser, which skips them for typed input too.
 function commandFromSpeech(text) {
-  let t = text.split(/\s+/).filter((w) => w && w !== "[unk]").join(" ");
+  const fillers = new Set(vosk.grammar.fillers || []);
+  let t = text.split(/\s+/).filter((w) => w && w !== "[unk]" && !fillers.has(w)).join(" ");
   const aliases = Object.entries(vosk.grammar.aliases).sort((a, b) => b[0].length - a[0].length);
   for (const [spoken, cmd] of aliases) {
     t = t.replace(new RegExp(`\\b${spoken}\\b`, "g"), cmd);
   }
-  return t.trim();
+  t = t.trim();
+  // Whole-utterance aliases: a bare "lock" is a misheard "look" (you
+  // can't lock nothing), but "lock grate" means what it says.
+  return vosk.grammar.whole?.[t] ?? t;
 }
 
 function chime() {
@@ -338,11 +410,14 @@ async function startListening(onCommand) {
   try {
     stream = await openMic();
   } catch (e) {
-    micUnavailable(`microphone unavailable (${e.name}); type commands instead`);
+    micUnavailable(`microphone unavailable (${e.name}): allow it for this site, then turn Microphone back on in the menu`);
     return;
   }
   const rec = new vosk.model.KaldiRecognizer(audioCtx.sampleRate, JSON.stringify(vosk.grammar.words));
-  rec.on("partialresult", (m) => { hearingEl.textContent = m.result.partial; });
+  rec.on("partialresult", (m) => {
+    hearingEl.textContent = m.result.partial;
+    if (m.result.partial) armSleep(); // someone is talking: not asleep yet
+  });
   rec.on("result", (m) => {
     const cmd = commandFromSpeech(m.result.text || "");
     if (cmd) onCommand(cmd, m.result.text);
@@ -359,9 +434,11 @@ async function startListening(onCommand) {
   sink.connect(audioCtx.destination);
   capture = { source, proc, sink, rec };
   document.body.classList.add("listening");
+  armSleep();
 }
 
 function stopListening() {
+  clearTimeout(sleepTimer);
   if (capture) {
     const { source, proc, sink, rec } = capture;
     capture = null;
@@ -371,6 +448,65 @@ function stopListening() {
   hearingEl.textContent = "";
   document.body.classList.remove("listening");
   releaseMic();
+  leadInUntil = performance.now() + (settings.pocket ? BLUETOOTH_LEAD_IN_MS : 0);
+}
+
+// ---- sleeping ---------------------------------------------------------------
+// An open mic in a pocket hears cloth, footsteps and traffic, and costs
+// battery. After SLEEP_AFTER_MS without speech the mic closes with a
+// falling chime; a headset button press (or a tap, outside pocket mode,
+// or saying nothing at all while typing) wakes it with the usual rising
+// one. "sleep" puts it to sleep on purpose.
+const SLEEP_AFTER_MS = 30000;
+let sleepTimer = null, asleep = false;
+
+function armSleep() {
+  clearTimeout(sleepTimer);
+  sleepTimer = setTimeout(goToSleep, SLEEP_AFTER_MS);
+}
+
+function fallingChime() {
+  const t = audioCtx.currentTime;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+  gain.connect(audioCtx.destination);
+  [880, 660, 440].forEach((f, i) => {
+    const o = audioCtx.createOscillator();
+    o.frequency.value = f;
+    o.connect(gain);
+    o.start(t + i * 0.11);
+    o.stop(t + i * 0.11 + 0.14);
+  });
+}
+
+function goToSleep() {
+  if (!listener || asleep) return;
+  stopListening();
+  asleep = true;
+  document.body.classList.add("asleep");
+  fallingChime();
+}
+
+function wake() {
+  if (!asleep) return false;
+  asleep = false;
+  document.body.classList.remove("asleep");
+  if (listener) beginListening();
+  return true;
+}
+
+// ---- Bluetooth lead-in --------------------------------------------------------
+// While the mic is open, iOS switches a Bluetooth headset to its call
+// profile; when the mic closes it switches back, which takes long enough
+// to swallow the first syllable that follows. In pocket mode (where a
+// headset is the point) speech waits a moment after the mic closes.
+const BLUETOOTH_LEAD_IN_MS = 450;
+let leadInUntil = 0;
+function bluetoothLeadIn() {
+  const wait = leadInUntil - performance.now();
+  return wait > 0 ? new Promise((r) => setTimeout(r, wait)) : Promise.resolve();
 }
 
 // ---- what can I say? ----------------------------------------------------
@@ -388,19 +524,18 @@ function learnWords(text) {
   for (const w of text.toLowerCase().match(/[a-z0-9]+/g) || []) heardWords.add(w);
 }
 
-// The engine's words may be open-adventure's 5-letter truncations
-// ("lante"); show the whole word as it was heard ("lantern"), preferring
-// a form the speech recognizer knows, so saying what's shown works.
+// A word may show once the game has spoken it - or spoken it with an
+// ending ("unlocked" lets "unlock" show, "bottles" "bottle"). The
+// engine's words are whole (the world file stores them so), so what's
+// shown is exactly what the recognizer listens for. Short words need
+// the exact word: "in" mustn't be revealed by "inside".
 function heardForm(word) {
   if (heardWords.has(word)) return word;
-  if (word.length !== 5) return null;
-  let best = null;
+  if (word.length < 4) return null;
   for (const h of heardWords) {
-    if (!h.startsWith(word)) continue;
-    if (vosk && vosk.words.has(h)) return h;
-    best = best || h;
+    if (h.startsWith(word) && h.length - word.length <= 3) return word;
   }
-  return best;
+  return null;
 }
 
 // Of several words for the same way out, show a compass direction if
@@ -420,9 +555,23 @@ function firstHeard(words) {
 }
 
 function visibleSuggestions() {
-  const go = [], take = [], drop = [], say = [];
+  const go = [], take = [], drop = [], use = [], say = [];
   for (const item of offered) {
     const [kind, rest] = item.split(/:(.*)/s);
+    if (kind === "use") {   // a scripted action: "verb|syn;object|syn"
+      const [verbs, objs] = rest.split(";").map((p) => p.split("|").map((w) => w.toLowerCase()));
+      // "light lamp", never "on lamp": a particle reads oddly as the verb
+      // of an object phrase, so until a real verb has been heard the
+      // action isn't offered.
+      const PARTICLES = new Set(["on", "off", "in", "out", "up", "down"]);
+      // A script on take or drop (the bird cage) is already offered as
+      // "take cage" / "drop cage"; don't add "carry cage", "discard cage".
+      if (verbs.includes("take") || verbs.includes("drop")) continue;
+      const v = firstHeard(verbs.filter((w) => !PARTICLES.has(w)));
+      const o = firstHeard(objs);
+      if (v && o) use.push(`${v} ${o}`);
+      continue;
+    }
     const words = rest.split("|").map((w) => w.toLowerCase());
     if (kind === "say") { say.push(words[0]); continue; }
     const w = firstHeard(words);
@@ -431,8 +580,8 @@ function visibleSuggestions() {
     else if (kind === "take") take.push(`take ${w}`);
     else if (kind === "drop") drop.push(`drop ${w}`);
   }
-  say.push("help");
-  return [...new Set([...go, ...take, ...drop, ...say])];
+  say.push("repeat", "help");
+  return [...new Set([...go, ...take, ...use, ...drop, ...say])];
 }
 
 function renderSuggestions() {
@@ -469,30 +618,72 @@ let listener = null;
 function listen() {
   skipTurn = false;
   document.body.classList.remove("speaking");
+  // listen() is also re-entered to restart a turn's listening (the
+  // recognizer finished loading, the mic was switched back on); only a
+  // turn that actually said something replaces what "repeat" plays.
+  if (turnLines.length) { lastTurn = turnLines; turnLines = []; }
   if (typedAhead.length) return Promise.resolve(typedAhead.shift());
   // Don't pop the on-screen keyboard over an audio-only game; focus the
   // box only when typing is the way in.
   if (settings.dialog && (!micOn || !vosk)) input.focus();
   return new Promise((resolve) => {
     listener = resolve;
-    startListening((cmd, heard) => {
-      if (!listener) return;
-      line(cmd, "in");
-      if (heard.replace(/\[unk\]/g, "").trim() !== cmd) note(`heard: ${heard}`);
-      const l = listener;
-      listener = null;
-      stopListening();
-      l(cmd);
-    });
+    beginListening();
   });
+}
+
+function beginListening() {
+  startListening((cmd, heard) => {
+    if (!listener) return;
+    line(cmd, "in");
+    if (heard.replace(/\[unk\]/g, "").trim() !== cmd) note(`heard: ${heard}`);
+    if (control(cmd)) return;
+    const l = listener;
+    listener = null;
+    stopListening();
+    l(cmd);
+  });
+}
+
+// ---- spoken controls ----------------------------------------------------------
+// Words for the player rather than the game, handled here and never
+// sent to the engine: with the phone in a pocket there is nothing to
+// tap, so everything the screen offers has to be sayable. They're in
+// the recognizer's grammar via web/speech-aliases.json ("controls").
+//   repeat  - say again everything from the last turn
+//   sleep   - close the mic until a headset press (or a tap) wakes it
+function control(cmd) {
+  if (cmd === "repeat") { repeatLastTurn(); return true; }
+  if (cmd === "sleep") { goToSleep(); return true; }
+  return false;
+}
+
+let repeating = false, repeatAborted = false;
+async function repeatLastTurn() {
+  if (repeating || !listener) return;
+  repeating = true;
+  repeatAborted = false;
+  stopListening();
+  asleep = false;
+  document.body.classList.remove("asleep");
+  for (const text of lastTurn) {
+    if (repeatAborted) break;
+    await voiceOut(text);
+  }
+  document.body.classList.remove("speaking");
+  repeating = false;
+  if (listener) beginListening();
 }
 
 function submitCommand(text) {
   if (!text.trim()) return;
+  if (listener && control(text.trim().toLowerCase())) { line(text, "in"); return; }
+  if (asleep) { asleep = false; document.body.classList.remove("asleep"); }
   line(text, "in");
   if (!listener) skipTurn = true;
   interrupt();
   stopListening();
+  pendingEcho = echo(text);
   if (listener) { const l = listener; listener = null; l(text); }
   else typedAhead.push(text);
 }
@@ -514,9 +705,9 @@ function skipToTurn() {
 }
 $("stop").addEventListener("click", skipToTurn);
 document.addEventListener("pointerdown", (e) => {
-  if (!document.body.classList.contains("playing")) return;
+  if (!document.body.classList.contains("playing") || settings.pocket) return;
   if (e.target.closest("form, header, button, input, label, #menu, #say")) return;
-  skipToTurn();
+  if (!wake()) skipToTurn();
 });
 
 // ---- menu ----------------------------------------------------------------
@@ -561,9 +752,15 @@ $("opt-lamp").addEventListener("change", (e) => setLampOnly(e.target.checked));
 
 let holdTimer = null, holdStart = null;
 document.addEventListener("pointerdown", (e) => {
-  if (!settings.lampOnly) return;
+  if (!settings.lampOnly && !settings.pocket) return;
   holdStart = { x: e.clientX, y: e.clientY };
-  holdTimer = setTimeout(() => { holdTimer = null; setLampOnly(false); }, 900);
+  // A pocket brushes the screen, so leaving pocket mode takes a longer,
+  // deliberate hold than leaving lamp-only.
+  const ms = settings.pocket ? 1500 : 900;
+  holdTimer = setTimeout(() => {
+    holdTimer = null;
+    if (settings.pocket) { setPocket(false); wake(); } else setLampOnly(false);
+  }, ms);
 });
 const cancelHold = () => { clearTimeout(holdTimer); holdTimer = null; };
 document.addEventListener("pointerup", cancelHold);
@@ -572,7 +769,93 @@ document.addEventListener("pointermove", (e) => {
   if (holdTimer && Math.hypot(e.clientX - holdStart.x, e.clientY - holdStart.y) > 20) cancelHold();
 });
 // iOS shows a callout / selection on long press; nothing here needs it.
-document.addEventListener("contextmenu", (e) => { if (settings.lampOnly) e.preventDefault(); });
+document.addEventListener("contextmenu", (e) => { if (settings.lampOnly || settings.pocket) e.preventDefault(); });
+
+// ---- pocket mode ----------------------------------------------------------------
+// For playing over a Bluetooth headset with the phone in a pocket. A web
+// page can't listen while the phone is locked (iOS suspends its mic), so
+// the screen stays on: dark, kept awake, ignoring touches (hold ~1.5 s to
+// leave). Control moves to the headset's button, via the Media Session
+// API, which iOS only routes to a page that is playing media - hence a
+// silent looping <audio> element while pocket mode is on:
+//   one press    - while the game talks: skip to your turn
+//                  while it listens: repeat the last turn
+//                  while asleep: wake up and listen
+//   double press - skip to your turn
+//   triple press - repeat the last turn
+let wakeLock = null, keepalive = null;
+
+function silentWavUrl(seconds = 2, rate = 8000) {
+  const n = seconds * rate, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+
+function headsetPress() {
+  if (wake()) return;
+  if (document.body.classList.contains("speaking")) skipToTurn(); // incl. during a repeat
+  else if (listener) repeatLastTurn();
+}
+
+function startPocketMedia() {
+  if (!keepalive) {
+    keepalive = new Audio(silentWavUrl());
+    keepalive.loop = true;
+    keepalive.setAttribute("playsinline", "");
+  }
+  keepalive.play().catch(() => {});
+  const ms = navigator.mediaSession;
+  if (!ms) return;
+  ms.metadata = new MediaMetadata({ title: "Grue", artist: "Colossal Cave Adventure" });
+  const h = (fn) => () => { fn(); keepalive.play().catch(() => {}); ms.playbackState = "playing"; };
+  ms.setActionHandler("play", h(headsetPress));
+  ms.setActionHandler("pause", h(headsetPress));
+  ms.setActionHandler("nexttrack", h(skipToTurn));
+  ms.setActionHandler("previoustrack", h(() => { if (!wake() && listener) repeatLastTurn(); }));
+  ms.playbackState = "playing";
+}
+
+function stopPocketMedia() {
+  if (keepalive) keepalive.pause();
+  const ms = navigator.mediaSession;
+  if (ms) for (const a of ["play", "pause", "nexttrack", "previoustrack"]) ms.setActionHandler(a, null);
+}
+
+async function holdWakeLock() {
+  try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { wakeLock = null; }
+}
+
+function setPocket(on) {
+  settings.pocket = on;
+  document.body.classList.toggle("pocket", on);
+  document.body.classList.toggle("lamp-only", on || settings.lampOnly);
+  $("opt-pocket").checked = on;
+  store.set("pocket", on);
+  if (on) {
+    menu.hidden = true;
+    holdWakeLock();
+    startPocketMedia();
+    hint("Pocket mode. Hold anywhere for a moment to leave it.");
+  } else {
+    wakeLock?.release().catch(() => {});
+    wakeLock = null;
+    stopPocketMedia();
+  }
+}
+$("opt-pocket").addEventListener("change", (e) => setPocket(e.target.checked));
+
+// The screen wake lock is dropped whenever the page is hidden; take it
+// back on return. Calls, Siri and other apps can also take the audio
+// away (AudioContext "interrupted"/"suspended"); resume when possible.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (settings.pocket) { holdWakeLock(); keepalive?.play().catch(() => {}); }
+  audioCtx?.resume().catch(() => {});
+});
 
 setDialog(settings.dialog);
 setStats(settings.stats);
@@ -608,6 +891,34 @@ function micUnavailable(why) {
   setDialog(true);
 }
 
+// ---- saved game -------------------------------------------------------------
+// The engine saves at the start of every turn (io_save_state in io.h);
+// it lives in this browser's storage, so closing the page, a locked
+// phone or a call loses at most the command being spoken. Best effort:
+// in a private window storage may be unavailable, and then every visit
+// starts afresh.
+const SAVE_KEY = "grue.save.adventure";
+function saveState(text) {
+  try { if (text) localStorage.setItem(SAVE_KEY, text); else localStorage.removeItem(SAVE_KEY); } catch {}
+}
+function loadState() {
+  try { return localStorage.getItem(SAVE_KEY); } catch { return null; }
+}
+
+// "Start over" asks for a second tap rather than a dialog (the page
+// can't rely on one), then forgets the saved game and reloads.
+const startOver = $("start-over");
+let startOverArmed = null;
+startOver.addEventListener("click", () => {
+  if (!startOverArmed) {
+    startOver.textContent = "Tap again to start over";
+    startOverArmed = setTimeout(() => { startOver.textContent = "Start over"; startOverArmed = null; }, 4000);
+    return;
+  }
+  saveState("");
+  location.reload();
+});
+
 // ---- transcript (the dialog) ---------------------------------------------
 // Always recorded, shown only with "Show dialog" on.
 function line(text, kind) {
@@ -622,14 +933,24 @@ function note(text) { line(text, "note"); }
 // ---- start -------------------------------------------------------------
 // Browsers (iOS Safari especially) only allow audio after a tap, so the
 // engine doesn't start until the player presses Begin.
+// "Begin in pocket mode" exists because that first tap is the one moment
+// the page may take the wake lock and start media; once the phone is in
+// a pocket there's no tapping the menu.
+$("begin-pocket").addEventListener("click", () => { setPocket(true); $("begin").click(); }, { once: true });
+
 $("begin").addEventListener("click", async () => {
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   await audioCtx.resume();
+  // iOS suspends ("interrupted") the audio for calls, Siri and alarms.
+  audioCtx.addEventListener("statechange", () => {
+    if (audioCtx.state !== "running" && document.visibilityState === "visible")
+      audioCtx.resume().catch(() => {});
+  });
   document.body.classList.add("playing");
   if (!ready) note("loading the live voice in the background (about 160 MB the first time)");
   if (micOn) {
     // Ask for the mic now, inside the tap: Safari prompts once per page.
-    openMic().then(releaseMic).catch((e) => micUnavailable(`no microphone (${e.name}); type commands instead`));
+    openMic().then(releaseMic).catch((e) => micUnavailable(`no microphone (${e.name}): allow it for this site, then turn Microphone back on in the menu`));
     loadRecognizer()
       .then(() => {
         note("listening for spoken commands (chime = your turn)");
@@ -642,6 +963,8 @@ $("begin").addEventListener("click", async () => {
       speak,
       listen,
       suggest,
+      saveState,
+      loadState,
       ended: () => {
         note("The game has ended. Reload to play again.");
         form.hidden = true;

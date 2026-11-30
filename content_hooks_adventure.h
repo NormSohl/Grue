@@ -3,9 +3,9 @@
 
 #include "world.h"
 
-/* Registers the puzzle-specific hooks (plover passage, troll bridge,
- * dwarves, pirate) for the world content_adventure.c just built.
- * Call once, right after world_load_adventure(). */
+/* Registers Adventure's C hooks (the plover passage and transport, the
+ * troll bridge, help) for the world content_adventure_world.lua just
+ * built. Call once, right after script_init() loads it. */
 void register_adventure_hooks(World *w);
 
 #endif /* CONTENT_HOOKS_ADVENTURE_H */

@@ -26,28 +26,36 @@ void adventure_intro(void) {
              "game, written by Will Crowther and Don Woods in the nineteen "
              "seventies, and kept alive today as Open Adventure by Eric "
              "Raymond.");
+    io_speak("Audio realization by Norm Sohl, dedicated to his mother, "
+             "Dorothy Sohl, who loved radio theater, and to his grandmother, "
+             "Marion Jansen, who was blind and listened to books on records "
+             "with him when he was a child.");
     io_speak("It is best played in a darkened, quiet room, with a "
-             "reasonable supply of tea, or your drink of choice.");
-    io_speak("It is dedicated to my mother, Dorothy Sohl, who loved radio "
-             "plays, and to my grandmother, Marion Jansen, who was blind, "
-             "and who listened to books on records with me when I was a "
-             "child.");
+             "reasonable supply of tea.");
+    io_speak("A paper and pencil for map making might help.");
     adventure_instructions();
     io_speak("Good luck. And mind the dwarves.");
+}
+
+void adventure_welcome_back(void) {
+    io_speak("Welcome back to Grue. You are where you left off.");
+    io_speak("Say help to hear how to play again.");
 }
 
 void adventure_instructions(void) {
     io_speak("Here is how to play.");
     io_speak("I will tell you where you are and what you can see. When I "
              "have finished, you will hear a short chime. That is your "
-             "turn: say what you want to do, or type it.");
-    io_speak("Keep commands short, one or two words, such as: take lamp, "
-             "open grate, or go north.");
+             "turn: say what you want to do.");
+    io_speak("Say what to do in two words, like take lamp.");
     io_speak("To move, say a direction: north, south, east, west, up, or "
              "down. You can also try enter, out, and the names of places "
              "you have heard of.");
+    io_speak("Say back to return the way you came.");
     io_speak("Say look to hear where you are again, and inventory to hear "
              "what you are carrying.");
-    io_speak("If I am talking and you want to skip ahead, tap the screen.");
+    io_speak("If I am talking and you want to skip ahead, tap the screen, "
+             "or press the button on your headset.");
+    io_speak("Say repeat to hear the last thing I said again.");
     io_speak("Say help at any time to hear these instructions again.");
 }

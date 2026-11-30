@@ -17,8 +17,8 @@ classic interactive fiction, modern local voice I/O on top.
 
 The engine now loads a full mechanical port of open-adventure's world
 data (185 locations, 69 objects, all motion/action vocabulary) — see
-`content_adventure.c` (generated; don't hand-edit, see
-`tools/port_adventure.py`) and "Adventure content port" below for
+`content_adventure_world.lua` (the world as a data file - rooms,
+objects, exits; generated, see `tools/port_adventure.py`) and "Adventure content port" below for
 what is and isn't covered yet. The original 4-room hand-written
 sample world is still in `content.c` for reference but isn't wired
 into `main` by default.
@@ -33,34 +33,69 @@ model isn't set up.
 
 `tools/port_adventure.py` reads `third_party/open-adventure/adventure.yaml`
 (vendored from [open-adventure](https://gitlab.com/esr/open-adventure),
-BSD-2-Clause) and generates `content_adventure.c`/`.h`. Re-run it if
-that YAML is ever updated; its output is checked in and read/edited
-like any other source file otherwise (in practice: don't hand-edit,
-regenerate instead).
+BSD-2-Clause) and generates `content_adventure_world.lua` (the world),
+`content_adventure_names.lua` and `content_adventure.h` (the same ids
+for Lua and C). Re-run it if that YAML is ever updated; its output is
+checked in (in practice: don't hand-edit, regenerate instead).
 
-Ported: room descriptions, the LIT/DEEP/NOARRR/NOBACK flags, full
+The world file is plain Lua table constructors, loaded at startup by
+`script_world.c` and compiled into the binary like the other scripts:
+
+```lua
+Room { "LOC_START", long = [[You are standing at the end of a road ...]],
+  short = "You're in front of building.", tags = { "fluid", "above", "lit" } }
+Object { "OBJ_LAMP", words = { "lamp", "lantern" }, at = LOC_BUILDING,
+  states = {
+    { "LAMP_DARK", desc = "There is a shiny brass lamp nearby.", change = "Your lamp is now off." },
+    { "LAMP_BRIGHT", desc = "There is a lamp shining nearby.", change = "Your lamp is now on." },
+  } }
+Travel { LOC_START,
+  { VERB_ROAD, VERB_WEST, VERB_UP, go = LOC_HILL },
+  { VERB_ENTER, VERB_BUILDING, VERB_INSIDE, VERB_EAST, go = LOC_BUILDING },
+}
+```
+
+A rule's condition is one of `pct = 35`, `carry = OBJ_X`, `with = OBJ_X`,
+`unless = { OBJ_X, STATE }`; its action one of `go = LOC_X`,
+`say = MSG_X`, `special = n` (a C SpecialHook). A rule with no verbs
+fires whatever is said, and makes the room forced.
+
+`tags` (on a Room, an Object or a rule) are words the engine stores but
+doesn't interpret: Adventure's hooks and scripts give them meaning
+("deep": dwarves roam here; "treasure": the pirate steals it;
+"nodwarves": a rule dwarves never take). A different game uses its own.
+The engine's own replies can be reworded too: `Reply { "taken", "OK." }`
+(the names are in `world.c`).
+
+Ported: room descriptions, every room condition (as tags), full
 travel rules (including open-adventure's `pct`/`carry`/`with`/
 `not-state` conditions and speak/goto/special actions), objects with
-per-state descriptions and the `treasure` flag, and all motion/action
+per-state descriptions and the `treasure` tag, and all motion/action
 vocabulary (with actions' canned default replies).
 
-The puzzle logic that needs real code lives in
-`content_hooks_adventure.c` (hand-written, not generated): the
-dwarves' and pirate's per-turn movement/attacks/robbery, the
-plover-alcove passage, the plover-transport magic word, and the troll
-bridge. The maze needed no hook at all - it's ordinary rooms with
-deliberately similar descriptions. That file's header comment lists
-the deliberate simplifications (mainly: death just ends the game, no
-resurrection/lives, since scoring and obituaries are still out of
-scope).
+The game's logic is a port of open-adventure's own C: its actions.c
+(what every verb does) and the parts of its main loop that act on their
+own - darkness and the pits, the lamp's batteries, the cave closing and
+the endgame, scoring and ranks, the ten hints - in
+`content_adventure.lua`, and the dwarves, the pirate, the plover
+passages and the troll bridge in `content_hooks_adventure.c`. The
+engine rolls the original's dice (its LCG) in the original's order and
+follows its turn structure, so the game plays exactly as the original
+does: `make check` replays open-adventure's own seeded test games and
+compares the output word for word.
 
-Not yet ported: hints, scoring classes, turn-count thresholds,
-obituaries, object `sounds`/`texts` flavor text, and the endgame.
+Grue differs on purpose in a few places: lives are unlimited, and after
+a death it offers to put you back just before it happened ("no" gives
+the original's reincarnation at the building); from the second death on
+you're told which life you're on. The reservoir's magic word is a real
+word you can say. Lost in the forest, you get a hint. "help" starts
+with Grue's own how-to-play. The game saves itself every turn, so
+there's no "save" or "resume".
 
 Working app name: **Grue**. "Grue" itself doesn't appear to be a
 registered trademark (only "Zork" was, and that lapsed), but this
-hasn't been confirmed via a live USPTO TESS search or an app store
-name check — do both before any public launch or store listing.
+hasn't been confirmed via a USPTO search or an app store name check -
+to be done before any App Store listing.
 
 ## Voice plan
 
@@ -208,7 +243,9 @@ restriction is what makes single-word commands work at all: open
 dictation hears "enter" as "m too". Words outside the grammar come back
 as `[unk]` and are dropped; `web/speech-aliases.json` maps spoken
 stand-ins for Adventure's non-English words back ("zazi" -> xyzzy,
-"plug" -> plugh, "northeast" -> ne). The mic opens only after the game
+"plug" -> plugh, "northeast" -> ne), plus whole-utterance aliases (a
+bare "lock" is a misheard "look") and fillers dropped before the engine
+sees them ("look around", "north please"). The mic opens only after the game
 stops talking, with a rising chime as the "your turn" cue.
 `tools/test_speech.py` checks recognition without a microphone by
 speaking commands with the TTS voices: 30-34 of 35 with the grammar.
@@ -223,6 +260,31 @@ appears once it has been described; xyzzy only after it's been read out,
 and only where it works. Tapping a suggestion issues it. The transcript
 and a command box ("Show dialog"), the latency readout, voice and mic
 are under the menu; the dialog turns itself on if there's no mic.
+**The player's voice.** A command the player taps or types (rather than
+says) is spoken aloud in a voice they choose from the menu - "Take
+lamp." then the narrator's "Taken." - so the game stays a two-voice
+radio play without the microphone. Six Kokoro voices that contrast with
+the narrator (`web/player-voices.json`), or Silent. Every command the
+list can show is pre-rendered in each voice (CI, like the narration);
+anything else typed is synthesized live. Spoken commands aren't echoed.
+
+**Pocket mode** is for playing over a Bluetooth headset with the phone
+in a pocket ("Begin in pocket mode", or the menu). The screen stays
+dark and awake (Screen Wake Lock), touches are ignored (hold ~1.5 s to
+leave), and the headset's button works through the Media Session API
+(a silent looping `<audio>` element makes iOS route it to the page):
+one press skips ahead while the game talks, repeats the last turn while
+it listens, or wakes it; double press skips, triple press repeats.
+After the mic closes, speech waits ~0.45 s so the headset's switch back
+from its call profile doesn't swallow the first word. A web page can't
+listen while the phone is locked - that needs the native app sketched
+in CLAUDE.md.
+
+Anywhere, not just in pocket mode: say **repeat** to hear the last turn
+again and **sleep** to close the mic; after 30 s of silence the mic
+closes by itself with a falling chime (a headset press or a tap wakes
+it), so a pocket's rustling doesn't turn into commands.
+
 "Lamp only" hides everything but the glow; press and hold anywhere
 (~1 s) to bring the controls back, since a plain tap means "skip
 ahead". Settings are remembered on the device.
