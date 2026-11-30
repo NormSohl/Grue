@@ -57,7 +57,7 @@ Travel { LOC_START,
 
 A rule's condition is one of `pct = 35`, `carry = OBJ_X`, `with = OBJ_X`,
 `unless = { OBJ_X, STATE }`; its action one of `go = LOC_X`,
-`say = MSG_X`, `special = n` (a C SpecialHook). A rule with no verbs
+`say = MSG_X`, `special = n` (the script's `special(n, fn)`). A rule with no verbs
 fires whatever is said, and makes the room forced.
 
 `tags` (on a Room, an Object or a rule) are words the engine stores but
@@ -77,8 +77,9 @@ The game's logic is a port of open-adventure's own C: its actions.c
 (what every verb does) and the parts of its main loop that act on their
 own - darkness and the pits, the lamp's batteries, the cave closing and
 the endgame, scoring and ranks, the ten hints - in
-`content_adventure.lua`, and the dwarves, the pirate, the plover
-passages and the troll bridge in `content_hooks_adventure.c`. The
+`content_adventure.lua`, along with the dwarves, the pirate, the plover
+passages and the troll bridge; the spoken introduction and help are
+`content_adventure_intro.lua`. None of the game is C. The
 engine rolls the original's dice (its LCG) in the original's order and
 follows its turn structure, so the game plays exactly as the original
 does: `make check` replays open-adventure's own seeded test games and

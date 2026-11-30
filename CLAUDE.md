@@ -57,17 +57,16 @@ decisions, don't just produce code silently.
   anything specific to Adventure or any other single game. Game-
   specific data goes in a world file (`content_adventure_world.lua`,
   Lua table constructors read by the game-agnostic `script_world.c`;
-  `content.c` is the old hand-built C equivalent). Game-specific *logic* that can't be
-  expressed as data goes in hook functions registered with the
-  engine — `ActionHook` for a verb+object+room combination (see
-  `hook_unlock_grate` in `content.c`, or `hook_throw` in
-  `content_hooks_adventure.c`), `SpecialHook` for a travel rule that
-  branches into hand-written movement logic (`ACTION_SPECIAL` /
-  `engine_register_special` in `engine.h`), or `TurnHook` for
-  something that acts on its own each turn or each move
-  (`engine_register_turn_hook` / `engine_register_move_hook`; Adventure
-  now does all of that in its script instead) — keep these to genuine
-  special cases, not a dumping ground.
+  `content.c` is the old hand-built C equivalent). Game-specific *logic*
+  that can't be expressed as data goes in the game's Lua script
+  (`content_adventure.lua`, over the API in `script.h`): `on(verb, obj,
+  fn)` for an action, `special(n, fn)` for a travel rule written
+  `special = n`, `each_turn`/`after_move`/`before_prompt` for something
+  that acts on its own. Since 2026-11-30 Adventure has no C at all;
+  main.c only calls the script's `new_game`, `intro` and `welcome_back`.
+  The C hook types (`ActionHook`, `SpecialHook`, `TurnHook` in
+  `engine.h`) remain for a game that needs C (see `hook_unlock_grate`
+  in `content.c`) - keep those to genuine special cases.
 - **I/O boundary is sacred.** All player-facing output goes through
   `io_speak()`; all input comes through `io_listen()` (see `io.h`).
   `io_suggest()` is the one addition: once per turn the engine hands
@@ -111,25 +110,19 @@ web/                      — browser front end: app.js (playback, input),
                             and models/ are generated/fetched, gitignored)
 content.h / content.c     — small hand-written 4-room sample world
                             (kept for reference; not wired into main)
-content_intro_adventure.h/.c — spoken welcome, credits (Crowther, Woods,
+content_adventure_intro.lua — spoken welcome, credits (Crowther, Woods,
                             Raymond's open-adventure), Norm's dedication,
-                            and how-to-play; "help" replays the how-to via
-                            hook_help, then the original game's advice
+                            and how-to-play (intro(), welcome_back(),
+                            how_to_play()); "help" replays the how-to, then
+                            the original game's advice
 content_adventure_world.lua — the world as data (since 2026-11-29): every
                             Verb, Room, Object (+ states), Message and Travel
                             rule, as Lua table constructors. GENERATED from
                             adventure.yaml by tools/port_adventure.py; the
                             format is what a hand-written game would use
 content_adventure.h       — GENERATED: LOC_/OBJ_/VERB_/MSG_ enums + state
-                            labels for the C hooks; the world file checks
-                            every id against these as it loads
-content_hooks_adventure.h/.c — the C part of Adventure's logic, now
-                            small: the three special travel rules (plover
-                            passage, plover transport, troll bridge -
-                            SpecialHook) and help (ActionHook).
-                            Never regenerated; freely references the
-                            LOC_/OBJ_/VERB_/MSG_ ids and object-state
-                            names content_adventure.h exposes.
+                            labels, the C twin of content_adventure_names.lua,
+                            for C hooks - which Adventure no longer has
 tools/port_adventure.py   — dev-time generator: adventure.yaml -> the
                             world file, content_adventure.h and
                             content_adventure_names.lua. Not part of the
@@ -160,7 +153,7 @@ third_party/vosk          — fetched (NOT vendored/committed - see .gitignore),
                             libvosk.dylib + vosk_api.h; see README's Audio setup
 script.h / script.c       — engine side of Lua scripting (game-agnostic): the
                             world API scripts get (say/ask, here/carrying,
-                            state/set_state, move/travel, on(verb, obj, fn),
+                            state/set_state, move/travel, on(verb, obj, fn), special(n, fn),
                             the dice, tags; hooks: each_turn, after_move,
                             before_prompt, on_describe, on_move, on_no_exit,
                             on_reword, on_object_text), coroutine-based ask()
@@ -176,7 +169,8 @@ content_adventure.lua     — Adventure's game logic in Lua: a port of
                             open-adventure's actions.c (every verb) and its
                             main loop: the dwarves and pirate (dwarfmove,
                             spotted_by_pirate - they walk the map with
-                            exits()), darkness, lamp, closing, endgame,
+                            exits()), the plover passages and troll bridge
+                            (special()), darkness, lamp, closing, endgame,
                             scoring, hints; plus Grue's own death question,
                             "back" policy and forest hint
 content_adventure_names.lua — GENERATED with the world file by
@@ -186,8 +180,9 @@ content_adventure_names.lua — GENERATED with the world file by
 tools/embed_scripts.py    — compiles the .lua files into build/content_scripts.c
 third_party/lua           — vendored Lua 5.4.7 core + safe libs (MIT)
 main.c                    — wires io_init → engine_init → script_init (loads
-                            names, world, actions) → hook registration →
-                            restore or intro → turn loop
+                            names, world, actions, intro) → the script's
+                            new_game → restore (welcome_back) or intro →
+                            turn loop; knows nothing else of the game
 ```
 
 ## Current state
@@ -209,9 +204,10 @@ batteries, the cave closing and the endgame (the repository, "blast"),
 scoring and ranks, the ten hints, fee fie foe foo, the reservoir, the
 rug, the urn and its gems, the bear and its chain, the clam and oyster,
 the vase, the vending machine, reading and listening, and the dwarves
-and the pirate; only the plover passage and transport and the troll
-bridge (special travel rules) and "help" are C
-(content_hooks_adventure.c). Every character is scriptable: an Object
+and the pirate, the plover passages and the troll bridge (special
+travel rules, `special(n, fn)`); the intro and "help" are
+content_adventure_intro.lua. None of the game is C: the binary is the
+engine plus the embedded scripts. Every character is scriptable: an Object
 with states, verb handlers, and after_move() for one that acts on its
 own; exits(room) lets a script walk the map, as the dwarves do. Fidelity needs the same dice: the engine
 uses open-adventure's LCG (engine_random, saved with the game), and
@@ -265,9 +261,9 @@ have. Try it and see how the accuracy/latency feels.
   cave?"), offered before the prompt after enough turns in their rooms;
   taking one costs points. They're probably the most useful thing for
   someone playing by ear - worth seeing whether they come often enough.
-- Death (since 2026-11-30, Norm's call): unlimited lives. The C hooks
-  call the Lua `die()` (content_adventure.lua) on a knife hit, the
-  bear on the bridge, or arriving in LOC_NOWHERE (where the falls'
+- Death (since 2026-11-30, Norm's call): unlimited lives. The script's
+  `die()` (content_adventure.lua) runs on a knife hit, the
+  bear on the bridge, a pit in the dark, or arriving in LOC_NOWHERE (where the falls'
   travel rules lead - previously a silent void you could never leave).
   It asks the original's obituary question (ask(), so a reload while
   it's pending returns you to before the fatal move); "no" ends the
@@ -278,14 +274,13 @@ have. Try it and see how the accuracy/latency feels.
   original's reincarnation - the building, lamp off at the end of the
   road, the rest dropped where you died. While the cave is closing
   only going back is offered. From the second death on: "You are now
-  on your third life." World.flags are the script's (content_adventure.
-  lua lists them; the dwarves are 64-81), except 29 (where you die),
-  shared with the C troll bridge by number.
+  on your third life." World.flags are all the script's (content_adventure.
+  lua lists them; the dwarves are 64-81).
 - Tags and replies (since 2026-11-30): the engine has no Adventure
   fields left. Rooms, objects and travel rules carry `Tags` - named
   bits the world file declares (`tags = { "deep", "noback" }`) and the
-  engine only stores; the C hooks look them up by name
-  (world_find_tag) and scripts ask room_has()/object_has(). Every
+  engine only stores; C hooks would look them up by name
+  (world_find_tag); scripts ask room_has()/object_has(). Every
   open-adventure room condition is a tag (lit, deep, noarrr, noback,
   forest, fluid, oily, above, allalike, alldifferent), plus "treasure"
   on objects and "nodwarves" on rules. The engine's own lines

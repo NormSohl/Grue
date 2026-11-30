@@ -4,8 +4,8 @@
 -- parts of its main.c that act on their own each turn (darkness and
 -- the pits, the lamp's batteries, the cave closing, scoring). The world
 -- itself - rooms, objects, travel rules, messages - is data, in
--- content_adventure_world.lua; the dwarves, the pirate, the plover
--- passages and the troll bridge are C (content_hooks_adventure.c).
+-- content_adventure_world.lua, and the spoken introduction and help are
+-- content_adventure_intro.lua. Nothing of the game is C any more.
 --
 -- Each verb is one function here, like the original's: verb(VERB_X,
 -- fn) registers it for every object (and none), and fn(obj) gets the
@@ -26,7 +26,7 @@
 --   each_turn(fn) (before each command) / after_move(fn) (after each move)
 --   noun() / verb_word() / object_word(word) / verb_reply(verb)
 --   on(verb, obj, fn) / each_turn(fn) / on_describe / on_move / on_no_exit
---   dwarves_here() / scatter_dwarves(room) / remove_dwarves()  (from C)
+--   special(n, fn) (a travel rule written `special = n`)
 --   spoken "text"  (a line kept in a table, pre-rendered like say's)
 --
 -- Messages are said by id wherever the original has one, so the words
@@ -42,8 +42,7 @@
 local INVENTORY, NOWHERE = INVENTORY, NOWHERE
 
 ------------------------------------------------------------------------
--- State the script keeps, in World.flags (saved with the game). The C
--- hooks own 28-31 (deaths, last safe room, dwarves); 27 is the forest
+-- State the script keeps, in World.flags (saved with the game); 27 is the forest
 -- hint's.
 
 FLAG_LIMIT    = 1    -- turns of light left in the lamp (open-adventure's game.limit)
@@ -68,7 +67,7 @@ FLAG_HINTS    = 32   -- 32-41: turns in each hint's rooms; 42-51: hints taken
 FLAG_KNIFE    = 26   -- where a dwarf's knife last fell; -1 once they've vanished
 FLAG_DWARF_KILLS = 31   -- dwarves axed so far
 FLAG_DWARVES  = 64   -- 64-81: each dwarf's room, last room, and whether it's seen you
-FLAG_DEATHS, FLAG_LAST_SAFE = 28, 29   -- shared with content_hooks_adventure.c (the troll bridge)
+FLAG_DEATHS, FLAG_LAST_SAFE = 28, 29   -- deaths so far; where your things are left if you die
 FLAG_DWARF_LEVEL = 30   -- 0 dormant, 1 armed, 2 just appeared, 3+ in full swing (the original's dflag)
 
 local GAMELIMIT, WARNTIME, FLASHTIME, PANICTIME, BATTERYLIFE = 330, 30, 50, 15, 2500
@@ -167,7 +166,9 @@ end
 
 set_brevity(5)   -- the long description every fifth visit, as the original
 
--- The troll at his bridge or away from it (as content_hooks_adventure.c).
+-- The troll at his bridge or away from it, with the "phony troll"
+-- (TROLL2, "The troll is nowhere to be seen.") standing in for him
+-- while he's gone, as in the original.
 local function troll_away()
   move(OBJ_TROLL, NOWHERE)
   set_also_at(OBJ_TROLL, NOWHERE)
@@ -175,6 +176,62 @@ local function troll_away()
   set_also_at(OBJ_TROLL2, LOC_NECHASM)
   move(OBJ_CHASM, location(OBJ_CHASM))    -- the original's juggle(): mentioned first
 end
+
+local function troll_back()
+  move(OBJ_TROLL, LOC_SWCHASM)
+  set_also_at(OBJ_TROLL, LOC_NECHASM)
+  move(OBJ_TROLL2, NOWHERE)
+  set_also_at(OBJ_TROLL2, NOWHERE)
+  move(OBJ_CHASM, location(OBJ_CHASM))
+end
+
+------------------------------------------------------------------------
+-- The three special travel rules (`special = n` in the world file):
+-- open-adventure's own, too particular for exit conditions.
+
+-- 1: the narrow passage between the plover room and the alcove. You can
+-- take at most the emerald through it (the bird weighs nothing).
+special(1, function()
+  local n = holding()
+  if n > 1 or (n == 1 and not carrying(OBJ_EMERALD)) then
+    say(MSG_MUST_DROP)
+    return
+  end
+  travel(room() == LOC_PLOVER and LOC_ALCOVE or LOC_PLOVER)
+end)
+
+-- 2: "plover" while carrying the emerald: the magic word won't carry it,
+-- so it's dropped where you stand and you're bounced back to this room
+-- by way of ">>Foof!<<", empty-handed.
+special(2, function()
+  move(OBJ_EMERALD, room())
+  travel(room() == LOC_Y2 and LOC_FOOF5 or LOC_FOOF6)
+end)
+
+-- 3: crossing the troll bridge. Paying him (throwing a treasure) sends
+-- him off under the bridge; the first crossing after that is free, but
+-- cross back and he steps out and blocks the way until paid again. And
+-- the bridge won't take the bear's weight.
+special(3, function()
+  if state(OBJ_TROLL) == TROLL_PAIDONCE then
+    say(state_desc(OBJ_TROLL, TROLL_PAIDONCE))
+    set_state(OBJ_TROLL, TROLL_UNPAID)
+    troll_back()
+    return
+  end
+  local other = room() == LOC_SWCHASM and LOC_NECHASM or LOC_SWCHASM
+  if state(OBJ_TROLL) == TROLL_UNPAID then set_state(OBJ_TROLL, TROLL_PAIDONCE) end
+  travel(other)
+  if not carrying(OBJ_BEAR) then return end
+  set_state(OBJ_CHASM, BRIDGE_WRECKED)
+  say(state_line(OBJ_CHASM, BRIDGE_WRECKED))
+  set_state(OBJ_TROLL, TROLL_GONE)
+  move(OBJ_BEAR, other)
+  set_takeable(OBJ_BEAR, false)
+  set_state(OBJ_BEAR, BEAR_DEAD)
+  set_flag(FLAG_LAST_SAFE, other)     -- your things are left on the far side
+  die()
+end)
 
 ------------------------------------------------------------------------
 -- The end: score, rank, and the game is over.
@@ -1672,9 +1729,9 @@ after_move(function()
 end)
 
 ------------------------------------------------------------------------
--- Death and reincarnation. The C hooks call die() when a dwarf's knife
--- hits, the bridge gives way under the bear, or a fall lands you in
--- LOC_NOWHERE (content_hooks_adventure.c).
+-- Death and reincarnation: die() is called when a dwarf's knife hits,
+-- the bridge gives way under the bear, you fall into a pit in the dark,
+-- or a fall lands you in LOC_NOWHERE.
 --
 -- Asked whether to try reincarnating you (the original's words), "no"
 -- ends the game. "Yes" asks one more thing: whether to put you back

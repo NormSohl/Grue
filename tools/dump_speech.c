@@ -31,7 +31,6 @@
 #include <string.h>
 #include "world.h"
 #include "engine.h"
-#include "content_adventure.h"
 #include "content_scripts.h"
 #include "script.h"
 
