@@ -51,6 +51,7 @@ void adventure_instructions(void) {
     io_speak("To move, say a direction: north, south, east, west, up, or "
              "down. You can also try enter, out, and the names of places "
              "you have heard of.");
+    io_speak("Say back to return the way you came.");
     io_speak("Say look to hear where you are again, and inventory to hear "
              "what you are carrying.");
     io_speak("If I am talking and you want to skip ahead, tap the screen, "
