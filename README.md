@@ -1,4 +1,4 @@
-# audio-adventure
+# Grue
 
 An audio-only text adventure engine — dialog instead of text, speech
 instead of typing. Same underlying "source file" content model as
